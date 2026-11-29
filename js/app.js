@@ -222,7 +222,7 @@ function overall(){return Math.round(UNIT_LIST.reduce((s,n)=>s+pct(n),0)/UNIT_LI
 function updateProg(n){
   $$('[data-prog]').forEach(el=>{const k=el.dataset.prog;el.style.width=(k==='all'?overall():pct(+k))+'%';});
   $$('[data-progt]').forEach(el=>{const k=el.dataset.progt;el.textContent=(k==='all'?overall():pct(+k))+'%';});
-  if(n){const p=prog(n);$$('[data-act]').forEach(el=>{const on=el.dataset.act.split(',').every(a=>p[a]);el.classList.toggle('on',on);el.textContent=on?'✅ تم':'⬜ لم يكتمل';});}
+  if(n){const p=prog(n);$$('[data-act]').forEach(el=>{const on=el.dataset.act.split(',').every(a=>p[a]);el.classList.toggle('on',on);el.textContent=on?'✅ تم':'⬜ لم يكتمل';});$$('.utile[data-tact]').forEach(t=>t.classList.toggle('done',t.dataset.tact.split(',').every(a=>p[a])));}
 }
 
 /* ================= ROUTER ================= */
@@ -241,6 +241,7 @@ function render(){
     if(!anyOn&&!sessionStorage.getItem('lp_regok')) return vRegDone();}
   if(v==='admin'&&isAdmin()) return vAdmin();
   if(PROFILE.status==='rejected'&&!isAdmin()) return vPending();
+  setTimeout(introMaybe,500);
   const lm=v.match(/^level-(\w+)$/);
   if(lm&&LV(lm[1])){const L1=LV(lm[1]);
     if(!hasLevel(L1.id)){vLevels();return subscribe(L1.id);}
@@ -248,9 +249,9 @@ function render(){
     useLevel(L1.id);return vHome();}
   const pm=v.match(/^(\w+)\/(.*)$/);let rest=v;
   if(pm&&PACKS[pm[1]]){useLevel(pm[1]);rest=pm[2];}else if(/^(unit-|final|certificate)/.test(v))useLevel('preA1');
-  const m=rest.match(/^unit-(\d)$/);
+  const m=rest.match(/^unit-(\d)(?:\/(\w+))?$/);UNIT_SEC=m&&m[2]||null;
   if((m||rest==='final'||rest==='certificate')&&!hasLevel(LVL)){vLevels();return subscribe(LVL);}
-  if(m&&UNITS[+m[1]]){ if(!unlocked(+m[1])){toast('🔒 لازم تنجح في اختبار الوحدة اللي قبلها');return vHome();} return vUnit(+m[1]); }
+  if(m&&UNITS[+m[1]]){ if(!unlocked(+m[1])){toast('🔒 لازم تنجح في اختبار الوحدة اللي قبلها');return vHome();} if(CURU===LVL+m[1]&&$('#umenu')){CUR=+m[1];loadSprite(SPR(CUR));return showSec(UNIT_SEC||'all');} CURU=LVL+m[1]; return vUnit(+m[1]); }
   if(rest==='final') return vFinal();
   if(rest==='certificate') return vCert();
   if(v==='champions'&&(PROFILE.status==='approved'||isAdmin())) return vChampions();
@@ -480,7 +481,7 @@ function closeModal(){const m=$('#modal');if(!m||!m.classList.contains('on'))ret
 /* ================= EXERCISE ENGINE ================= */
 const S={},EXD={};
 function reg(id,total,act){S[id]={total,got:0,ans:0,act};}
-function scoreIt(id,ok){const s=S[id];s.ans++;if(ok)s.got++;const sc=$('#sc-'+id);if(sc){sc.textContent=`${s.got} / ${s.total}`;sc.classList.toggle('full',s.ans===s.total);}
+function scoreIt(id,ok){sfx(ok);const s=S[id];s.ans++;if(ok)s.got++;const sc=$('#sc-'+id);if(sc){sc.textContent=`${s.got} / ${s.total}`;sc.classList.toggle('full',s.ans===s.total);}
   if(s.ans===s.total){done(CUR,s.act);toast(s.got===s.total?'🌟 Perfect! '+s.got+'/'+s.total:'👏 '+s.got+' / '+s.total);}}
 function exWrap(id,num,d,inner){return `<div class="ex" id="ex-${id}"><div class="ex-h"><span class="n">${num}</span><div><b>${d.title}</b><div class="ar">${d.ar||''}</div></div><span class="sc" id="sc-${id}">0 / ${S[id].total}</span></div><div id="in-${id}">${inner}</div></div>`;}
 function mcqInner(id,d){
@@ -502,7 +503,7 @@ document.addEventListener('click',e=>{
     const id=b.dataset.ex,i=+b.dataset.i,k=+b.dataset.k,it=EXD[id].items[i];const btns=$$(`.opt[data-ex="${id}"][data-i="${i}"]`);if(btns[0].disabled)return;
     btns.forEach(x=>x.disabled=true);const ok=k===it.a;b.classList.add(ok?'ok':'bad');if(!ok)btns[it.a].classList.add('show');
     $(`#mk-${id}-${i}`).textContent=ok?'✅':'❌';const bl=$(`#bl-${id}-${i}`);if(bl){bl.textContent=it.o[it.a];bl.classList.add('ok');}
-    if(ok){burstAt(b,'🎉');if(it.q&&EXD[id].speak&&/_{2,}/.test(it.q))speakNow(plain(it.q.replace(/_{2,}/,it.o[it.a]).replace(/ \(.*\)$/,'').replace(/ — .*$/,'')));} else sfx(false);
+    if(ok){burstAt(b,'🎉');if(it.q&&EXD[id].speak&&/_{2,}/.test(it.q))speakNow(plain(it.q.replace(/_{2,}/,it.o[it.a]).replace(/ \(.*\)$/,'').replace(/ — .*$/,'')));}
     scoreIt(id,ok);return;}
   const t=e.target.closest('.tile[data-ord]'); if(t){
     const id=t.dataset.ord,i=+t.dataset.i;const line=$(`#ol-${id}-${i}`),tiles=$(`#ot-${id}-${i}`);if(line.dataset.done)return;
@@ -514,20 +515,45 @@ document.addEventListener('click',e=>{
 function ordSentence(it){const s=it.a.map(k=>it.c[k]).join(' ');return s.charAt(0).toUpperCase()+s.slice(1)+(/[.!?]$/.test(s)?'':'.');}
 function checkFill(id){const d=EXD[id];if(S[id].ans)return;
   $$(`.fillin[data-fill="${id}"]`).forEach(inp=>{const i=+inp.dataset.i,it=d.items[i];const ok=norm(inp.value.trim())===norm(it.ans);inp.classList.add(ok?'ok':'bad');inp.disabled=true;if(!ok)inp.value=inp.value?`${inp.value} → ${it.ans}`:it.ans;$(`#mk-${id}-${i}`).textContent=ok?'✅':'❌';scoreIt(id,ok);});}
-let AC=null;function sfx(ok){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=ok?880:200;g.gain.value=.06;o.connect(g);g.connect(AC.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+.25);o.stop(AC.currentTime+.26);}catch(e){}}
+/* ---------- UI sounds + feedback ---------- */
+const UIS={};function ui(n,vol){try{let a=UIS[n];if(!a){a=UIS[n]=new Audio('audio/ui/'+n+'.mp3');a.preload='auto';}
+  const c=a.paused?a:a.cloneNode();c.volume=vol==null?1:vol;c.currentTime=0;c.play().catch(()=>{});return c;}catch(e){}}
+['tap','ok','bad'].forEach(n=>{try{UIS[n]=new Audio('audio/ui/'+n+'.mp3');UIS[n].preload='auto';}catch(e){}});
+const FB_OK=[['Great job!','برافو عليك!','star-struck'],['Awesome!','جامد جدًا!','party_popper'],['Perfect!','ممتاز!','glowing_star'],['Well done!','عاش!','clapping_hands'],['Amazing!','تحفة!','partying_face'],['You got it!','صح كده!','thumbs_up'],['Excellent!','رائع!','hundred_points'],['Super!','سوبر!','flexed_biceps']];
+const FB_BAD=[['Oops!','معلش، ركّز وجرّب تاني','face_with_peeking_eye'],['Not quite!','قربت! شوف الإجابة الصح','thinking_face'],['Try again!','ولا يهمك، هتجيبها المرة الجاية','grimacing_face'],['Almost!','كنت قريب جدًا!','woozy_face']];
+let FBT=0,FBH=null;
+function sfx(ok){const now=Date.now();if(now-FBT<450)return;FBT=now;ui(ok?'ok':'bad',ok?.8:.7);
+  const L=ok?FB_OK:FB_BAD,x=L[Math.floor(Math.random()*L.length)];let el=$('#fbx');
+  if(!el){el=document.createElement('div');el.id='fbx';el.setAttribute('data-noe3d','');document.body.appendChild(el);}
+  el.className='fbx '+(ok?'good':'bad');el.innerHTML=`<img src="img/3d/${x[2].replace('-','')}.webp" alt=""><div><b>${x[0]}</b><span class="ar">${x[1]}</span></div>`;
+  void el.offsetWidth;el.classList.add('on');clearTimeout(FBH);FBH=setTimeout(()=>el.classList.remove('on'),1500);}
+document.addEventListener('pointerdown',e=>{const t=e.target.closest('button,a,.utile,.vc,.lcard,.ucard,.opt,.tile,.chip,.fm,.use,.prep,.nt,.w,[data-say],[data-jump]');if(t&&!t.disabled&&!t.closest('.opt[data-ex]'))ui('tap',.35);},{passive:true});
+/* ---------- daily intro ---------- */
+function introMaybe(){const day=new Date().toDateString();try{if(localStorage.getItem('lp_intro_day')===day)return;localStorage.setItem('lp_intro_day',day);}catch(e){return;}
+  const nm=PROFILE&&PROFILE.name&&PROFILE.name!=='Admin'?esc(PROFILE.name.split(' ')[0]):'';
+  const o=document.createElement('div');o.className='intro';o.innerHTML=`<div class="ibox"><div class="iring"><img class="ich" src="img/chatty.png" alt=""></div>
+   <h1>Hi${nm?', '+nm:''}! ${I3('waving_hand','wv')}</h1><div class="ar">أهلًا بيك في Lingo Planet</div>
+   <button class="btn b-g ibtn">${I3('rocket')} Let's go!</button></div>`;document.body.appendChild(o);
+  requestAnimationFrame(()=>o.classList.add('on'));
+  const close=()=>{o.classList.remove('on');o.classList.add('out');setTimeout(()=>o.remove(),500);};
+  o.querySelector('.ibtn').onclick=()=>{ui('intro',.55);o.classList.add('talk');const v=ui('hi'+(1+Math.floor(Math.random()*3)),1);
+    let done=false;const fin=()=>{if(done)return;done=true;setTimeout(close,400);};if(v){v.onended=fin;}setTimeout(fin,7000);
+    o.onclick=e=>{if(e.target===o)fin();};};}
 
 /* ================= SECTION BUILDERS ================= */
 function secH(ic,title,ar,acts){return `<div class="sec-h"><div class="ic">${ic}</div><div><h2>${title}</h2><div class="ar">${ar}</div></div>${acts?`<span class="done" data-act="${acts}">⬜</span>`:''}</div>`;}
 function tip(en,ar){return `<div class="tip"><img src="${PK().ch}" alt=""><div><b>${LV(LVL).chn}'s tip:</b> ${T(en)}<div class="ar">${ar}</div></div></div>`;}
-let SECMODE='all';
-function jump(id){
+let SECMODE='all',UNAV=[],UNIT_SEC=null,CURU='';
+function unitBase(){return location.hash.slice(1).replace(/(unit-\d)\/\w+$/,'$1');}
+function jump(id){const base=unitBase();const to=id==='all'?base:base+'/'+id;if(location.hash.slice(1)!==to)location.hash=to;else showSec(id);}
+function showSec(id){
   SECMODE=id; stopAll(); $$('video').forEach(v=>v.pause());
-  $$('.sec').forEach(sec=>sec.classList.toggle('hide',id!=='all'&&sec.id!=='s-'+id));
-  $$('.tip-top').forEach(t=>t.classList.toggle('hide',id!=='all'));
-  $$('#secnav [data-jump]').forEach(b=>{const on=b.dataset.jump===id;b.classList.toggle('on',on);if(on){const n=$('#secnav');n.scrollTo({left:b.offsetLeft-n.clientWidth/2+b.clientWidth/2,behavior:'smooth'});}});
-  const nav=$('#secnav'),el=document.getElementById('s-'+id);
-  const top=id==='all'||!el?0:(el.getBoundingClientRect().top+scrollY-64-nav.offsetHeight-6);
-  window.scrollTo({top:Math.max(0,top),behavior:'instant'});
+  const menu=id==='all'||!document.getElementById('s-'+id);if(menu)id='all';
+  $$('.sec').forEach(sec=>sec.classList.toggle('hide',menu||sec.id!=='s-'+id));
+  const m=$('#umenu');if(m)m.classList.toggle('hide',!menu);const sb=$('#secbar');if(sb)sb.classList.toggle('hide',menu);
+  $$('.foot').forEach(f=>f.classList.toggle('hide',!menu));
+  if(!menu){const x=UNAV.find(a=>a[0]===id);if(x){const h2=$(`#s-${id} .sec-h h2`);if(h2)h2.closest('.sec-h').classList.toggle('same',h2.textContent.trim()===x[1]);$('#sbt').textContent=x[1];$('#sbi').innerHTML=I3(x[3]);$('#sbn').textContent=x[2];}}
+  window.scrollTo({top:0,behavior:'instant'});
 }
 function videoPlayer(src,poster,act){return `<div class="vbox"><video src="${src}" poster="${poster||''}" controls playsinline preload="none" ${act?`data-vact="${act}"`:''}></video></div>`;}
 function lineHTML(v,L,i){const p=v.sp[L[0]];return `<div class="tline" data-li="${i}"><span class="who-av ${p.g[0]==='f'?'f':'m'}">${p.n.charAt(0)}</span><div style="flex:1"><b>${p.n}</b>${T(L[1])}<div class="ar">${L[2]}</div></div><button class="spk sm" data-say="${esc(L[1])}" data-g="${p.g}">🔊</button></div>`;}
@@ -551,13 +577,12 @@ let vocabSeenSet=new Set();
 function vocabSeen(w){vocabSeenSet.add(w);if(vocabSeenSet.size>=6)done(CUR,'voc');}
 function vUnit(n){
   CUR=n;loadSprite(SPR(n));const u=UNITS[n];Object.keys(S).forEach(k=>delete S[k]);vocabSeenSet=new Set();
-  const NAV=[u.videos.length&&['videos','🎬 Videos'],['vocab','📚 Words'],['talk','🗣️ Speaking'],['grammar','📘 Grammar'],['practice','✍️ Practice'],u.numbers&&['numbers','🔢 Numbers'],['reading','📖 Reading'],u.sounds&&['sounds','🔤 Sounds'],u.idioms&&['idioms','💡 Idioms'],u.phrasal&&['phrasal','🔧 Phrasal Verbs'],u.slang&&['slang','😎 Slang'],u.story&&['story','📚 Story'],u.challenge&&['challenge','🎙️ Challenge'],['games','🎮 Games'],['test','📝 Unit Test']].filter(Boolean);
+  const NAV=[u.videos.length&&['videos','Videos','فيديوهات','movie_camera'],['vocab','Words','الكلمات','books'],['talk','Speaking','المحادثة','speech_balloon'],['grammar','Grammar','القواعد','blue_book'],['practice','Practice','تمارين','writing_hand'],u.numbers&&['numbers','Numbers','الأرقام','input_numbers'],['reading','Reading','القراءة','open_book'],u.sounds&&['sounds','Sounds','الأصوات','input_latin_letters'],u.idioms&&['idioms','Idioms','تعبيرات','light_bulb'],u.phrasal&&['phrasal','Phrasal Verbs','أفعال مركبة','puzzle_piece'],u.slang&&['slang','Slang','سلانج','smiling_face_with_sunglasses'],u.story&&['story','Story','قصة','scroll'],u.challenge&&['challenge','Challenge','تحدي الكلام','studio_microphone'],['games','Games','ألعاب','video_game'],['test','Unit Test','اختبار الوحدة','memo']].filter(Boolean);UNAV=NAV;
   let H=topBar(true)+`<main class="wrapc">
-   <section class="uhero" style="background-image:linear-gradient(110deg,rgba(10,33,22,.92),rgba(12,97,21,.85) 45%,rgba(29,148,13,.55)),url(${u.cover})"><div class="tx"><span class="k">UNIT ${n} · ${LV(LVL).code}</span><h1>${u.title} ${u.icon}</h1>
-    <div class="ar" style="margin-top:8px;font-weight:700;color:#e4f6d6">${u.intro}</div><div class="uprog"><div class="bar"><i data-prog="${n}"></i></div><b data-progt="${n}">0%</b></div></div>
-    <img class="ch" src="${PK().ch}" alt="" data-say="Welcome to unit ${n}! Tap any word to hear it."></section>
-   <nav class="secnav" id="secnav"><button class="on" data-jump="all">📚 All · الكل</button>${NAV.map(x=>`<button data-jump="${x[0]}">${x[1]}</button>`).join('')}</nav>
-   <div class="tip-top">${tip('Tap any English word to hear it and see the meaning!','👆 اضغط على أي كلمة إنجليزية في الصفحة كلها عشان تسمع نطقها وتشوف معناها.')}</div>`;
+   <div id="umenu"><section class="uhead"><img class="ucv" src="${u.cover}" alt=""><div class="tx"><span class="k">UNIT ${n} · ${LV(LVL).code}</span><h1>${u.title}</h1><div class="ar">${u.intro}</div><div class="uprog"><div class="bar"><i data-prog="${n}"></i></div><b data-progt="${n}">0%</b></div></div></section>
+   <div class="ugrid">${NAV.map((x,i)=>`<button class="utile ut${i%6}" data-jump="${x[0]}"><span class="ui">${I3(x[3])}</span><b>${x[1]}</b><small class="ar">${x[2]}</small><i class="uck"></i></button>`).join('')}</div>
+   <div class="utip ar"><img src="${PK().ch}" alt="">اختار أي قسم، واضغط على أي كلمة إنجليزي عشان تسمعها وتشوف معناها.</div></div>
+   <div class="secbar hide" id="secbar"><button class="sbk" data-jump="all" aria-label="Back">‹</button><span class="sbi" id="sbi"></span><b id="sbt"></b><span class="sbn" id="sbn"></span></div>`;
   /* videos */
   if(u.videos.length){H+=`<section class="sec" id="s-videos">${secH('🎬','Videos','شاهد الفيديو، اقرأ النص، وحل التمارين',u.videos.map(v=>v.id).join(','))}`;
     u.videos.forEach((v,vi)=>{H+=`<div class="sub">${vi+1}️⃣ ${v.title} <small>${v.ar}</small></div>${videoPlayer(v.src,v.poster,v.id)}
@@ -638,7 +663,8 @@ function vUnit(n){
   H+=`<section class="sec" id="s-test">${secH('📝','Unit '+n+' Test','اختبار الوحدة — Vocabulary · Grammar · Conversation · Reading · Writing','test')}<div id="testArea"></div></section><div class="foot">Lingo Planet · Diaa Magdy</div></main>`;
   app.innerHTML=H;scrollTo(0,0);
   renderVocab(0);renderBoard('memory');renderBests();testStart(n);updateProg(n);
-  SECMODE='all';$$('[data-jump]').forEach(a=>a.onclick=()=>jump(a.dataset.jump));
+  $$('.utile').forEach(t=>{const h=$(`#s-${t.dataset.jump} .sec-h .done`);if(h)t.dataset.tact=h.dataset.act;});updateProg(n);
+  $$('[data-jump]').forEach(a=>a.onclick=()=>jump(a.dataset.jump));showSec(UNIT_SEC||'all');
   $$('#vtabs button').forEach(b=>b.onclick=()=>{$$('#vtabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');renderVocab(+b.dataset.vt);});
   $$('#lbtabs button').forEach(b=>b.onclick=()=>{$$('#lbtabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');renderBoard(b.dataset.lb);});
   $$('[data-myans]').forEach(b=>b.onclick=()=>{const v=$(`[data-talk="${b.dataset.myans}"]`).value.trim();v?tts(v,{}):toast('اكتب إجابتك الأول ✍️');});
@@ -763,7 +789,7 @@ function testSubmit(){
      <a class="btn b-lime" target="_blank" rel="noopener" href="https://wa.me/${CFG.whatsapp||''}?text=${encodeURIComponent(`Lingo Planet · ${LV(LVL).code} · ${label}\nName: ${PROFILE.name}\nScore: ${pc}% ${pass?'(Passed)':'(Not passed)'}\n${secs.map(x=>x.s.title+': '+x.got+'/'+x.tot).join('\n')}`)}">💬 WhatsApp</a>
      ${pass&&key==='final'?`<a class="btn b-or" href="${H('certificate')}">🎓 My certificate</a>`:''}${pass&&nextU&&UNITS[nextU]?`<a class="btn b-or" href="${H('unit-'+nextU)}">▶ Unit ${nextU}</a>`:''}
      <button class="btn b-soft" onclick="testRender('${sel}',TST.T0,'${key}',TST.label)">↻ Retake</button></div></div></div>`;
-  $('#testRes').scrollIntoView({behavior:'smooth'});speakNow(pass?'Congratulations! You passed!':'Good try! Practice and try again.');sfx(pass);
+  $('#testRes').scrollIntoView({behavior:'smooth'});speakNow(pass?'Congratulations! You passed!':'Good try! Practice and try again.');pass?ui('win',.8):sfx(false);
 }
 
 /* ---------- automatic writing marking ---------- */
