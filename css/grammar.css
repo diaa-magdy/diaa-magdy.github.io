@@ -282,3 +282,6 @@
  .gr-ivc{min-height:110px}
 }
 @media (prefers-reduced-motion:reduce){.gr *,.gr-hero *{animation:none!important;transition:none!important}}
+
+.gr-send ol{margin:4px 0 10px;padding-right:20px}.gr-send .gr-go{width:100%;margin-bottom:8px}
+.gr-rep table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}.gr-rep th,.gr-rep td{border:1px solid #dfe6f5;padding:6px 8px;text-align:left}.gr-rep th{background:#EAF0FD;color:#1F3FA8}

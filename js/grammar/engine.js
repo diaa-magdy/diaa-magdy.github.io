@@ -251,29 +251,29 @@ function resultBox(p,tot,sc,pass){const ok=p>=pass;return `<div class="gr-result
 function miniQuiz(el,qs,onDone){let i=0;
   const draw=()=>{if(i>=qs.length){onDone();return;}const host=document.createElement('div');el.appendChild(host);renderQ(host,qs[i],()=>{i++;draw();},true);};
   draw();}
-function runQuiz(el,qs,onDone){let i=0,sc=0,combo=0;
-  const draw=()=>{if(i>=qs.length){onDone(sc,qs.length);return;}
+function runQuiz(el,qs,onDone){let i=0,sc=0,combo=0;const log=[];
+  const draw=()=>{if(i>=qs.length){onDone(sc,qs.length,log);return;}
     el.innerHTML=`<div class="gr-qtop"><span>${i+1}/${qs.length}</span><div class="gr-prog"><i style="width:${i/qs.length*100}%"></i></div>${combo>1?`<span class="gr-combo">${ic('fire','sm')}${combo}</span>`:`<span>${ic('check_mark_button','sm')}${sc}</span>`}</div><div id="qh"></div>`;
-    renderQ($('#qh'),qs[i],ok=>{if(ok){sc++;combo++;}else combo=0;i++;draw();});};
+    renderQ($('#qh'),qs[i],(ok,your,right)=>{log.push({q:String(qs[i].q||(qs[i].w?'Order: '+qs[i].w:'')).replace(/\*/g,''),your:your,right:right,ok:ok});if(ok){sc++;combo++;}else combo=0;i++;draw();});};
   draw();}
 const KLAB={A:'أكمل',B:'رتّب الكلمات',C:'طلّع الغلطة',D:'أعد الكتابة',E:'اختار الإجابة الصح'};
 function renderQ(h,q,next,mini){
   const lab=q.t==='fix'?['face_with_peeking_eye','طلّع الغلطة واختار الجملة الصح']:q.t==='order'?['puzzle_piece','رتّب الكلمات وكوّن جملة']:q.t==='gap'?['writing_hand','اكتب الإجابة']:q.t==='bank'?['backhand_index_pointing_up','اختار الكلمة الصح']:['bullseye',KLAB[q.k]||'اختار الإجابة الصح'];
   h.innerHTML=`<div class="gr-q ${mini?'mini':''}"><small class="lab">${ic(lab[0],'sm')}<span class="ar">${lab[1]}</span></small><div class="qq ${q.t==='fix'?'wrong':''}">${tx(q.q||'')}</div><div class="qa"></div><div class="qf"></div></div>`;
   const qa=h.querySelector('.qa'),qf=h.querySelector('.qf');let answered=false;
-  const finish=(ok,right)=>{if(answered)return;answered=true;sfx(ok);if(ok)addXP(XP_Q,qa);
+  const finish=(ok,right,your)=>{if(answered)return;answered=true;sfx(ok);if(ok)addXP(XP_Q,qa);
     qf.innerHTML=`<div class="gr-fb ${ok?'ok':'no'}">${ic(ok?'check_mark_button':'light_bulb','sm')}<div><b>${ok?'صح!':'الإجابة الصح:'}</b>${ok?'':` <span class="en">${esc(right)}</span>`}${q.why?`<p class="ar">${q.why}</p>`:''}</div></div><div class="gr-next"><button class="btn ${mini?'b-soft':'b-g gr-go'}">${mini?'السؤال اللي بعده':'التالي'}</button></div>`;
-    const nb=qf.querySelector('button');nb.onclick=()=>{if(mini)nb.parentNode.remove();next(ok);};};
+    const nb=qf.querySelector('button');nb.onclick=()=>{if(mini)nb.parentNode.remove();next(ok,your,right);};};
   if(q.t==='mcq'||q.t==='fix'){const ord=shuf(q.o.map((x,k)=>k));
     qa.innerHTML=`<div class="gr-opts">${ord.map((k,n)=>`<button class="gr-opt" data-k="${k}"><span class="ltr">${'ABC'[n]||''}</span>${esc(q.o[k])}</button>`).join('')}</div>`;
-    qa.querySelectorAll('.gr-opt').forEach(b=>b.onclick=()=>{if(answered)return;const k=+b.dataset.k;const ok=k===q.a;b.classList.add(ok?'ok':'bad');if(!ok)qa.querySelector(`[data-k="${q.a}"]`).classList.add('ok');qa.querySelectorAll('.gr-opt').forEach(x=>x.disabled=true);finish(ok,q.o[q.a]);});}
+    qa.querySelectorAll('.gr-opt').forEach(b=>b.onclick=()=>{if(answered)return;const k=+b.dataset.k;const ok=k===q.a;b.classList.add(ok?'ok':'bad');if(!ok)qa.querySelector(`[data-k="${q.a}"]`).classList.add('ok');qa.querySelectorAll('.gr-opt').forEach(x=>x.disabled=true);finish(ok,q.o[q.a],q.o[k]);});}
   else if(q.t==='bank'){
     qa.innerHTML=`<div class="gr-chips">${q.bank.map(w=>`<button class="gr-chip" data-w="${esc(w)}">${esc(w)}</button>`).join('')}</div>`;
-    qa.querySelectorAll('.gr-chip').forEach(b=>b.onclick=()=>{if(answered)return;const ok=nrm(b.dataset.w)===nrm(q.a);b.classList.add(ok?'ok':'bad');if(!ok)qa.querySelectorAll('.gr-chip').forEach(x=>{if(nrm(x.dataset.w)===nrm(q.a))x.classList.add('ok');});qa.querySelectorAll('.gr-chip').forEach(x=>x.disabled=true);finish(ok,q.a);});}
+    qa.querySelectorAll('.gr-chip').forEach(b=>b.onclick=()=>{if(answered)return;const ok=nrm(b.dataset.w)===nrm(q.a);b.classList.add(ok?'ok':'bad');if(!ok)qa.querySelectorAll('.gr-chip').forEach(x=>{if(nrm(x.dataset.w)===nrm(q.a))x.classList.add('ok');});qa.querySelectorAll('.gr-chip').forEach(x=>x.disabled=true);finish(ok,q.a,b.dataset.w);});}
   else if(q.t==='gap'){
     qa.innerHTML=`<form class="gr-gap"><input class="inp" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type here…"><button class="btn b-g">Check</button></form>`;
     const f=qa.querySelector('form'),inp=f.querySelector('input');
-    f.onsubmit=e=>{e.preventDefault();if(answered||!inp.value.trim())return;const ok=q.a.some(a=>nrm(a)===nrm(inp.value));inp.classList.add(ok?'ok':'bad');inp.disabled=true;finish(ok,q.a[0]);};}
+    f.onsubmit=e=>{e.preventDefault();if(answered||!inp.value.trim())return;const ok=q.a.some(a=>nrm(a)===nrm(inp.value));inp.classList.add(ok?'ok':'bad');inp.disabled=true;finish(ok,q.a[0],inp.value.trim());};}
   else if(q.t==='order'){const words=q.w.split(' / ');const pick=[];const pool=shuf(words.map((w,k)=>k));
     const draw=()=>{qa.innerHTML=`<div class="gr-line">${pick.map((k,p)=>`<button class="gr-chip on" data-p="${p}">${esc(words[k])}</button>`).join('')||'<span class="ph ar">دوس على الكلمات بالترتيب…</span>'}</div>
       <div class="gr-chips">${pool.filter(k=>!pick.includes(k)).map(k=>`<button class="gr-chip" data-k="${k}">${esc(words[k])}</button>`).join('')}</div>
@@ -281,7 +281,7 @@ function renderQ(h,q,next,mini){
       qa.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{pick.push(+b.dataset.k);draw();});
       qa.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{pick.splice(+b.dataset.p,1);draw();});
       const c=qa.querySelector('#ochk');if(c)c.onclick=()=>{const s=pick.map(k=>words[k]).join(' ');const ok=nrm(s)===nrm(q.a);
-        qa.querySelector('.gr-line').classList.add(ok?'ok':'bad');c.remove();qa.querySelectorAll('button').forEach(x=>x.disabled=true);finish(ok,q.a);if(ok)sp(q.a);};};
+        qa.querySelector('.gr-line').classList.add(ok?'ok':'bad');c.remove();qa.querySelectorAll('button').forEach(x=>x.disabled=true);finish(ok,q.a,s);if(ok)sp(q.a);};};
     draw();}
 }
 
@@ -322,10 +322,34 @@ function vTest(n){const u=GU[n];if(!u||!unitOpen(n))return vCourse();const s=uSt
   page(`${back('grammar/u'+n,'Unit '+n)}<section class="gr-lhero c${n}">${scene(['chequered_flag','memo','sports_medal'],'big')}<div class="tx"><span class="lid">Review Test</span><h1>Unit ${n} Review Test</h1><p class="ar">اختبار الوحدة</p></div></section><section class="gr-st" id="tb"></section>`);
   const b=$('#tb');
   b.innerHTML=`<div class="gr-start">${ic('chequered_flag','xl')}<h3>${qs.length} Questions</h3><p class="ar">أسئلة من كل دروس الوحدة. النجاح من ${u.test.pass}٪ — ولما تنجح الوحدة اللي بعدها تتفتحلك.</p>${s.test!=null?`<p class="ar">أحسن نتيجة: <b>${s.test}%</b></p>${starRow(stars(s.test))}`:''}<button class="btn b-g gr-go" id="tgo">ابدأ الاختبار ${ic('rocket','sm')}</button></div>`;
-  $('#tgo').onclick=()=>runQuiz(b,qs,(sc,tot)=>{const p=Math.round(sc/tot*100);if(s.test==null||p>s.test)s.test=p;save();
+  $('#tgo').onclick=()=>runQuiz(b,qs,(sc,tot,log)=>{const p=Math.round(sc/tot*100);if(s.test==null||p>s.test)s.test=p;
+    const R={n,p,sc,tot,pass:p>=u.test.pass,date:new Date(),log,title:u.title};LASTG=R;s.last={p,sc,tot,ts:Date.now()};s.tries=(s.tries||0)+1;save();
     try{API.addScore('gram-u'+n,p);}catch(e){}if(p>=u.test.pass)confetti();
     b.innerHTML=resultBox(p,tot,sc,u.test.pass)+(p>=u.test.pass?`<p class="ar gr-unl">${ic('unlocked','sm')} ${GU[n+1]?'الوحدة '+(n+1)+' اتفتحتلك!':'الوحدة '+(n+1)+' هتتفتحلك أول ما تنزل.'}</p>`:'')+
-     `<div class="gr-next"><button class="btn b-soft" onclick="GRAMMAR.view('u${n}/test')">${ic('counterclockwise_arrows_button','sm')} اختبار جديد</button>${p>=u.test.pass&&GU[n+1]?`<button class="btn b-g" onclick="go('grammar/u${n+1}')">الوحدة ${n+1}</button>`:`<button class="btn b-g" onclick="go('grammar/u${n}')">رجوع للوحدة</button>`}</div>`;});}
+     sendBox(R)+`<div class="gr-next"><button class="btn b-soft" onclick="GRAMMAR.view('u${n}/test')">${ic('counterclockwise_arrows_button','sm')} اختبار جديد</button>${p>=u.test.pass&&GU[n+1]?`<button class="btn b-g" onclick="go('grammar/u${n+1}')">الوحدة ${n+1}</button>`:`<button class="btn b-g" onclick="go('grammar/u${n}')">رجوع للوحدة</button>`}</div>`;});}
+
+/* ================= RESULT PDF + SEND TO TEACHER ================= */
+let LASTG=null;
+function resultMsg(R){return `السلام عليكم يا مستر 👋\nدي نتيجة اختبار الوحدة ${R.n} (${R.title}) في كورس الجرامر المكثف:\nالاسم: ${PROFILE.name||''}\nالجيميل: ${PROFILE.email||''}\nالنتيجة: ${R.p}% (${R.sc}/${R.tot}) — ${R.pass?'ناجح ✅':'محتاج أعيد ❌'}\nوهبعتلك ملف الـ PDF بالتفاصيل.`;}
+function sendBox(R){let wa='';try{wa=contactBtns(resultMsg(R));}catch(e){wa='';}
+  return `<div class="gr-card gr-send"><div class="hd"><b>${ic('page_facing_up','md')} ابعت نتيجتك للمستر</b></div>
+   <ol class="ar"><li>نزّل ملف النتيجة PDF.</li><li>دوس على رقم الأدمن وابعت الرسالة، وارفق معاها ملف الـ PDF.</li></ol>
+   <button class="btn b-g gr-go" id="gpdf" onclick="GRAMMAR.pdf()">${ic('page_facing_up','sm')} نزّل النتيجة PDF</button>${wa}</div>`;}
+async function pdf(){const R=LASTG;if(!R)return;const b=$('#gpdf');if(b){b.disabled=true;}
+  const wrong=R.log.filter(x=>!x.ok);const d=R.date;
+  const host=$('#report')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'report'}));
+  host.innerHTML=`<div class="rep gr-rep" id="grRep"><div class="rep-h"><img src="img/chatty.png" alt=""><div class="t"><b>LINGO PLANET</b><small>DIAA MAGDY · Intensive Grammar Course</small></div><div style="margin-inline-start:auto;text-align:end;font-weight:800"><div style="font-family:Fredoka;font-size:20px;color:#1F3FA8">Unit Test Result</div>Unit ${R.n} · ${esc(R.title)}</div></div>
+   <table><tr><th>Student</th><td>${esc(PROFILE.name||'')}</td><th>Date</th><td>${d.toLocaleDateString('en-GB')} ${d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}</td></tr>
+   <tr><th>Email</th><td>${esc(PROFILE.email||'')}</td><th>Total</th><td style="font-weight:900;font-size:18px;color:${R.pass?'#17a34a':'#e0384b'}">${R.p}% (${R.sc}/${R.tot}) — ${R.pass?'PASSED':'NOT PASSED'}</td></tr></table>
+   <h3 style="font-family:Fredoka;color:#1F3FA8;margin:16px 0 6px">Answers</h3>
+   <table><tr><th>#</th><th>Question</th><th>Student's answer</th><th>Correct answer</th></tr>${R.log.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.q)}</td><td style="color:${x.ok?'#17a34a':'#e0384b'};font-weight:700">${x.ok?'✔ ':'✘ '}${esc(x.your||'—')}</td><td>${x.ok?'':esc(x.right)}</td></tr>`).join('')}</table>
+   <p style="font-size:13px;color:#5d7366">${wrong.length?wrong.length+' mistake(s) to review.':'No mistakes — excellent!'}</p>
+   <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:26px"><div style="font-size:12px;color:#5d7366">Automatic marking · reviewed by the teacher</div><div style="text-align:center"><div class="sig">Diaa Magdy</div><div style="border-top:2px solid #0A2116;font-weight:800;font-size:13px;padding-top:3px">Teacher & CEO · Diaa Magdy</div></div></div></div>`;
+  try{if(typeof toPDF!=='function')throw 0;await toPDF($('#grRep'),`LingoPlanet_Grammar_Unit${R.n}_${String(PROFILE.name||'student').replace(/\s+/g,'_')}.pdf`);}catch(e){toast('الـ PDF بيشتغل جوه التطبيق');}
+  finally{host.innerHTML='';if(b)b.disabled=false;}}
+function adminRow(s){const g=((s||{}).prog||{}).gram||{};const cells=Object.keys(GU).map(n=>{const u=g['u'+n]||{};const ls=GU[n].lessons.filter(l=>{const p=(g[l.id]||{}).st||{};return STATIONS.every(x=>p[x[0]]);}).length;
+   return `<span title="Unit ${n}">U${n} ${ls}/${GU[n].lessons.length}${u.test!=null?' · 📝'+u.test+'%':''}</span>`;}).join('');
+  return `<div class="mini-prog"><span style="background:#1F3FA8;color:#fff">Grammar</span>${cells}${g.xp?`<span>⭐ ${g.xp} XP</span>`:''}</div>`;}
 
 /* ================= NOTEBOOK ================= */
 function notebook(){const nb=gp().nb||[];
@@ -338,5 +362,5 @@ function view(path){path=path||'';const m=path.match(/^u(\d+)(?:\/(.+))?$/);
   if(!m)return vCourse();const n=+m[1],r=m[2]||'';
   if(!r)return vUnit(n);if(r==='fun')return vFun(n);if(r==='test')return vTest(n);
   const lm=r.match(/^([\d.]+)(?:\/(\w+))?$/);if(lm)return vLesson(n,lm[1],lm[2]);return vUnit(n);}
-window.GRAMMAR={view,notebook,UNIT_INFO};
+window.GRAMMAR={view,notebook,pdf,adminRow,UNIT_INFO};
 })();
