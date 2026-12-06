@@ -1,15 +1,15 @@
 /* Lingo Planet · Intensive Grammar Course — Unit 1 · Building Blocks (from the Grammar Course book, pp. 7–44) */
 window.GRAMMAR_UNITS=window.GRAMMAR_UNITS||{};
 window.GRAMMAR_UNITS[1]={
-n:1,title:'Building Blocks',ar:'حجر الأساس: الجملة وأجزاء الكلام',icon:'🧱',
+n:1,title:'Building Blocks',ar:'حجر الأساس: الجملة وأجزاء الكلام',icon:'brick',
 hook:['Every big sentence starts with small bricks!','كل جملة كبيرة بتبدأ بطوب صغير!'],
 goals:['تعرف أجزاء الكلام الـ ٨ في أي جملة','تبني الجملة بالترتيب الصح: S + V + O','تستخدم المفرد والجمع والمعدود وغير المعدود مع a / an / the','تستخدم الضمائر والملكية و this / that / these / those'],
 lessons:[
 
 /* ===================== 1.1 ===================== */
-{id:'1.1',title:'Meet the Word Family: Parts of Speech',ar:'عيلة الكلمات: أجزاء الكلام',icon:'👨‍👩‍👧‍👦',
+{id:'1.1',title:'Meet the Word Family: Parts of Speech',ar:'عيلة الكلمات: أجزاء الكلام',art:['soccer_ball','busts_in_silhouette','label'],
 hook:['Every word in a sentence has a JOB — like players on a football team!','كل كلمة في الجملة ليها وظيفة، زي لعيبة الكورة بالظبط: فيه المهاجم وفيه الحارس وفيه صانع اللعب.'],
-story:{title:'The Word Team',
+story:{art:['soccer_ball','artist_palette','person_running'],title:'The Word Team',
  text:'In the land of Grammar, words live together like a big team. *Noun* is the captain. He gives names to everything: people, places and things. *Verb* is the fastest player. He *runs*, *jumps*, *eats* and *sleeps*. *Adjective* is the artist. She paints nouns with colours: a *red* car, a *tall* tree. *Adverb* is Verb\'s best friend. He tells us how Verb does things: he runs *quickly*, he sleeps *peacefully*. Little *Preposition* shows where everyone is: *in* the box, *on* the chair. And *Conjunction*? He holds hands with everyone and says, "Let\'s be together!" When the team plays together, we get a perfect sentence.',
  ar:'كل كلمة في القصة دي ليها وظيفة. الكلمات الملوّنة هي أبطال درس النهارده.',
  qs:[
@@ -29,7 +29,7 @@ learn:{cards:[
   ['Preposition · حرف جر','shows place, time, direction','in, on, at, under'],
   ['Conjunction · أداة ربط','joins words & sentences','and, but, or, because'],
   ['Article · أداة','comes before a noun','a, an, the']]}},
-play:{type:'tag',title:'Word Detective 🕵️',ar:'دوس على الكلمة اللي تشاتي بيدوّر عليها',
+play:{type:'tag',title:'Word Detective',ar:'دوس على الكلمة اللي تشاتي بيدوّر عليها',
  tags:{noun:'Noun',pronoun:'Pronoun',verb:'Verb',adjective:'Adjective',adverb:'Adverb',preposition:'Preposition',conjunction:'Conjunction',article:'Article'},
  items:[
   {s:'The happy boy runs quickly .',g:['article','adjective','noun','verb','adverb',''],ask:['adjective','adverb','verb']},
@@ -60,8 +60,8 @@ confuse:[
  ['late: I arrived late. (= not on time)','lately = recently: Have you seen her lately?','lately يعني «مؤخرًا».']],
 tricks:[
  ['The *-LY* trick: most words ending in -ly are adverbs: slowly, happily, carefully.','أغلب الكلمات اللي بتخلص بـ ly ظروف بتوصف الفعل.'],
- ['The *THE* test: if you can put *the* before it, it\'s probably a noun: the book ✓ the run? ✗','لو ينفع تحط the قبل الكلمة، غالبًا هي اسم.'],
- ['The *verb* test: if you can put *I / they* before it, it\'s a verb: I eat ✓ I happy ✗','لو ينفع تقول قبلها I أو they يبقى هي فعل.']],
+ ['The *THE* test: if you can put *the* before it, it\'s probably a noun: the book ✓ the run?','لو ينفع تحط the قبل الكلمة، غالبًا هي اسم.'],
+ ['The *verb* test: if you can put *I / they* before it, it\'s a verb: I eat ✓ I happy','لو ينفع تقول قبلها I أو they يبقى هي فعل.']],
 oops:[
  {w:'I happy.',o:['I am happy.','I happily.','I am happily.'],a:0,ar:'في العربي بنقول «أنا سعيد» من غير فعل، لكن الإنجليزي لازم يكون فيه فعل في كل جملة!'},
  {w:'She sings beautiful.',o:['She sings beautifully.','She beautiful sings.','She is sings beautiful.'],a:0,ar:'بعد فعل حركة زي sings بنستخدم ظرف (beautifully) مش صفة.'}],
@@ -101,12 +101,12 @@ quiz:[
  {t:'mcq',k:'E',q:'This is a ___ shop.',o:['shoe','shoes','shoe\'s'],a:0,why:'الاسم اللي بيوصف اسم بيفضل مفرد: a shoe shop.'},
  {t:'mcq',k:'E',q:'We need to ___ the problem.',o:['simplify','simple','simply'],a:0,why:'بعد to محتاجين فعل: simplify.'}],
 speak:['Choose 5 objects in your room. Describe each one with an adjective and say what you do with it (verb + adverb).','Make a word family for: happy, decide, create, danger. Use each form in a sentence.'],
-end:['RIDDLE 🧩','What has keys but can\'t open locks?','إيه اللي عنده مفاتيح بس مبيفتحش أقفال؟','A piano / a keyboard!']},
+end:['RIDDLE','What has keys but can\'t open locks?','إيه اللي عنده مفاتيح بس مبيفتحش أقفال؟','A piano / a keyboard!']},
 
 /* ===================== 1.2 ===================== */
-{id:'1.2',title:'The Golden Order: Building a Sentence',ar:'الترتيب الذهبي: إزاي تبني جملة',icon:'🚂',
+{id:'1.2',title:'The Golden Order: Building a Sentence',ar:'الترتيب الذهبي: إزاي تبني جملة',art:['railway_car','robot','link'],
 hook:['English is a train: the cars must be in the right order, or it crashes!','الجملة الإنجليزي زي القطر: لو العربيات اتلخبطت، القطر هيقلب!'],
-story:{title:'Robo-Sam Learns English',
+story:{art:['robot','railway_car','fork_and_knife_with_plate'],title:'Robo-Sam Learns English',
  text:'Sam is a little robot. He wants to speak English, but his sentences are always crazy. On Monday he said, "Breakfast eat I morning." His friend Mia laughed. "Sam, first say WHO, then the ACTION, then WHAT." Sam tried again: "*I eat breakfast*." "Great!" said Mia. "Now add WHERE and WHEN." Sam thought hard. "*I eat breakfast in the kitchen every morning*." Mia clapped her hands. Now Sam has a sign on his metal head. It says: *S + V + O + P + T*. Every time he speaks, he looks at the sign. Today, Sam is the best robot speaker in his school!',
  ar:'روبو سام كان بيلخبط ترتيب الجملة… لحد ما اتعلم الترتيب الذهبي.',
  qs:[
@@ -122,7 +122,7 @@ learn:{cards:[
   ['I','play','football','in the club','on Fridays.'],
   ['My mum','makes','pizza','at home','every week.'],
   ['We','study','English','at school','every day.']]}},
-play:{type:'train',title:'The Sentence Train 🚂',ar:'رتّب عربيات القطر: دوس على الأجزاء بالترتيب الصح',
+play:{type:'train',title:'The Sentence Train',ar:'رتّب عربيات القطر: دوس على الأجزاء بالترتيب الصح',
  cars:['S','V','O','P','T'],
  items:[
   [['I','S'],['play','V'],['football','O'],['in the club','P'],['on Fridays','T']],
@@ -197,12 +197,12 @@ quiz:[
  {t:'mcq',k:'E',q:'We stayed in ___ the storm.',o:['because of','because','so'],a:0,why:'because of + اسم.'},
  {t:'mcq',k:'E',q:'___ is a long way to Aswan.',o:['It','There','This'],a:0,why:'It فاعل شكلي للمسافة.'}],
 speak:['Tell a friend about your day using 5 sentences with S + V + O + Place + Time.','Join these ideas with and / but / so / because: tired – exam – study – coffee.'],
-end:['STUDY TIP 📒','Write 3 sentences about your own life with today\'s grammar.','اكتب ٣ جمل عن حياتك بقاعدة النهارده؛ الجمل الشخصية بتتحفظ أسرع.','']},
+end:['STUDY TIP','Write 3 sentences about your own life with today\'s grammar.','اكتب ٣ جمل عن حياتك بقاعدة النهارده؛ الجمل الشخصية بتتحفظ أسرع.','']},
 
 /* ===================== 1.3 ===================== */
-{id:'1.3',title:'Nouns: One, Many & Uncountable',ar:'الأسماء: مفرد وجمع وغير معدود',icon:'🍎',
+{id:'1.3',title:'Nouns: One, Many & Uncountable',ar:'الأسماء: مفرد وجمع وغير معدود',art:['red_apple','cooked_rice','basket'],
 hook:['Can you count rice? One rice, two rice…? No way!','ينفع تعد الرز؟ رزاية، رزايتين…؟ مستحيل!'],
-story:{title:'Grandma\'s Kitchen',
+story:{art:['old_woman','pot_of_food','bread'],title:'Grandma\'s Kitchen',
  text:'Every Friday, we visit my grandma. Her kitchen is small, but it is full of good things. There are *a lot of jars* on the shelves: jars of *honey*, jars of *olives* and jars of *jam*. Grandma doesn\'t use *much oil*, but she uses *a lot of spices*. She always says, "*A little salt* makes food happy, but *too much salt* makes it sad!" Last Friday, she made molokhia with *rice* and chicken. There wasn\'t *any bread*, so my brother bought *three loaves* from the bakery. We ate everything. There wasn\'t *a single grain of rice* on the plates!',
  ar:'في مطبخ تيتا فيه حاجات بنعدها وحاجات مبنعدهاش… لاحظ الكلمات الملوّنة.',
  qs:[
@@ -215,14 +215,14 @@ learn:{cards:[
   ['Irregular plurals: man → *men*, woman → *women*, child → *children*, foot → *feet*, tooth → *teeth*, mouse → *mice*, person → *people*.','جمع شاذ لازم يتحفظ.'],
   ['*Countable* nouns can be counted (an apple, two apples). *Uncountable* nouns can\'t: water, rice, money, information, advice, bread.','المعدود بنعدّه، وغير المعدود ملوش جمع ومينفعش ييجي قبله a.'],
   ['*a* before consonant sounds (a car), *an* before vowel sounds (an egg, an hour). *the* = a specific thing we both know.','a و an لأي حاجة مش محددة، و the لحاجة محددة ومعروفة.']],
- table:{h:['','Countable 🍎','Uncountable 💧'],r:[
+ table:{h:['','Countable','Uncountable'],r:[
   ['Singular','an apple / a book','water / rice (no a/an)'],
   ['Plural','apples / books','✗ no plural'],
   ['How many / much?','How many apples?','How much water?'],
   ['A little / a few','a few apples','a little water'],
   ['+ / – / ?','some / any / a lot of','some / any / a lot of']]}},
-play:{type:'sort',title:'Count it or not? 🧺',ar:'حط كل كلمة في السلة الصح',
- bins:[['c','Countable 🍎','بيتعد'],['u','Uncountable 💧','مبيتعدش']],
+play:{type:'sort',title:'Count it or not?',ar:'حط كل كلمة في السلة الصح',
+ bins:[['c','Countable','بيتعد'],['u','Uncountable','مبيتعدش']],
  items:[['apple','c'],['water','u'],['rice','u'],['book','c'],['money','u'],['egg','c'],['advice','u'],['chair','c'],['information','u'],['bottle','c'],['bread','u'],['friend','c'],['milk','u'],['tomato','c'],['news','u'],['child','c']]},
 form:[
  ['Spelling: -s (cats) · -es after s, ss, sh, ch, x, z (boxes) · consonant + y → -ies (babies) · vowel + y → -s (days) · -f/-fe → -ves (knife → knives, leaf → leaves) but roofs, chefs.','قواعد كتابة الجمع.'],
@@ -244,7 +244,7 @@ further:[
  ['*Any* in positive sentences = it doesn\'t matter which: Take any book you like.','any في الإثبات بمعنى «أي واحد».'],
  ['Nouns that are both: a coffee (a cup) / coffee (the drink); a hair / hair; a room / room (space).','أسماء ممكن تبقى معدودة وغير معدودة والمعنى يتغير.']],
 confuse:[
- ['a little money = some, enough to buy a sandwich 🙂','little money = almost none 🙁','a little إيجابي، و little سلبي.'],
+ ['a little money = some, enough to buy a sandwich','little money = almost none','a little إيجابي، و little سلبي.'],
  ['much → questions/negatives: How much? not much','a lot of → positive: I have a lot of time.','much بتستخدم غالبًا في السؤال والنفي.']],
 tricks:[
  ['*MANY = Numbers, MUCH = Mass.* If you can say "3 of them", use many.','لو تقدر تعدّها استخدم many، لو كتلة استخدم much.'],
@@ -289,12 +289,12 @@ quiz:[
  {t:'mcq',k:'E',q:'I go to work by ___.',o:['car','the car','a car'],a:0,why:'by + مواصلة من غير أداة.'},
  {t:'mcq',k:'E',q:'There are three ___ in the field.',o:['sheep','sheeps','sheepes'],a:0,why:'sheep مفردها زي جمعها.'}],
 speak:['Plan a party for 20 people. Make a shopping list using some, a lot of, a few, a little, a bottle of…','Describe your fridge: What is there? What isn\'t there?'],
-end:['KEEP GOING 💪','Mistakes are proof that you are trying.','الغلط دليل إنك بتحاول. جاك بيغلط كل يوم — وبيتحسن!','']},
+end:['KEEP GOING','Mistakes are proof that you are trying.','الغلط دليل إنك بتحاول. جاك بيغلط كل يوم — وبيتحسن!','']},
 
 /* ===================== 1.4 ===================== */
-{id:'1.4',title:'Pronouns, Possessives & This / That',ar:'الضمائر والملكية و This / That',icon:'👉',
+{id:'1.4',title:'Pronouns, Possessives & This / That',ar:'الضمائر والملكية و This / That',art:['luggage','index_pointing_up','key'],
 hook:['Pronouns are lazy heroes: they save us from repeating names again and again!','الضماير أبطال كسالى: بيوفّروا علينا تكرار الأسماء كل شوية!'],
-story:{title:'The Lost Suitcase',
+story:{art:['luggage','airplane','woman'],title:'The Lost Suitcase',
  text:'At the airport, Dina and *her* brother Karim waited for *their* suitcases. Karim found *his* quickly. It was green and had *his* name on *it*. But *Dina\'s* suitcase didn\'t come. "Where is *mine*?" *she* asked. A man came and said, "Excuse *me*, is *this* *yours*?" It was a blue suitcase. "No, *mine* is red," Dina said. Then she saw a woman with a red suitcase. "Excuse me, I think *that* is *my* suitcase." The woman looked at it. "Oh, sorry! *Mine* is the same colour!" They laughed. Now Dina always puts a big yellow sticker on *her* suitcase.',
  ar:'دينا شنطتها ضاعت في المطار… لاحظ كل الضماير والملكية الملوّنة.',
  qs:[
@@ -309,7 +309,7 @@ learn:{cards:[
  table:{h:['Subject','Object','Poss. adj.','Poss. pronoun','Reflexive'],r:[
   ['I','me','my','mine','myself'],['you','you','your','yours','yourself'],['he','him','his','his','himself'],['she','her','her','hers','herself'],
   ['it','it','its','—','itself'],['we','us','our','ours','ourselves'],['they','them','their','theirs','themselves']]}},
-play:{type:'switch',title:'Pronoun Machine ⚙️',ar:'اختار الشخص وشوف كل أشكاله في جمل',
+play:{type:'switch',title:'Pronoun Machine',ar:'اختار الشخص وشوف كل أشكاله في جمل',
  rows:[
   ['I','me','my','mine','myself','*I* love *my* cat. The cat loves *me*. The cat is *mine*. I feed it *myself*.'],
   ['you','you','your','yours','yourself','*You* love *your* cat. The cat loves *you*. The cat is *yours*. You feed it *yourself*.'],
@@ -384,12 +384,12 @@ quiz:[
  {t:'mcq',k:'E',q:'___ is this jacket? — It\'s mine.',o:['Whose','Who\'s','Who'],a:0,why:'سؤال عن الملكية: Whose.'},
  {t:'mcq',k:'E',q:'I don\'t like these shoes. I prefer those ___.',o:['ones','one','it'],a:0,why:'shoes جمع: ones.'}],
 speak:['Lost property office: one person lost something; the other asks questions with whose / mine / yours.','Describe a family photo: Who is this? Whose house is that?'],
-end:['RIDDLE 🧩','What gets wetter the more it dries?','إيه اللي بيتبل أكتر كل ما ينشّف؟','A towel!']},
+end:['RIDDLE','What gets wetter the more it dries?','إيه اللي بيتبل أكتر كل ما ينشّف؟','A towel!']},
 
 /* ===================== 1.5 ===================== */
-{id:'1.5',title:'Articles in Depth: A, An, The or Nothing?',ar:'الأدوات بالتفصيل: A, An, The ولا ولا حاجة؟',icon:'🎩',
+{id:'1.5',title:'Articles in Depth: A, An, The or Nothing?',ar:'الأدوات بالتفصيل: A, An, The ولا ولا حاجة؟',art:['classical_building','water_wave','sun'],
 hook:['Arabic has «ال» everywhere. English is more picky! Let\'s learn when THE is a guest and when it\'s not invited.','العربي بيحط «ال» في كل حتة، لكن الإنجليزي «نكدي» شوية! هنعرف إمتى the معزومة وإمتى لأ.'],
-story:{title:'The Lake That Wasn\'t There',
+story:{art:['classical_building','water_wave','sun'],title:'The Lake That Wasn\'t There',
  text:'In the 1960s, Egypt built *the High Dam* near Aswan. Behind *the dam*, *a huge lake* appeared: *Lake Nasser*, one of the biggest artificial lakes in *the world*. But *the water* covered many ancient temples. *The most famous* was Abu Simbel. Engineers from around the world came to help. They cut *the temple* into more than 1,000 blocks and moved it 65 metres up *the hill*. Today, tourists visit Abu Simbel to see *the sun* shine on *the statues* twice *a year*. History, science and teamwork saved *a treasure*.',
  ar:'قصة إنقاذ معبد أبو سمبل… لاحظ إمتى بنستخدم the وإمتى a وإمتى ولا حاجة.',
  qs:[
@@ -402,9 +402,9 @@ learn:{cards:[
   ['Generic statements usually have *no article* with plural and uncountable nouns: Cats are independent. Sugar is bad for you.','الكلام العام عن حاجة بجمع أو غير معدود بيكون من غير the.']],
  table:{h:['','a / an','the','Ø (no article)'],r:[
   ['Singular count.','a cat (any cat)','the cat (that cat)','✗ not possible alone'],
-  ['Plural count.','✗','the cats (those cats)','cats (cats in general)'],
-  ['Uncountable','✗','the water (in this glass)','water (in general)']]}},
-play:{type:'sort',title:'The or nothing? 🎩',ar:'الكلمة دي بتاخد the ولا لأ؟',
+  ['Plural count.','','the cats (those cats)','cats (cats in general)'],
+  ['Uncountable','','the water (in this glass)','water (in general)']]}},
+play:{type:'sort',title:'The or nothing?',ar:'الكلمة دي بتاخد the ولا لأ؟',
  bins:[['t','THE','بتاخد the'],['z','Ø','من غير the']],
  items:[['Nile','t'],['Egypt','z'],['Red Sea','t'],['Cairo','z'],['Sahara','t'],['Lake Nasser','z'],['Alps','t'],['Mount Everest','z'],['UK','t'],['Africa','z'],['sun','t'],['breakfast','z'],['Hilton','t'],['football','z'],['piano (play)','t'],['bed (go to)','z']]},
 form:[
@@ -474,11 +474,11 @@ quiz:[
  {t:'mcq',k:'E',q:'They live in ___ United States.',o:['the','a','—'],a:0,why:'States في الاسم: the.'},
  {t:'mcq',k:'E',q:'What ___ amazing idea!',o:['an','a','the'],a:0,why:'What a/an + اسم مفرد، و amazing بتبدأ بصوت متحرك.'}],
 speak:['Describe your town to a tourist: rivers, streets, museums, hotels, mountains. Be careful with the!','Talk about 3 general truths (no the) and 3 specific things (the).'],
-end:['STUDY TIP 📒','Read the conversation aloud three times: slowly, normally, then fast like a native.','اقرا المحادثة بصوت عالي ٣ مرات: بالراحة، وعادي، وبعدين بسرعة زي الأجانب.','']}
+end:['STUDY TIP','Read the conversation aloud three times: slowly, normally, then fast like a native.','اقرا المحادثة بصوت عالي ٣ مرات: بالراحة، وعادي، وبعدين بسرعة زي الأجانب.','']}
 ],
 
 /* ===================== Fun Zone ===================== */
-fun:{type:'bingo',title:'Parts-of-Speech BINGO!',ar:'اسمع الكلمة، ودوس على المربع اللي يناسبها. كمّل صف أو عمود أو قطر = BINGO! 🎉',
+fun:{type:'bingo',title:'Parts-of-Speech BINGO!',ar:'اسمع الكلمة، ودوس على المربع اللي يناسبها. كمّل صف أو عمود أو قطر = BINGO!',
  cells:['Noun','Verb','Adjective','Adverb','Pronoun','Preposition','Conjunction','Article','Plural noun','Uncountable','Possessive','Irregular plural','This / These','Reflexive','Object pronoun','FREE ⭐'],
  words:[['quickly',['Adverb']],['children',['Irregular plural','Noun','Plural noun']],['under',['Preposition']],['myself',['Reflexive','Pronoun']],['beautiful',['Adjective']],['because',['Conjunction']],['rice',['Uncountable','Noun']],['them',['Object pronoun','Pronoun']],['those',['This / These']],['an',['Article']],['swim',['Verb']],['Ali\'s',['Possessive']],['teacher',['Noun']],['always',['Adverb']],['but',['Conjunction']],['ours',['Possessive','Pronoun']],['books',['Plural noun','Noun']],['these',['This / These']],['herself',['Reflexive','Pronoun']],['water',['Uncountable','Noun']],['feet',['Irregular plural','Plural noun']],['in',['Preposition']],['the',['Article']],['happy',['Adjective']],['eat',['Verb']],['us',['Object pronoun','Pronoun']],['their',['Possessive']],['slowly',['Adverb']],['and',['Conjunction']],['advice',['Uncountable']]]},
 
