@@ -15,8 +15,7 @@ const LEVELS=[
  {id:'b2',ch:'img/char-wisy.png',chn:'Wisy',fam:'wisy',code:'B2',en:'Upper-Intermediate',ar:'فوق المتوسط',ic:'🏅'},
  {id:'b2p',ch:'img/char-wisy.png',chn:'Wisy',fam:'wisy',code:'B2+',en:'Upper-Intermediate Plus',ar:'فوق المتوسط المتقدم',ic:'🌟'},
  {id:'c1',ch:'img/char-wisy.png',chn:'Wisy',fam:'wisy',code:'C1',en:'Advanced',ar:'المتقدم',ic:'👑'},
- {id:'grammar',course:true,ch:'img/chatty.png',chn:'Chatty',fam:'chatty',code:'Grammar',en:'Intensive Grammar Course',ar:'كورس الجرامر المكثف',ic:'📘',ready:true},
- {id:'movies',course:true,ch:'img/chatty.png',chn:'Chatty',fam:'chatty',code:'Movies',en:'Learn English through Movies',ar:'اتعلم إنجليزي من الأفلام',ic:'🎬',ready:true}];
+ {id:'grammar',course:true,ch:'img/chatty.png',chn:'Chatty',fam:'chatty',code:'Grammar',en:'Intensive Grammar Course',ar:'كورس الجرامر المكثف',ic:'📘',ready:true}];
 const LVLS=()=>LEVELS.filter(l=>!l.course);
 const LV=id=>LEVELS.find(l=>l.id===id);
 /* ---- level packs: Pre A1 is the built-in UNITS/FINAL; other levels register in window.LEVEL_PACKS ---- */
@@ -247,8 +246,6 @@ function render(){
   setTimeout(introMaybe,500);
   const gm=v.match(/^grammar(?:\/(.*))?$/);
   if(gm&&window.GRAMMAR){if(!hasLevel('grammar')){vLevels();return subscribe('grammar');}return GRAMMAR.view(gm[1]||'');}
-  const mvm=v.match(/^movies(?:\/(.*))?$/);
-  if(mvm&&window.MOVIES){return MOVIES.view(mvm[1]||'');}
   const lm=v.match(/^level-(\w+)$/);
   if(lm&&LV(lm[1])){const L1=LV(lm[1]);
     if(!hasLevel(L1.id)){vLevels();return subscribe(L1.id);}
@@ -396,7 +393,6 @@ function vLevels(){
      return `<a class="lcard ${on?'on':'off'} f-${l.fam}" href="#level-${l.id}"><img class="lav" src="${l.ch}" alt="${l.chn}"><span class="lchn">${l.chn}</span><div class="lcode">${l.code}</div><div class="len">${l.en}</div><div class="lar ar">${l.ar}</div>${badge}${on&&st.until?`<div class="lexp">لحد ${fmtD(st.until)}</div>`:''}${l.id==='preA1'&&on?`<div class="bar"><i data-prog="all" style="width:0"></i></div>`:''}</a>`;}).join('')}</div>
    <h2 class="fred" style="color:var(--g7);margin:26px 0 4px">📘 Courses <span class="ar" style="font-size:15px;color:var(--mut)">· الكورسات</span></h2>
    ${(()=>{const st=isAdmin()?{on:true}:lvState(PROFILE,'grammar');return `<a class="gr-course" href="#grammar"><img src="img/chatty.png" alt=""><div><h3>Grammar Made Fun!</h3><p class="ar">كورس الجرامر المكثف — من التأسيس للاحتراف · ٨ وحدات و٣٩ درس</p><span class="gr-cbadge ${st.on?'on':''}">${st.on?'مفتوح · ادخل الكورس':(st.expired?'الاشتراك خلص · جدّد':'ادفع اشتراكك')}</span></div></a>`;})()}
-   ${(()=>{const st=isAdmin()?{on:true}:lvState(PROFILE,'movies');return `<a class="mv-course" href="#movies"><div class="ic">🎬</div><div><h3>Learn English through Movies</h3><p class="ar">موفي نايتس — اتعلم الكلمات والسلانج والجرامر من مشاهد الأفلام · Zootopia أول فيلم</p><span class="gr-cbadge ${st.on?'on':''}">${st.on?'مفتوح · ادخل الكورس':(st.expired?'الاشتراك خلص · جدّد':'المشاهد مجانية · الشرح بالاشتراك')}</span></div></a>`;})()}
    <div class="bigcards">
     ${PROFILE.status==='approved'||isAdmin()?`<div class="bc bc-game"><h3>🏆 Champions</h3><p class="ar">أبطال التحديات — مين جايب أعلى سكور.</p><a class="btn b-lime" href="#champions">شوف الأبطال</a><div class="em">🎮</div></div>`:''}
     <div class="bc bc-me"><h3>💬 Subscribe · اشترك</h3><p class="ar">عايز تفتح ليفل جديد؟ كلّم الأدمن على الواتساب وابعت سكرين الدفع.</p><button class="btn b-lime" onclick="subscribe('${(LEVELS.find(l=>!hasLevel(l.id))||LEVELS[0]).id}')">كلّم الأدمن</button><div class="em">📲</div></div>
