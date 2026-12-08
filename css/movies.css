@@ -93,3 +93,4 @@
 @media(prefers-reduced-motion:reduce){.mv *{transition:none!important;animation:none!important}}
 .mv-brand{white-space:nowrap}
 @media(max-width:420px){.mv-brand{font-size:16px;gap:7px}.mv-brand i{width:26px;height:26px}}
+.mv-lock{background:var(--mcard);border-radius:16px;padding:24px;max-width:600px;margin:0 auto;text-align:center}.mv-lock .lk{font-size:40px}.mv-lock h3{font-size:24px;margin:6px 0}.mv-lock p{margin:0 0 14px}
