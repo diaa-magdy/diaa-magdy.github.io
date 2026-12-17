@@ -1,0 +1,43 @@
+# Lingo Planet daily reminders (push notifications to students).
+# Nothing is sent on schedule until the repository variable REMINDERS_ON is set to true.
+# Secret needed: FIREBASE_SERVICE_ACCOUNT (Firebase console > Project settings > Service accounts > Generate new private key).
+name: Daily reminders
+on:
+  schedule:
+    # Cairo 5 PM and 9 PM. Two lines each because Egypt moves the clock in summer;
+    # the script only sends from the line that matches Cairo time today.
+    - cron: '0 14 * * *'
+    - cron: '0 15 * * *'
+    - cron: '0 18 * * *'
+    - cron: '0 19 * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'test = only to the admin account · study / evening = send that reminder to all students now'
+        type: choice
+        options: [test, study, evening]
+        default: test
+permissions:
+  contents: read
+concurrency:
+  group: daily-reminders
+jobs:
+  send:
+    if: github.event_name == 'workflow_dispatch' || vars.REMINDERS_ON == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools/reminders
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Send
+        if: github.event_name == 'schedule' || inputs.mode == 'test' || vars.REMINDERS_ON == 'true'
+        run: node tools/reminders/send.mjs
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          MODE: ${{ github.event_name == 'schedule' && 'auto' || inputs.mode }}
+          SCHEDULE: ${{ github.event.schedule }}
+          ADMIN_EMAIL: diaamagdy4112000@gmail.com
