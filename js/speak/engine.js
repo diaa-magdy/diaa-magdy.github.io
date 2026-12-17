@@ -24,6 +24,27 @@ const left=n=>isAdmin()?99:Math.max(0,PERDAY()-triesToday(n));
 const stars=s=>s>=9?'⭐⭐⭐':s>=7?'⭐⭐☆':s>=5?'⭐☆☆':'☆☆☆';
 const f1=x=>(Math.round(x*10)/10).toString();
 
+/* ---------- keep the answers and the report across a refresh ----------
+   recordings: IndexedDB lp_speak/recs[uid|level-unit] = [{blob,type,secs}|null,…] (kept until a report comes back or the student retakes)
+   state: localStorage lp_spk_state_<uid|level-unit> = {pending:true} while marking, or {R,at} for the last report */
+const sk=n=>(USER&&USER.uid||'x')+'|'+key(n);
+let DBP=null;
+function db(){if(DBP)return DBP;DBP=new Promise((ok,no)=>{if(!window.indexedDB)return no(new Error('no indexedDB'));const r=indexedDB.open('lp_speak',1);
+  r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('recs'))r.result.createObjectStore('recs');};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);});
+  DBP.catch(()=>{DBP=null;});return DBP;}
+async function idb(mode,fn){const d=await db();return new Promise((ok,no)=>{const t=d.transaction('recs',mode);let out;const q=fn(t.objectStore('recs'));
+  if(q)q.onsuccess=()=>{out=q.result;};t.oncomplete=()=>ok(out);t.onerror=t.onabort=()=>no(t.error);});}
+const keepRecs=(n,recs)=>idb('readwrite',st=>st.put(recs.map(r=>r?{blob:r.blob,type:r.type,secs:r.secs}:null),sk(n))).catch(e=>console.warn('keep answers',e));
+const loadRecs=n=>idb('readonly',st=>st.get(sk(n))).catch(()=>null);
+const clearRecs=n=>idb('readwrite',st=>st['delete'](sk(n))).catch(()=>{});
+const SKEY=n=>'lp_spk_state_'+sk(n);
+function getState(n){try{const o=JSON.parse(localStorage.getItem(SKEY(n))||'null');if(o&&o.R&&Date.now()-(o.at||0)>12*3600e3){localStorage.removeItem(SKEY(n));return null;}return o;}catch(e){return null;}}
+function setState(n,o){try{o?localStorage.setItem(SKEY(n),JSON.stringify(o)):localStorage.removeItem(SKEY(n));}catch(e){}}
+async function resume(n){const st=getState(n);const a=await loadRecs(n);
+  if(!(st&&st.R)&&!(Array.isArray(a)&&a.some(Boolean)))return;
+  if(!$('#spkArea .test-start'))return; /* the student moved on or already opened the test */
+  begin(n,{a,s:st});}
+
 /* ---------- start screen ---------- */
 function start(n){const el=$('#spkArea');if(!el)return;stopRec(true);const D=SPEAK_Q[LVL][n];const b=best(n);
   el.innerHTML=`<div class="test-start"><h2 class="fred" style="margin:0;font-size:26px">Speaking Test · Unit ${n} 🎙️</h2>
@@ -31,12 +52,12 @@ function start(n){const el=$('#spkArea');if(!el)return;stopRec(true);const D=SPE
    <ul><li>🎙️ ${D.qs.length} recordings</li><li>📘 Grammar</li><li>🗣️ Pronunciation</li><li>🌊 Fluency</li><li>🎯 Accuracy</li><li>🎧 Accent</li><li>📄 PDF</li></ul>
    ${b?`<div style="font-weight:800;margin:6px 0">🏆 Best: ${f1(b.best)} / 10 · Level: ${esc(b.level||'—')}</div>`:''}
    <div class="ar" style="font-size:13px;color:#d6f0c6;margin:4px 0 12px;max-width:62%">🔇 اقعد في مكان هادي، وقرّب الموبايل منك، واتكلم بجمل كاملة. ${isAdmin()?'':`(عندك ${left(n)} محاولات تصحيح النهارده)`}</div>
-   <button class="btn b-lime" style="font-size:17px" onclick="SPK.begin(${n})">▶ Start · ابدأ</button><img class="ch" src="${PK().ch}" alt=""></div>`;}
+   <button class="btn b-lime" style="font-size:17px" onclick="SPK.begin(${n})">▶ Start · ابدأ</button><img class="ch" src="${PK().ch}" alt=""></div>`;resume(n);}
 
 /* ---------- questions ---------- */
-function begin(n){const el=$('#spkArea');if(!el)return;stopRec(true);const D=SPEAK_Q[LVL][n];
+function begin(n,opt){opt=opt||{};const el=$('#spkArea');if(!el)return;stopRec(true);const D=SPEAK_Q[LVL][n];
   if(!navigator.mediaDevices||!window.MediaRecorder){toast('🎙️ التسجيل مش مدعوم على الجهاز ده — افتح الأبليكيشن من Google Chrome');return;}
-  ST={n,lv:LVL,D,recs:new Array(D.qs.length).fill(null),rec:null,busy:false,R:null};
+  ST={n,lv:LVL,D,recs:new Array(D.qs.length).fill(null),rec:null,busy:false,R:null};const own=ST;
   el.innerHTML=`<div class="spk-top"><b>🎙️ Unit ${n} · Speaking Test</b><span class="spk-c" id="spkCount">0 / ${D.qs.length}</span><div class="bar"><i id="spkBar" style="width:0"></i></div></div>
    <div class="ar spk-help">اسمع السؤال 🔊، دوس <b>⏺ سجّل</b> وجاوب بالإنجليزي، ودوس <b>■ وقّف</b> لما تخلص. تقدر تسمع نفسك وتعيد التسجيل.</div>
    ${D.qs.map((q,i)=>`<div class="spq" id="spq-${i}"><div class="spq-h"><span class="qn">${i+1}</span><div class="qt"><b>${T(q.q)}</b><div class="ar">${esc(q.ar)}</div></div><button class="spk sm" data-say="${esc(q.q)}" aria-label="Listen">🔊</button></div>
@@ -44,8 +65,15 @@ function begin(n){const el=$('#spkArea');if(!el)return;stopRec(true);const D=SPE
      <div class="spq-r"><button class="btn b-red" data-rec="${i}">⏺ Record · سجّل</button><span class="spq-t" id="spt-${i}"></span></div><div class="spq-a" id="spa-${i}"></div></div>`).join('')}
    <div class="row" style="justify-content:center;margin:18px 0"><button class="btn b-or" id="spkGo" style="font-size:18px;padding:14px 26px" onclick="SPK.grade()" disabled>✔ Finish & get my report · صحّح</button></div><div id="spkRes"></div>`;
   $$('[data-rec]').forEach(b=>b.onclick=()=>toggleRec(+b.dataset.rec));
+  if(opt.fresh){setState(n,null);clearRecs(n);}else restore(own,opt);
   el.scrollIntoView({behavior:'smooth',block:'start'});}
 
+async function restore(own,opt){const n=own.n;const a=opt.a!==undefined?opt.a:await loadRecs(n);const st=opt.s!==undefined?opt.s:getState(n);
+  if(ST!==own)return;let got=0;
+  if(Array.isArray(a))a.slice(0,own.recs.length).forEach((x,i)=>{if(x&&x.blob&&!own.recs[i]){own.recs[i]={blob:x.blob,type:x.type,secs:x.secs,url:URL.createObjectURL(x.blob)};got++;}});
+  if(got){paint();if(!(st&&st.R))toast('✅ إجاباتك اللي سجلتها رجعت');}
+  if(st&&st.R){const R=st.R;R.date=new Date(R.date||st.at||Date.now());own.R=R;report(R);}
+  else if(st&&st.pending){if(own.recs.every(Boolean))grade();else setState(n,null);}}
 async function toggleRec(i){if(!ST||ST.busy)return;
   if(ST.rec){if(ST.rec.i===i)stopRec();return;}
   stopAll();const own=ST;
@@ -57,7 +85,7 @@ async function toggleRec(i){if(!ST||ST.busy)return;
   mr.onstop=()=>{clearInterval(rec.iv);clearTimeout(rec.to);stream.getTracks().forEach(t=>t.stop());if(own.rec===rec)own.rec=null;
     if(ST!==own)return;
     const secs=Math.round((Date.now()-rec.t0)/100)/10;const type=(mr.mimeType||'audio/webm').split(';')[0]||'audio/webm';
-    if(!rec.drop){if(secs<MINSEC||!ch.length)toast('⏱️ التسجيل قصير أوي — جاوب بجملة كاملة');else{const blob=new Blob(ch,{type});if(own.recs[i])URL.revokeObjectURL(own.recs[i].url);own.recs[i]={blob,type,secs,url:URL.createObjectURL(blob)};}}
+    if(!rec.drop){if(secs<MINSEC||!ch.length)toast('⏱️ التسجيل قصير أوي — جاوب بجملة كاملة');else{const blob=new Blob(ch,{type});if(own.recs[i])URL.revokeObjectURL(own.recs[i].url);own.recs[i]={blob,type,secs,url:URL.createObjectURL(blob)};keepRecs(own.n,own.recs);}}
     paint();};
   mr.start(250);
   rec.iv=setInterval(()=>{const t=$('#spt-'+i);if(t)t.textContent='⏺ '+Math.round((Date.now()-rec.t0)/1000)+'s / '+MAXSEC+'s';},300);
@@ -148,7 +176,7 @@ function clean(J,D){const ratings={};RATE.forEach(([k])=>ratings[k]=num(J.rating
 async function grade(){if(!ST||ST.busy||ST.rec)return;const n=ST.n,D=ST.D;
   if(ST.recs.some(r=>!r)){toast('🎙️ سجّل إجابة كل الأسئلة الأول');return;}
   if(!left(n)){toast('⏳ خلصت محاولات التصحيح النهارده — جرّب بكرة');return;}
-  ST.busy=true;paint();const res=$('#spkRes');
+  ST.busy=true;paint();setState(n,{pending:true});const res=$('#spkRes');
   res.innerHTML=`<div class="spk-wait"><img src="${PK().ch}" alt=""><div><b>${LV(LVL).chn} is listening to your answers… 🎧</b><div class="ar">بنسمع إجاباتك ونصحّحها، استنى نص دقيقة تقريبًا.</div><div class="dots"><i></i><i></i><i></i></div></div></div>`;
   res.scrollIntoView({behavior:'smooth',block:'center'});
   let out=null,last='other',lastErr=null;
@@ -161,12 +189,12 @@ async function grade(){if(!ST||ST.busy||ST.rec)return;const n=ST.n,D=ST.D;
       catch(e){lastErr=e;last=why(e);console.warn('speaking test',name,e);if(last==='setup'||last==='net'||last==='appcheck')break;}}
   }catch(e){lastErr=e;last=why(e);console.warn(e);}
   ST.busy=false;paint();
-  if(!out){const msg={quota:'التصحيح وصل لحده النهارده. إجاباتك لسه هنا، جرّب تاني بعد شوية أو بكرة.',net:'النت فصل. اتأكد من النت ودوس جرّب تاني — إجاباتك لسه محفوظة.',
+  if(!out){setState(n,null);const msg={quota:'التصحيح وصل لحده النهارده. إجاباتك لسه هنا، جرّب تاني بعد شوية أو بكرة.',net:'النت فصل. اتأكد من النت ودوس جرّب تاني — إجاباتك لسه محفوظة.',
       setup:isAdmin()?'Gemini لسه مش متفعّل: Firebase Console ← AI Logic ← Get started ← Gemini Developer API.':'التصحيح مش شغال دلوقتي، جرّب بعد شوية.',model:'التصحيح مش شغال دلوقتي، جرّب بعد شوية.',
       appcheck:isAdmin()?'App Check قافل Gemini: Firebase Console ← App Check ← APIs ← Firebase AI Logic ← Unenforce، أو حط مفتاح reCAPTCHA في appCheck في js/config.js.':'التصحيح مش شغال دلوقتي، جرّب بعد شوية.',other:'حصلت مشكلة في التصحيح. دوس جرّب تاني — إجاباتك لسه محفوظة.'}[last];
     res.innerHTML=`<div class="spk-err"><b>⚠️ ${msg}</b>${isAdmin()&&lastErr?`<div class="adm" dir="ltr">${esc(String(lastErr.message||lastErr).slice(0,300))}</div>`:''}<div class="row" style="justify-content:center;margin-top:10px"><button class="btn b-g" onclick="SPK.grade()">↻ Try again · جرّب تاني</button></div></div>`;
     sfx(false);return;}
-  addTry(n);ST.R=out;save(n,out);report(out);}
+  addTry(n);ST.R=out;setState(n,{R:out,at:Date.now()});clearRecs(n);save(n,out);report(out);}
 
 function save(n,R){if(!PROFILE)return;PROFILE.speak=PROFILE.speak||{};const k=key(n),prev=PROFILE.speak[k];
   PROFILE.speak[k]={best:Math.max(R.score,prev&&prev.best||0),last:R.score,ratings:R.ratings,level:R.level,date:Date.now(),tries:(prev&&prev.tries||0)+1};
@@ -190,7 +218,7 @@ function report(R){const n=ST.n;const res=$('#spkRes');
       ${a.better?`<div class="better">✨ <b>Better:</b> ${esc(a.better)} <button class="mini" data-say="${esc(a.better)}">🔊</button></div>`:''}</div>`).join('')}</div>
     <div class="ar" style="font-size:12.5px;color:var(--mut);margin-top:6px">🤖 التصحيح تلقائي — ابعت التقرير للمستر ضياء عشان يراجعه.</div>
     <div class="row" style="justify-content:center;margin-top:14px"><button class="btn b-g" id="spkPdf" onclick="SPK.pdf()">📄 Download PDF</button><button class="btn b-lime" id="spkSend" onclick="SPK.send()">💬 Send to Mr. Diaa · ابعته</button>
-     ${left(n)?`<button class="btn b-soft" onclick="SPK.begin(${n})">↻ Try again</button>`:''}</div></div></div>`;
+     ${left(n)?`<button class="btn b-soft" onclick="SPK.retake(${n})">↻ Try again</button>`:''}</div></div></div>`;
   res.scrollIntoView({behavior:'smooth'});speakNow(R.score>=7?'Great speaking! Well done!':'Good try! Keep practicing.');R.score>=7?ui('win',.8):ui('ok',.6);}
 
 function pdfHTML(R){const d=R.date;return `<div class="rep" id="spkRep"><div class="rep-h"><img src="img/chatty.png" alt=""><div class="t"><b>LINGO PLANET</b><small>DIAA MAGDY · English Courses</small></div><div style="margin-inline-start:auto;text-align:end;font-weight:800"><div style="font-family:Fredoka;font-size:20px;color:#0C6115">Speaking Test Report</div>${LV(LVL).code} · Unit ${ST.n} · ${esc(ST.D.title||'')}</div></div>
@@ -219,5 +247,5 @@ async function send(){if(!ST||!ST.R)return;const R=ST.R,b=$('#spkSend');b.disabl
   catch(e){console.warn(e);toast('⚠️ جرّب تاني');}finally{b.disabled=false;}}
 
 addEventListener('hashchange',()=>{if(ST&&ST.rec)stopRec();});
-window.SPK={has,best,start,begin,grade,pdf,send};
+window.SPK={has,best,start,begin,retake:n=>begin(n,{fresh:true}),grade,pdf,send};
 })();
