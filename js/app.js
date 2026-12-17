@@ -242,6 +242,7 @@ function render(){
     if(!PROFILE.wantLevel&&!anyOn) return vProfileForm();
     if(!anyOn&&!sessionStorage.getItem('lp_regok')) return vRegDone();}
   if(v==='admin'&&isAdmin()) return vAdmin();
+  if(/^tracking(\/|$)/.test(v)&&isAdmin()) return vDash(v.slice(9)||'');
   if(PROFILE.status==='rejected'&&!isAdmin()) return vPending();
   setTimeout(introMaybe,500);
   const gm=v.match(/^grammar(?:\/(.*))?$/);
@@ -252,22 +253,23 @@ function render(){
     if(!PACKS[L1.id]){toast('⏳ ليفل '+L1.code+' هيتضاف قريب جدًا');return vLevels();}
     useLevel(L1.id);return vHome();}
   const pm=v.match(/^(\w+)\/(.*)$/);let rest=v;
-  if(pm&&PACKS[pm[1]]){useLevel(pm[1]);rest=pm[2];}else if(/^(unit-|final|certificate)/.test(v))useLevel('preA1');
+  if(pm&&PACKS[pm[1]]){useLevel(pm[1]);rest=pm[2];}else if(/^(unit-|final|certificate|talk$)/.test(v))useLevel('preA1');
   const m=rest.match(/^unit-(\d)(?:\/(\w+))?$/);UNIT_SEC=m&&m[2]||null;
-  if((m||rest==='final'||rest==='certificate')&&!hasLevel(LVL)){vLevels();return subscribe(LVL);}
+  if((m||rest==='final'||rest==='certificate'||rest==='talk')&&!hasLevel(LVL)){vLevels();return subscribe(LVL);}
   if(m&&UNITS[+m[1]]){ if(!unlocked(+m[1])){toast('🔒 لازم تنجح في اختبار الوحدة اللي قبلها');return vHome();} if(CURU===LVL+m[1]&&$('#umenu')){CUR=+m[1];loadSprite(SPR(CUR));return showSec(UNIT_SEC||'all');} CURU=LVL+m[1]; return vUnit(+m[1]); }
   if(rest==='final') return vFinal();
   if(rest==='certificate') return vCert();
+  if(rest==='talk'&&window.TALK&&TALK.has(LVL)) return TALK.view();
   if(v==='champions'&&(PROFILE.status==='approved'||isAdmin())) return vChampions();
   return vLevels();
 }
 function topBar(back){
   const ini=(PROFILE?PROFILE.name:'?').trim().charAt(0).toUpperCase();
   return `<header class="top"><div class="in">
-   ${back?(()=>{const inLv=/(^|\/)(unit-|final|certificate)/.test(location.hash.slice(1));const to=typeof back==='string'?back:(inLv?'level-'+LVL:'home');return `<button class="pill p-mint" onclick="go('${to}')">← ${inLv&&typeof back!=='string'?LV(LVL).code:'الرئيسية'}</button>`;})():''}
+   ${back?(()=>{const inLv=/(^|\/)(unit-|final|certificate|talk$)/.test(location.hash.slice(1));const to=typeof back==='string'?back:(inLv?'level-'+LVL:'home');return `<button class="pill p-mint" onclick="go('${to}')">← ${inLv&&typeof back!=='string'?LV(LVL).code:'الرئيسية'}</button>`;})():''}
    <a class="logo" href="#home"><img src="img/icon-192.png" alt=""><span class="t"><b>LINGO <span>PLANET</span></b><small>DIAA MAGDY</small></span></a>
    <span class="sp"></span>
-   ${isAdmin()?`<a class="pill p-g" href="#admin">👨‍🏫 Dashboard</a>`:''}
+   ${isAdmin()?`<a class="pill p-g" href="#admin">👨‍🏫 Dashboard</a><a class="pill p-g p-trk" href="#tracking" title="متابعة الطلاب">📊<span class="tx"> متابعة</span></a>`:''}
    <span class="pill p-or">⭐ <span data-progt="${CUR||'all'}">0%</span></span>
    <button class="avatar" title="My account" onclick="openProfile()">${esc(ini)}</button>
   </div></header>`;
@@ -413,6 +415,7 @@ async function vAdmin(){
   const owner=isOwner();
   $('.adm').innerHTML=`<div class="hero" style="min-height:0;padding:22px"><div class="tx" style="max-width:70%"><span class="lv">${owner?'Teacher & CEO · Diaa Magdy':'Admin · '+esc(USER.email)}</span><h1 style="font-size:30px">Students</h1><p class="ar">دوّر بالجيميل، واضغط على الليفل اللي الطالب دفعه عشان يتفتحله ✅ — ودوس تاني عشان تقفله.</p>
     <div class="stats3"><div class="stat"><b>${cnt('pending')}</b><small>New</small></div><div class="stat"><b>${cnt('active')}</b><small>Subscribed</small></div><div class="stat"><b>${cnt('blocked')}</b><small>Blocked</small></div></div></div><img class="ch" src="img/chatty.png" alt="" style="width:150px"></div>
+   <a class="btn b-lime dgo" href="#tracking">📊 متابعة الطلاب: التقدم والدرجات والاستخدام</a>
    <input class="inp" id="admq" placeholder="🔎 ابحث بالجيميل أو الاسم…" value="${esc(admQ)}" style="width:100%;margin:6px 0">
    ${q?'':`<div class="tabsx">${[['pending','🆕 جداد'],['active','✅ مشتركين'],['blocked','⛔ موقوفين']].map(t=>`<button class="${admTab===t[0]?'on':''}" onclick="admTab='${t[0]}';vAdmin()">${t[1]} (${cnt(t[0])})</button>`).join('')}</div>`}
    <div class="card">${L2.length?L2.map(s=>{const me=(s.email||'').toLowerCase()===ADMIN;return `<div class="stu" style="flex-wrap:wrap"><span class="avatar">${esc((s.name||'?').charAt(0).toUpperCase())}</span><div style="flex:1;min-width:180px"><b>${esc(s.name||'')}</b><small>${esc(s.email||'')}${s.gmail&&s.gmail!==s.email?' · 📧 '+esc(s.gmail):''}${s.created?' · '+fmtD(s.created):''}</small>${s.wantLevel?`<div style="font-weight:800;color:#e65100;font-size:13px">📚 طالب مستوى: ${(LV(s.wantLevel)||{}).code||esc(s.wantLevel)}</div>`:''}
@@ -463,7 +466,7 @@ function vHome(){
      return `<${op?'a':'div'} class="ucard ${op?'open':'lock'}" ${op?`href="${H('unit-'+n)}"`:`onclick="toast('🔒 انجح في اختبار الوحدة ${n-1} الأول')"`}>
       <div class="ucov" style="background-image:url(${u.cover})"><span>${u.icon}</span></div>
       <div class="num">UNIT ${n}</div><h3>${u.title}</h3><div class="ar">${u.ar}</div>
-      <div class="bar"><i data-prog="${n}" style="width:${p}%"></i></div><div class="pc">${p}% done${t!==null?` · 📝 ${t}%`:''}</div></${op?'a':'div'}>`;}).join('')}</div>
+      <div class="bar"><i data-prog="${n}" style="width:${p}%"></i></div><div class="pc">${p}% done${t!==null?` · 📝 ${t}%`:''}</div></${op?'a':'div'}>`;}).join('')}${window.TALK&&TALK.has(LVL)?TALK.card():''}</div>
    <div class="bigcards">
     <div class="bc bc-game"><h3>🏆 Champions</h3><p class="ar">أبطال التحديات — مين جايب أعلى سكور في كل لعبة.</p><a class="btn b-lime" href="#champions">شوف الأبطال</a><div class="em">🎮</div></div>
     <div class="bc bc-me"><h3>📈 My progress</h3><p class="ar">نسبة مذاكرتك في كل وحدة ونتايج اختباراتك.</p><button class="btn b-lime" onclick="openProfile()">حسابي</button><div class="em">🦜</div></div>
@@ -794,7 +797,7 @@ function testSubmit(){
     <div class="row" style="justify-content:center;margin-top:14px"><button class="btn b-g" id="pdfBtn" onclick="makePDF()">📄 Download PDF</button>
      <a class="btn b-lime" target="_blank" rel="noopener" href="https://wa.me/${CFG.whatsapp||''}?text=${encodeURIComponent(`Lingo Planet · ${LV(LVL).code} · ${label}\nName: ${PROFILE.name}\nScore: ${pc}% ${pass?'(Passed)':'(Not passed)'}\n${secs.map(x=>x.s.title+': '+x.got+'/'+x.tot).join('\n')}`)}">💬 WhatsApp</a>
      ${pass&&key==='final'?`<a class="btn b-or" href="${H('certificate')}">🎓 My certificate</a>`:''}${pass&&nextU&&UNITS[nextU]?`<a class="btn b-or" href="${H('unit-'+nextU)}">▶ Unit ${nextU}</a>`:''}
-     <button class="btn b-soft" onclick="testRender('${sel}',TST.T0,'${key}',TST.label)">↻ Retake</button></div></div></div>`;
+     <button class="btn b-soft" onclick="testRender('${sel}',TST.T0,TST.key,TST.label)">↻ Retake</button></div></div></div>`;
   $('#testRes').scrollIntoView({behavior:'smooth'});speakNow(pass?'Congratulations! You passed!':'Good try! Practice and try again.');pass?ui('win',.8):sfx(false);
 }
 
