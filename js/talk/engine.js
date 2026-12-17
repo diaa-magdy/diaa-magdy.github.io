@@ -8,7 +8,8 @@
 (function(){
 const FBV='13.5.1';
 const C=()=>window.LP_CONFIG||{};
-const MODELS=()=>C().talkModels||C().speakModels||['gemini-3.8-flash','gemini-4-hydrogen','gemini-3.5-flash-lite'];
+const MODELS=()=>C().talkModels||C().speakModels||['gemini-4-hydrogen','gemini-3.5-flash-lite','gemini-3.8-flash'];
+const limit=(p,ms,what)=>{let t;return Promise.race([p,new Promise((_,no)=>{t=setTimeout(()=>no(new Error('TIMEOUT '+what+' after '+Math.round(ms/1000)+'s')),ms);})]).finally(()=>clearTimeout(t));};
 const PERDAY=()=>C().talkTriesPerDay||2;
 const LONG=['b1','b1p','b2','b2p','c1'];
 const MAXSEC=()=>LONG.includes(LVL)?90:60, MINSEC=2;
@@ -167,6 +168,7 @@ Judge against the ${code} level. Never invent words the student did not say. Ans
 {"answers":[{"n":1,"transcript":"","relevant":true,"grammar":[{"wrong":"","right":"","ar":""}],"pron":[{"word":"","heard":"","tip_ar":""}],"better":""}],"summary_ar":"","tips":[{"en":"","ar":""}]}`;}
 
 function why(e){const s=String((e&&(e.code||''))+' '+(e&&e.message||e)+' '+(e&&e.customErrorData&&JSON.stringify(e.customErrorData)||''));
+  if(/TIMEOUT|timed? ?out|deadline|aborted/i.test(s))return 'timeout';
   if(/app.?check|UNAUTHENTICATED|\b401\b/i.test(s))return 'appcheck';
   if(/429|quota|RESOURCE_EXHAUSTED|rate.?limit/i.test(s))return 'quota';
   if(/api.?not.?enabled|SERVICE_DISABLED|has not been used|PERMISSION_DENIED|403|API key|billing/i.test(s))return 'setup';
@@ -186,17 +188,18 @@ async function grade(){if(!ST||ST.busy||ST.rec)return;const d=ST.d,D=ST.D;
   res.innerHTML=`<div class="spk-wait"><img src="${PK().ch}" alt=""><div><b>${LV(LVL).chn} is listening to you… 🎧</b><div class="ar">بنسمع إجاباتك ونطلّعلك أخطاءك وتصحيحها، استنى نص دقيقة تقريبًا.</div><div class="dots"><i></i><i></i><i></i></div></div></div>`;
   res.scrollIntoView({behavior:'smooth',block:'center'});
   let out=null,last='other',lastErr=null;const own=ST;
-  try{const {M,ai}=await aiReady();
+  const T0=Date.now(),END=T0+170000;
+  try{const {M,ai}=await limit(aiReady(),30000,'loading the marker');
     const J=await joinAudio(own.recs);
     const parts=[{text:`Here are the student's ${D.qs.length} answers, all in the one recording below.\n`+D.qs.map((q,i)=>`Answer ${i+1}: from ${mmss(J.marks[i][0])} to ${mmss(J.marks[i][1])}. Question: "${q.q}".`).join('\n')},{inlineData:{mimeType:'audio/wav',data:await b64(J.blob)}}];
-    for(const name of MODELS()){
-      try{const m=M.getGenerativeModel(ai,{model:name,systemInstruction:brief(D,d),generationConfig:{responseMimeType:'application/json',temperature:0.2}});
-        const r=await m.generateContent(parts);out=clean(parse(r.response.text()),D);out.model=name;break;}
+    for(const name of MODELS()){const room=END-Date.now();if(room<20000)break;
+      try{const m=M.getGenerativeModel(ai,{model:name,systemInstruction:brief(D,d),generationConfig:{responseMimeType:'application/json',temperature:0.2}},{timeout:Math.min(100000,room)});
+        const r=await limit(m.generateContent(parts),Math.min(105000,room),name);out=clean(parse(r.response.text()),D);out.model=name;break;}
       catch(e){lastErr=e;last=why(e);console.warn('lets talk',name,e);if(last==='setup'||last==='net'||last==='appcheck')break;}}
   }catch(e){lastErr=e;last=why(e);console.warn(e);}
   if(ST!==own)return;
   ST.busy=false;paint();
-  if(!out){setState(d,null);const msg={quota:'التصحيح وصل لحده النهارده. إجاباتك لسه هنا، جرّب تاني بعد شوية أو بكرة.',net:'النت فصل. اتأكد من النت ودوس جرّب تاني — إجاباتك لسه محفوظة.',
+  if(!out){setState(d,null);const msg={quota:'التصحيح وصل لحده النهارده. إجاباتك لسه هنا، جرّب تاني بعد شوية أو بكرة.',net:'النت فصل. اتأكد من النت ودوس جرّب تاني — إجاباتك لسه محفوظة.',timeout:'التصحيح أخد وقت أطول من العادي ومخلصش. إجاباتك لسه محفوظة، دوس جرّب تاني.',
       setup:isAdmin()?'Gemini لسه مش متفعّل: Firebase Console ← AI Logic ← Get started ← Gemini Developer API.':'التصحيح مش شغال دلوقتي، جرّب بعد شوية.',model:'التصحيح مش شغال دلوقتي، جرّب بعد شوية.',
       appcheck:isAdmin()?'App Check قافل Gemini: راجع App Check لـ Firebase AI Logic ومفتاح reCAPTCHA في js/config.js.':'التصحيح مش شغال دلوقتي، جرّب بعد شوية.',other:'حصلت مشكلة في التصحيح. دوس جرّب تاني — إجاباتك لسه محفوظة.'}[last];
     res.innerHTML=`<div class="spk-err"><b>⚠️ ${msg}</b>${isAdmin()&&lastErr?`<div class="adm" dir="ltr">${esc(String(lastErr.message||lastErr).slice(0,300))}</div>`:''}<div class="row" style="justify-content:center;margin-top:10px"><button class="btn b-g" onclick="TALK.grade()">↻ Try again · جرّب تاني</button></div></div>`;
