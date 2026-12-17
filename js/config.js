@@ -3,7 +3,7 @@ window.LP_CONFIG = {
   adminEmail: 'diaamagdy4112000@gmail.com',   // teacher account: approves students + sees the dashboard
   lockUnits: true,                            // next unit opens after passing the previous unit test
   whatsapp: '',                               // academy WhatsApp number (e.g. 2010xxxxxxxx) for sending results
-  speakModels: ['gemini-3.8-flash','gemini-4-hydrogen','gemini-3.5-flash-lite'], // speaking test marker (free Gemini models, tried in this order)
+  speakModels: ['gemini-4-hydrogen','gemini-3.5-flash-lite','gemini-3.8-flash'], // speaking test marker (free Gemini models, tried in this order; gemini-3.8-flash hung on Dec 17, so it is last)
   speakTriesPerDay: 3,                        // speaking test: marked tries per unit per student per day (saves the free daily limit)
   appCheck: { provider: 'recaptcha-enterprise', siteKey: '6LfYv0kuAAAAANR5y2jbiktIxttmS8lVHXMA0kiY' }, // speaking test: App Check is enforced on Firebase AI Logic; this is the public reCAPTCHA (Fraud Defense) SITE key, never the secret
   firebase: {                                 // online database (Firebase project: lingo-planet)

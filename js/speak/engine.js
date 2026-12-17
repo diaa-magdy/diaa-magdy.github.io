@@ -8,7 +8,7 @@
 const FBV='13.5.1';                       /* Firebase JS SDK version for the AI module (loaded only when a test is marked) */
 const MAXSEC=60, MINSEC=2;                /* seconds per answer */
 const C=()=>window.LP_CONFIG||{};
-const MODELS=()=>C().speakModels||['gemini-3.8-flash','gemini-4-hydrogen','gemini-3.5-flash-lite'];
+const MODELS=()=>C().speakModels||['gemini-4-hydrogen','gemini-3.5-flash-lite','gemini-3.8-flash'];
 const PERDAY=()=>C().speakTriesPerDay||3;
 const RATE=[['grammar','Grammar','القواعد','📘'],['pronunciation','Pronunciation','النطق','🗣️'],['fluency','Fluency','الطلاقة','🌊'],['accuracy','Accuracy','الدقة','🎯'],['accent','Accent','الأكسنت','🎧']];
 const LEVELS_OK=['Pre A1','A1','A2','B1','B2','C1'];
@@ -110,9 +110,9 @@ async function aiReady(){if(AIX)return AIX;
   if(ac.siteKey&&!app._lpAC){ /* App Check: needed when it is enforced on Firebase AI Logic in the console */
     const K=await import(`https://www.gstatic.com/firebasejs/${FBV}/firebase-app-check.js`);
     const Prov=ac.provider==='recaptcha-v3'?K.ReCaptchaV3Provider:K.ReCaptchaEnterpriseProvider;
-    try{K.initializeAppCheck(app,{provider:new Prov(ac.siteKey),isTokenAutoRefreshEnabled:true});}catch(e){console.warn('app check',e);}
+    try{app._lpACI=K.initializeAppCheck(app,{provider:new Prov(ac.siteKey),isTokenAutoRefreshEnabled:true});app._lpK=K;}catch(e){console.warn('app check',e);}
     app._lpAC=true;}
-  AIX={M,ai:M.getAI(app,{backend:new M.GoogleAIBackend()})};return AIX;}
+  AIX={M,app,ai:M.getAI(app,{backend:new M.GoogleAIBackend()})};return AIX;}
 async function joinAudio(recs){const AC=window.AudioContext||window.webkitAudioContext;const ctx=new AC();
   try{const bufs=[];for(const r of recs){bufs.push(await new Promise((ok,no)=>{r.blob.arrayBuffer().then(ab=>{const p=ctx.decodeAudioData(ab,ok,no);if(p&&p.then)p.then(ok,no);},no);}));}
     const GAP=1.2;const total=bufs.reduce((t,b)=>t+b.duration,0)+GAP*(bufs.length-1);
@@ -129,6 +129,7 @@ async function joinAudio(recs){const AC=window.AudioContext||window.webkitAudioC
     for(let i=0;i<N;i++){const x=Math.max(-1,Math.min(1,out[i]));v.setInt16(44+i*2,x<0?x*0x8000:x*0x7fff,true);}
     return {blob:new Blob([buf],{type:'audio/wav'}),marks};}
   finally{try{ctx.close();}catch(e){}}}
+const limit=(p,ms,what)=>{let t;return Promise.race([p,new Promise((_,no)=>{t=setTimeout(()=>no(new Error('TIMEOUT '+what+' after '+Math.round(ms/1000)+'s')),ms);})]).finally(()=>clearTimeout(t));};
 const mmss=t=>{const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1);};
 const b64=blob=>new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok(String(fr.result).split(',')[1]||'');fr.onerror=()=>no(fr.error);fr.readAsDataURL(blob);});
 
@@ -158,7 +159,8 @@ Never invent words the student did not say. Answer with JSON only, exactly in th
 {"answers":[{"n":1,"transcript":"","relevant":true,"grammar":[{"wrong":"","right":"","ar":""}],"pron":[{"word":"","heard":"","tip_ar":""}],"better":""}],"ratings":{"grammar":0,"pronunciation":0,"fluency":0,"accuracy":0,"accent":0},"level":"","level_note_ar":"","strengths_ar":[""],"tips":[{"en":"","ar":""}],"summary_ar":""}`;}
 
 function why(e){const s=String((e&&(e.code||''))+' '+(e&&e.message||e)+' '+(e&&e.customErrorData&&JSON.stringify(e.customErrorData)||''));
-  if(/app.?check|UNAUTHENTICATED|\b401\b/i.test(s))return 'appcheck';
+  if(/TIMEOUT|timed? ?out|deadline|aborted/i.test(s))return 'timeout';
+ if(/app.?check|UNAUTHENTICATED|\b401\b/i.test(s))return 'appcheck';
   if(/429|quota|RESOURCE_EXHAUSTED|rate.?limit/i.test(s))return 'quota';
   if(/api.?not.?enabled|SERVICE_DISABLED|has not been used|PERMISSION_DENIED|403|API key|billing/i.test(s))return 'setup';
   if(/404|not.?found|not supported|is not available|unsupported/i.test(s))return 'model';
@@ -177,19 +179,22 @@ async function grade(){if(!ST||ST.busy||ST.rec)return;const n=ST.n,D=ST.D;
   if(ST.recs.some(r=>!r)){toast('🎙️ سجّل إجابة كل الأسئلة الأول');return;}
   if(!left(n)){toast('⏳ خلصت محاولات التصحيح النهارده — جرّب بكرة');return;}
   ST.busy=true;paint();setState(n,{pending:true});const res=$('#spkRes');
-  res.innerHTML=`<div class="spk-wait"><img src="${PK().ch}" alt=""><div><b>${LV(LVL).chn} is listening to your answers… 🎧</b><div class="ar">بنسمع إجاباتك ونصحّحها، استنى نص دقيقة تقريبًا.</div><div class="dots"><i></i><i></i><i></i></div></div></div>`;
+  res.innerHTML=`<div class="spk-wait"><img src="${PK().ch}" alt=""><div><b>${LV(LVL).chn} is listening to your answers… 🎧</b><div class="ar">بنسمع إجاباتك ونصحّحها، استنى نص دقيقة تقريبًا.</div><div class="dots"><i></i><i></i><i></i></div><div class="ar" id="spkClock" style="font-size:12.5px;opacity:.8;margin-top:4px"></div></div></div>`;
+ const T0=Date.now();const clock=setInterval(()=>{const c=$('#spkClock');if(!c)return clearInterval(clock);const s=Math.round((Date.now()-T0)/1000);c.textContent='⏳ '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+(s>60?' — لسه بنصحّح، متقفلش الصفحة':'');},1000);
   res.scrollIntoView({behavior:'smooth',block:'center'});
   let out=null,last='other',lastErr=null;
-  try{const {M,ai}=await aiReady();
+  try{const {M,ai,app}=await limit(aiReady(),30000,'loading the marker');
+ if(app._lpACI&&app._lpK&&app._lpK.getToken){const tk=await limit(app._lpK.getToken(app._lpACI,false),25000,'App Check');console.log('speaking test: App Check ok',Math.round((Date.now()-T0)/1000)+'s');void tk;}
+ const END=T0+170000;
     const J=await joinAudio(ST.recs);
     const parts=[{text:`Here are the student's ${D.qs.length} answers, all in the one recording below.\n`+D.qs.map((q,i)=>`Answer ${i+1}: from ${mmss(J.marks[i][0])} to ${mmss(J.marks[i][1])}. Question: "${q.q}"${q.aim?` (the teacher wants: ${q.aim})`:''}.`).join('\n')},{inlineData:{mimeType:'audio/wav',data:await b64(J.blob)}}];
-    for(const name of MODELS()){
-      try{const m=M.getGenerativeModel(ai,{model:name,systemInstruction:brief(D,n),generationConfig:{responseMimeType:'application/json',temperature:0.2}});
-        const r=await m.generateContent(parts);out=clean(parse(r.response.text()),D);out.model=name;break;}
+    for(const name of MODELS()){const room=END-Date.now();if(room<20000)break;
+      try{const m=M.getGenerativeModel(ai,{model:name,systemInstruction:brief(D,n),generationConfig:{responseMimeType:'application/json',temperature:0.2}},{timeout:Math.min(100000,room)});
+        const t1=Date.now();const r=await limit(m.generateContent(parts),Math.min(105000,room),name);console.log('speaking test:',name,'answered in',Math.round((Date.now()-t1)/1000)+'s');out=clean(parse(r.response.text()),D);out.model=name;break;}
       catch(e){lastErr=e;last=why(e);console.warn('speaking test',name,e);if(last==='setup'||last==='net'||last==='appcheck')break;}}
   }catch(e){lastErr=e;last=why(e);console.warn(e);}
-  ST.busy=false;paint();
-  if(!out){setState(n,null);const msg={quota:'التصحيح وصل لحده النهارده. إجاباتك لسه هنا، جرّب تاني بعد شوية أو بكرة.',net:'النت فصل. اتأكد من النت ودوس جرّب تاني — إجاباتك لسه محفوظة.',
+  clearInterval(clock);ST.busy=false;paint();
+  if(!out){setState(n,null);const msg={quota:'التصحيح وصل لحده النهارده. إجاباتك لسه هنا، جرّب تاني بعد شوية أو بكرة.',net:'النت فصل. اتأكد من النت ودوس جرّب تاني — إجاباتك لسه محفوظة.', timeout:'التصحيح أخد وقت أطول من العادي ومخلصش. إجاباتك لسه محفوظة، دوس جرّب تاني.',
       setup:isAdmin()?'Gemini لسه مش متفعّل: Firebase Console ← AI Logic ← Get started ← Gemini Developer API.':'التصحيح مش شغال دلوقتي، جرّب بعد شوية.',model:'التصحيح مش شغال دلوقتي، جرّب بعد شوية.',
       appcheck:isAdmin()?'App Check قافل Gemini: Firebase Console ← App Check ← APIs ← Firebase AI Logic ← Unenforce، أو حط مفتاح reCAPTCHA في appCheck في js/config.js.':'التصحيح مش شغال دلوقتي، جرّب بعد شوية.',other:'حصلت مشكلة في التصحيح. دوس جرّب تاني — إجاباتك لسه محفوظة.'}[last];
     res.innerHTML=`<div class="spk-err"><b>⚠️ ${msg}</b>${isAdmin()&&lastErr?`<div class="adm" dir="ltr">${esc(String(lastErr.message||lastErr).slice(0,300))}</div>`:''}<div class="row" style="justify-content:center;margin-top:10px"><button class="btn b-g" onclick="SPK.grade()">↻ Try again · جرّب تاني</button></div></div>`;
