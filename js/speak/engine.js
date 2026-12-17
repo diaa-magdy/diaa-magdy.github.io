@@ -85,12 +85,29 @@ async function aiReady(){if(AIX)return AIX;
     try{K.initializeAppCheck(app,{provider:new Prov(ac.siteKey),isTokenAutoRefreshEnabled:true});}catch(e){console.warn('app check',e);}
     app._lpAC=true;}
   AIX={M,ai:M.getAI(app,{backend:new M.GoogleAIBackend()})};return AIX;}
+async function joinAudio(recs){const AC=window.AudioContext||window.webkitAudioContext;const ctx=new AC();
+  try{const bufs=[];for(const r of recs){bufs.push(await new Promise((ok,no)=>{r.blob.arrayBuffer().then(ab=>{const p=ctx.decodeAudioData(ab,ok,no);if(p&&p.then)p.then(ok,no);},no);}));}
+    const GAP=1.2;const total=bufs.reduce((t,b)=>t+b.duration,0)+GAP*(bufs.length-1);
+    const RATE=total<=360?16000:8000; /* keeps the request under Gemini's 20 MB limit */
+    const len=Math.ceil(total*RATE)+RATE;const out=new Float32Array(len);const marks=[];let pos=0;
+    for(let i=0;i<bufs.length;i++){const b=bufs[i];const n=Math.ceil(b.duration*RATE);
+      const oc=new OfflineAudioContext(1,n,RATE);const src=oc.createBufferSource();src.buffer=b;src.connect(oc.destination);src.start();
+      const rb=await oc.startRendering();const d=rb.getChannelData(0);out.set(d.subarray(0,Math.min(d.length,len-pos)),pos);
+      marks.push([pos/RATE,(pos+d.length)/RATE]);pos+=d.length+Math.round(GAP*RATE);}
+    const N=Math.min(len,pos);const buf=new ArrayBuffer(44+N*2);const v=new DataView(buf);
+    const w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i));};
+    w(0,'RIFF');v.setUint32(4,36+N*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+    v.setUint32(24,RATE,true);v.setUint32(28,RATE*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,N*2,true);
+    for(let i=0;i<N;i++){const x=Math.max(-1,Math.min(1,out[i]));v.setInt16(44+i*2,x<0?x*0x8000:x*0x7fff,true);}
+    return {blob:new Blob([buf],{type:'audio/wav'}),marks};}
+  finally{try{ctx.close();}catch(e){}}}
+const mmss=t=>{const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1);};
 const b64=blob=>new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok(String(fr.result).split(',')[1]||'');fr.onerror=()=>no(fr.error);fr.readAsDataURL(blob);});
 
 function brief(D,n){const code=LV(LVL).code;
   return `You are an experienced, kind English speaking examiner at Lingo Planet academy (teacher: Mr. Diaa Magdy). The students are Arabic speakers, mostly from Egypt.
 Test level: ${code}. Unit ${n}: ${D.title||''}.
-You will receive ${D.qs.length} audio recordings. Each recording is the student's spoken answer to the question written just before it, with what the teacher wants to hear.
+You will receive ONE audio recording with the student's ${D.qs.length} answers in order, separated by short silences. Before it you get each question, what the teacher wants to hear, and the exact time (minutes:seconds) where its answer starts and ends in the recording. Mark each answer only from its own part of the recording.
 Listen carefully and mark each answer like a real teacher:
 - transcript: exactly what the student said in English, word for word, keeping their mistakes. Write [Arabic] for Arabic speech, [unclear] for words you cannot understand, and "" if the recording is silent.
 - grammar: each grammar or word-choice mistake as {wrong: the student's words, right: the corrected words, ar: a very short reason in simple Egyptian Arabic}.
@@ -136,8 +153,8 @@ async function grade(){if(!ST||ST.busy||ST.rec)return;const n=ST.n,D=ST.D;
   res.scrollIntoView({behavior:'smooth',block:'center'});
   let out=null,last='other',lastErr=null;
   try{const {M,ai}=await aiReady();
-    const parts=[{text:`Here are the student's ${D.qs.length} answers.`}];
-    for(let i=0;i<D.qs.length;i++){const q=D.qs[i],r=ST.recs[i];parts.push({text:`Answer ${i+1}. Question: "${q.q}"${q.aim?` (the teacher wants: ${q.aim})`:''}. Length: ${Math.round(r.secs)} seconds.`});parts.push({inlineData:{mimeType:r.type,data:await b64(r.blob)}});}
+    const J=await joinAudio(ST.recs);
+    const parts=[{text:`Here are the student's ${D.qs.length} answers, all in the one recording below.\n`+D.qs.map((q,i)=>`Answer ${i+1}: from ${mmss(J.marks[i][0])} to ${mmss(J.marks[i][1])}. Question: "${q.q}"${q.aim?` (the teacher wants: ${q.aim})`:''}.`).join('\n')},{inlineData:{mimeType:'audio/wav',data:await b64(J.blob)}}];
     for(const name of MODELS()){
       try{const m=M.getGenerativeModel(ai,{model:name,systemInstruction:brief(D,n),generationConfig:{responseMimeType:'application/json',temperature:0.2}});
         const r=await m.generateContent(parts);out=clean(parse(r.response.text()),D);out.model=name;break;}
