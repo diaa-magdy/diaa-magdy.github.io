@@ -252,19 +252,20 @@ function render(){
     if(!PACKS[L1.id]){toast('⏳ ليفل '+L1.code+' هيتضاف قريب جدًا');return vLevels();}
     useLevel(L1.id);return vHome();}
   const pm=v.match(/^(\w+)\/(.*)$/);let rest=v;
-  if(pm&&PACKS[pm[1]]){useLevel(pm[1]);rest=pm[2];}else if(/^(unit-|final|certificate)/.test(v))useLevel('preA1');
+  if(pm&&PACKS[pm[1]]){useLevel(pm[1]);rest=pm[2];}else if(/^(unit-|final|certificate|talk$)/.test(v))useLevel('preA1');
   const m=rest.match(/^unit-(\d)(?:\/(\w+))?$/);UNIT_SEC=m&&m[2]||null;
-  if((m||rest==='final'||rest==='certificate')&&!hasLevel(LVL)){vLevels();return subscribe(LVL);}
+  if((m||rest==='final'||rest==='certificate'||rest==='talk')&&!hasLevel(LVL)){vLevels();return subscribe(LVL);}
   if(m&&UNITS[+m[1]]){ if(!unlocked(+m[1])){toast('🔒 لازم تنجح في اختبار الوحدة اللي قبلها');return vHome();} if(CURU===LVL+m[1]&&$('#umenu')){CUR=+m[1];loadSprite(SPR(CUR));return showSec(UNIT_SEC||'all');} CURU=LVL+m[1]; return vUnit(+m[1]); }
   if(rest==='final') return vFinal();
   if(rest==='certificate') return vCert();
+  if(rest==='talk'&&window.TALK&&TALK.has(LVL)) return TALK.view();
   if(v==='champions'&&(PROFILE.status==='approved'||isAdmin())) return vChampions();
   return vLevels();
 }
 function topBar(back){
   const ini=(PROFILE?PROFILE.name:'?').trim().charAt(0).toUpperCase();
   return `<header class="top"><div class="in">
-   ${back?(()=>{const inLv=/(^|\/)(unit-|final|certificate)/.test(location.hash.slice(1));const to=typeof back==='string'?back:(inLv?'level-'+LVL:'home');return `<button class="pill p-mint" onclick="go('${to}')">← ${inLv&&typeof back!=='string'?LV(LVL).code:'الرئيسية'}</button>`;})():''}
+   ${back?(()=>{const inLv=/(^|\/)(unit-|final|certificate|talk$)/.test(location.hash.slice(1));const to=typeof back==='string'?back:(inLv?'level-'+LVL:'home');return `<button class="pill p-mint" onclick="go('${to}')">← ${inLv&&typeof back!=='string'?LV(LVL).code:'الرئيسية'}</button>`;})():''}
    <a class="logo" href="#home"><img src="img/icon-192.png" alt=""><span class="t"><b>LINGO <span>PLANET</span></b><small>DIAA MAGDY</small></span></a>
    <span class="sp"></span>
    ${isAdmin()?`<a class="pill p-g" href="#admin">👨‍🏫 Dashboard</a>`:''}
@@ -463,7 +464,7 @@ function vHome(){
      return `<${op?'a':'div'} class="ucard ${op?'open':'lock'}" ${op?`href="${H('unit-'+n)}"`:`onclick="toast('🔒 انجح في اختبار الوحدة ${n-1} الأول')"`}>
       <div class="ucov" style="background-image:url(${u.cover})"><span>${u.icon}</span></div>
       <div class="num">UNIT ${n}</div><h3>${u.title}</h3><div class="ar">${u.ar}</div>
-      <div class="bar"><i data-prog="${n}" style="width:${p}%"></i></div><div class="pc">${p}% done${t!==null?` · 📝 ${t}%`:''}</div></${op?'a':'div'}>`;}).join('')}</div>
+      <div class="bar"><i data-prog="${n}" style="width:${p}%"></i></div><div class="pc">${p}% done${t!==null?` · 📝 ${t}%`:''}</div></${op?'a':'div'}>`;}).join('')}${window.TALK&&TALK.has(LVL)?TALK.card():''}</div>
    <div class="bigcards">
     <div class="bc bc-game"><h3>🏆 Champions</h3><p class="ar">أبطال التحديات — مين جايب أعلى سكور في كل لعبة.</p><a class="btn b-lime" href="#champions">شوف الأبطال</a><div class="em">🎮</div></div>
     <div class="bc bc-me"><h3>📈 My progress</h3><p class="ar">نسبة مذاكرتك في كل وحدة ونتايج اختباراتك.</p><button class="btn b-lime" onclick="openProfile()">حسابي</button><div class="em">🦜</div></div>

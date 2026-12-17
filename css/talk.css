@@ -1,0 +1,19 @@
+/* Let's Talk · 30-day speaking challenge */
+.tk-card{border-color:var(--g5)}
+.tk-cov{background:linear-gradient(135deg,var(--g9),var(--g7) 55%,var(--lime))}
+.tk-cov em{position:absolute;right:12px;bottom:10px;z-index:2;font-style:normal;font-family:Fredoka,sans-serif;font-weight:700;color:var(--g9);background:var(--lime);border-radius:10px;padding:2px 10px;font-size:13px}
+.tk-days{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;margin:18px 0}
+.tk-day{border:2px solid var(--line);background:#fff;border-radius:18px;padding:8px 6px;text-align:center;cursor:pointer;font:inherit;display:flex;flex-direction:column;align-items:center;gap:1px;min-height:92px;transition:transform .15s}
+.tk-day b{font-size:13px;color:var(--g7);font-family:Fredoka,sans-serif}
+.tk-day span{font-family:Fredoka,sans-serif;font-weight:700;font-size:26px;color:var(--g9);line-height:1.1}
+.tk-day small{font-size:11px;color:var(--mut);font-weight:700;line-height:1.2;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.tk-day.done{background:#f3f9ee;border-color:var(--g5)}
+.tk-day.cur{border-color:var(--or,#ff9f1c);box-shadow:0 0 0 3px rgba(255,159,28,.2);animation:spkpulse 1.6s infinite}
+.tk-day.lock{opacity:.5;cursor:default}
+.tk-day.on{transform:translateY(-3px);box-shadow:0 8px 18px rgba(12,97,21,.18)}
+.tk-day:not(.lock):hover{transform:translateY(-3px)}
+.tk-note{font-size:13.5px;color:var(--mut);font-weight:700;margin:8px 4px}
+.tk-head{margin:18px 0 10px}
+.tk-head .num{font-family:Fredoka,sans-serif;font-weight:700;color:var(--g5);font-size:14px;letter-spacing:1px}
+.tk-head h2{margin:0;color:var(--g9);font-size:26px}
+.tk-head .ar{color:var(--mut);font-weight:700}
