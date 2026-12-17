@@ -242,6 +242,7 @@ function render(){
     if(!PROFILE.wantLevel&&!anyOn) return vProfileForm();
     if(!anyOn&&!sessionStorage.getItem('lp_regok')) return vRegDone();}
   if(v==='admin'&&isAdmin()) return vAdmin();
+  if(/^tracking(\/|$)/.test(v)&&isAdmin()) return vDash(v.slice(9)||'');
   if(PROFILE.status==='rejected'&&!isAdmin()) return vPending();
   setTimeout(introMaybe,500);
   const gm=v.match(/^grammar(?:\/(.*))?$/);
@@ -268,7 +269,7 @@ function topBar(back){
    ${back?(()=>{const inLv=/(^|\/)(unit-|final|certificate|talk$)/.test(location.hash.slice(1));const to=typeof back==='string'?back:(inLv?'level-'+LVL:'home');return `<button class="pill p-mint" onclick="go('${to}')">← ${inLv&&typeof back!=='string'?LV(LVL).code:'الرئيسية'}</button>`;})():''}
    <a class="logo" href="#home"><img src="img/icon-192.png" alt=""><span class="t"><b>LINGO <span>PLANET</span></b><small>DIAA MAGDY</small></span></a>
    <span class="sp"></span>
-   ${isAdmin()?`<a class="pill p-g" href="#admin">👨‍🏫 Dashboard</a>`:''}
+   ${isAdmin()?`<a class="pill p-g" href="#admin">👨‍🏫 Dashboard</a><a class="pill p-g p-trk" href="#tracking" title="متابعة الطلاب">📊<span class="tx"> متابعة</span></a>`:''}
    <span class="pill p-or">⭐ <span data-progt="${CUR||'all'}">0%</span></span>
    <button class="avatar" title="My account" onclick="openProfile()">${esc(ini)}</button>
   </div></header>`;
@@ -414,6 +415,7 @@ async function vAdmin(){
   const owner=isOwner();
   $('.adm').innerHTML=`<div class="hero" style="min-height:0;padding:22px"><div class="tx" style="max-width:70%"><span class="lv">${owner?'Teacher & CEO · Diaa Magdy':'Admin · '+esc(USER.email)}</span><h1 style="font-size:30px">Students</h1><p class="ar">دوّر بالجيميل، واضغط على الليفل اللي الطالب دفعه عشان يتفتحله ✅ — ودوس تاني عشان تقفله.</p>
     <div class="stats3"><div class="stat"><b>${cnt('pending')}</b><small>New</small></div><div class="stat"><b>${cnt('active')}</b><small>Subscribed</small></div><div class="stat"><b>${cnt('blocked')}</b><small>Blocked</small></div></div></div><img class="ch" src="img/chatty.png" alt="" style="width:150px"></div>
+   <a class="btn b-lime dgo" href="#tracking">📊 متابعة الطلاب: التقدم والدرجات والاستخدام</a>
    <input class="inp" id="admq" placeholder="🔎 ابحث بالجيميل أو الاسم…" value="${esc(admQ)}" style="width:100%;margin:6px 0">
    ${q?'':`<div class="tabsx">${[['pending','🆕 جداد'],['active','✅ مشتركين'],['blocked','⛔ موقوفين']].map(t=>`<button class="${admTab===t[0]?'on':''}" onclick="admTab='${t[0]}';vAdmin()">${t[1]} (${cnt(t[0])})</button>`).join('')}</div>`}
    <div class="card">${L2.length?L2.map(s=>{const me=(s.email||'').toLowerCase()===ADMIN;return `<div class="stu" style="flex-wrap:wrap"><span class="avatar">${esc((s.name||'?').charAt(0).toUpperCase())}</span><div style="flex:1;min-width:180px"><b>${esc(s.name||'')}</b><small>${esc(s.email||'')}${s.gmail&&s.gmail!==s.email?' · 📧 '+esc(s.gmail):''}${s.created?' · '+fmtD(s.created):''}</small>${s.wantLevel?`<div style="font-weight:800;color:#e65100;font-size:13px">📚 طالب مستوى: ${(LV(s.wantLevel)||{}).code||esc(s.wantLevel)}</div>`:''}
@@ -795,7 +797,7 @@ function testSubmit(){
     <div class="row" style="justify-content:center;margin-top:14px"><button class="btn b-g" id="pdfBtn" onclick="makePDF()">📄 Download PDF</button>
      <a class="btn b-lime" target="_blank" rel="noopener" href="https://wa.me/${CFG.whatsapp||''}?text=${encodeURIComponent(`Lingo Planet · ${LV(LVL).code} · ${label}\nName: ${PROFILE.name}\nScore: ${pc}% ${pass?'(Passed)':'(Not passed)'}\n${secs.map(x=>x.s.title+': '+x.got+'/'+x.tot).join('\n')}`)}">💬 WhatsApp</a>
      ${pass&&key==='final'?`<a class="btn b-or" href="${H('certificate')}">🎓 My certificate</a>`:''}${pass&&nextU&&UNITS[nextU]?`<a class="btn b-or" href="${H('unit-'+nextU)}">▶ Unit ${nextU}</a>`:''}
-     <button class="btn b-soft" onclick="testRender('${sel}',TST.T0,'${key}',TST.label)">↻ Retake</button></div></div></div>`;
+     <button class="btn b-soft" onclick="testRender('${sel}',TST.T0,TST.key,TST.label)">↻ Retake</button></div></div></div>`;
   $('#testRes').scrollIntoView({behavior:'smooth'});speakNow(pass?'Congratulations! You passed!':'Good try! Practice and try again.');pass?ui('win',.8):sfx(false);
 }
 
