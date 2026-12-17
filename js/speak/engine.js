@@ -78,6 +78,12 @@ let AIX=null;
 async function aiReady(){if(AIX)return AIX;
   const [A,M]=await Promise.all([import(`https://www.gstatic.com/firebasejs/${FBV}/firebase-app.js`),import(`https://www.gstatic.com/firebasejs/${FBV}/firebase-ai.js`)]);
   const app=A.getApps().find(a=>a.name==='lp-ai')||A.initializeApp(C().firebase,'lp-ai');
+  const ac=C().appCheck||{};
+  if(ac.siteKey&&!app._lpAC){ /* App Check: needed when it is enforced on Firebase AI Logic in the console */
+    const K=await import(`https://www.gstatic.com/firebasejs/${FBV}/firebase-app-check.js`);
+    const Prov=ac.provider==='recaptcha-v3'?K.ReCaptchaV3Provider:K.ReCaptchaEnterpriseProvider;
+    try{K.initializeAppCheck(app,{provider:new Prov(ac.siteKey),isTokenAutoRefreshEnabled:true});}catch(e){console.warn('app check',e);}
+    app._lpAC=true;}
   AIX={M,ai:M.getAI(app,{backend:new M.GoogleAIBackend()})};return AIX;}
 const b64=blob=>new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok(String(fr.result).split(',')[1]||'');fr.onerror=()=>no(fr.error);fr.readAsDataURL(blob);});
 
@@ -107,6 +113,7 @@ Never invent words the student did not say. Answer with JSON only, exactly in th
 {"answers":[{"n":1,"transcript":"","relevant":true,"grammar":[{"wrong":"","right":"","ar":""}],"pron":[{"word":"","heard":"","tip_ar":""}],"better":""}],"ratings":{"grammar":0,"pronunciation":0,"fluency":0,"accuracy":0,"accent":0},"level":"","level_note_ar":"","strengths_ar":[""],"tips":[{"en":"","ar":""}],"summary_ar":""}`;}
 
 function why(e){const s=String((e&&(e.code||''))+' '+(e&&e.message||e)+' '+(e&&e.customErrorData&&JSON.stringify(e.customErrorData)||''));
+  if(/app.?check|UNAUTHENTICATED|\b401\b/i.test(s))return 'appcheck';
   if(/429|quota|RESOURCE_EXHAUSTED|rate.?limit/i.test(s))return 'quota';
   if(/api.?not.?enabled|SERVICE_DISABLED|has not been used|PERMISSION_DENIED|403|API key|billing/i.test(s))return 'setup';
   if(/404|not.?found|not supported|is not available|unsupported/i.test(s))return 'model';
@@ -134,11 +141,12 @@ async function grade(){if(!ST||ST.busy||ST.rec)return;const n=ST.n,D=ST.D;
     for(const name of MODELS()){
       try{const m=M.getGenerativeModel(ai,{model:name,systemInstruction:brief(D,n),generationConfig:{responseMimeType:'application/json',temperature:0.2}});
         const r=await m.generateContent(parts);out=clean(parse(r.response.text()),D);out.model=name;break;}
-      catch(e){lastErr=e;last=why(e);console.warn('speaking test',name,e);if(last==='setup'||last==='net')break;}}
+      catch(e){lastErr=e;last=why(e);console.warn('speaking test',name,e);if(last==='setup'||last==='net'||last==='appcheck')break;}}
   }catch(e){lastErr=e;last=why(e);console.warn(e);}
   ST.busy=false;paint();
   if(!out){const msg={quota:'التصحيح وصل لحده النهارده. إجاباتك لسه هنا، جرّب تاني بعد شوية أو بكرة.',net:'النت فصل. اتأكد من النت ودوس جرّب تاني — إجاباتك لسه محفوظة.',
-      setup:isAdmin()?'Gemini لسه مش متفعّل: Firebase Console ← AI Logic ← Get started ← Gemini Developer API.':'التصحيح مش شغال دلوقتي، جرّب بعد شوية.',model:'التصحيح مش شغال دلوقتي، جرّب بعد شوية.',other:'حصلت مشكلة في التصحيح. دوس جرّب تاني — إجاباتك لسه محفوظة.'}[last];
+      setup:isAdmin()?'Gemini لسه مش متفعّل: Firebase Console ← AI Logic ← Get started ← Gemini Developer API.':'التصحيح مش شغال دلوقتي، جرّب بعد شوية.',model:'التصحيح مش شغال دلوقتي، جرّب بعد شوية.',
+      appcheck:isAdmin()?'App Check قافل Gemini: Firebase Console ← App Check ← APIs ← Firebase AI Logic ← Unenforce، أو حط مفتاح reCAPTCHA في appCheck في js/config.js.':'التصحيح مش شغال دلوقتي، جرّب بعد شوية.',other:'حصلت مشكلة في التصحيح. دوس جرّب تاني — إجاباتك لسه محفوظة.'}[last];
     res.innerHTML=`<div class="spk-err"><b>⚠️ ${msg}</b>${isAdmin()&&lastErr?`<div class="adm" dir="ltr">${esc(String(lastErr.message||lastErr).slice(0,300))}</div>`:''}<div class="row" style="justify-content:center;margin-top:10px"><button class="btn b-g" onclick="SPK.grade()">↻ Try again · جرّب تاني</button></div></div>`;
     sfx(false);return;}
   addTry(n);ST.R=out;save(n,out);report(out);}
