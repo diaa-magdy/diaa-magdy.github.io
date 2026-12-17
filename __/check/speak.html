@@ -1,0 +1,28 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Speaking check</title></head>
+<body><button id="go">Run</button> <span id="st"></span><div id="spkArea"></div><div id="report" style="display:none"></div><pre id="o" style="white-space:pre-wrap"></pre>
+<script src="../../js/config.js"></script>
+<script>
+/* Temporary self-check: runs the real speaking-test engine on recorded test answers (good or wrong) and shows Gemini's marking. Not linked anywhere; removed after the check. */
+var LVL='preA1',USER={uid:'selfcheck-'+Date.now()},PROFILE={name:'Self check',email:''},ONLINE=true,fdb=null,L={students:{}};
+var LEVELS=[{id:'preA1',code:'Pre A1',chn:'Chatty'}];
+function KP(){return '';} function LV(){return LEVELS[0];} function PK(){return {ch:'../../img/chatty.png'};}
+function isAdmin(){return false;} function $(q){return document.querySelector(q);} function $$(q){return [...document.querySelectorAll(q)];}
+function toast(m){console.log('toast',m);document.getElementById('st').textContent=m;} function esc(s){return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');}
+function T(s){return esc(s);} function speakNow(){} function ui(){} function sfx(){} function stopAll(){} function savePDF(){} function lsave(){}
+var NEXT=null;const set=new URLSearchParams(location.search).get('set')||'g';
+navigator.mediaDevices.getUserMedia=async()=>{const ctx=new AudioContext();await ctx.resume();const ab=await (await fetch('a/'+set+NEXT+'.ogg')).arrayBuffer();const buf=await ctx.decodeAudioData(ab);
+  const src=ctx.createBufferSource();src.buffer=buf;const dst=ctx.createMediaStreamDestination();src.connect(dst);src.start();window.__dur=buf.duration;return dst.stream;};
+</script>
+<script src="../../js/speak/preA1.js"></script>
+<script src="../../js/speak/engine.js"></script>
+<script>
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));const o=document.getElementById('o');
+document.getElementById('go').onclick=async()=>{localStorage.clear();SPK.begin(1);await sleep(300);
+ for(let i=0;i<10;i++){NEXT=i+1;window.__dur=0;document.querySelector(`[data-rec="${i}"]`).click();
+   while(!window.__dur)await sleep(50);await sleep(Math.max(2300,window.__dur*1000+300));document.querySelector(`[data-rec="${i}"]`).click();
+   for(let k=0;k<60&&!document.querySelector('#spq-'+i).classList.contains('done');k++)await sleep(100);
+   document.getElementById('st').textContent='recorded '+(i+1);}
+ const t0=Date.now();SPK.grade();
+ for(let k=0;k<400;k++){await sleep(500);const r=document.querySelector('#spkRes .result, #spkRes .spk-err');if(r){o.textContent='SET '+set+' · '+Math.round((Date.now()-t0)/1000)+'s\n'+r.innerText;break;}}
+ o.textContent+='\nDONE';};
+</script></body></html>
