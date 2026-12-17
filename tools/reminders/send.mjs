@@ -4,7 +4,7 @@
 
    Env:
      FIREBASE_SERVICE_ACCOUNT  the service-account JSON (GitHub secret, never in the code)
-     MODE        test | study | evening | auto   (auto = pick the slot from the cron that ran)
+     MODE        test | study | evening | announce | auto   (auto = pick the slot from the cron that ran)
      SCHEDULE    the cron line that triggered the run (auto mode)
      ADMIN_EMAIL test mode sends only to this account
      DRY_RUN=1   print what would be sent, send nothing
@@ -73,7 +73,8 @@ export function messageFor(s, slot, now) {
     if (speakingDue(s)) { group = 'speaking'; url = './#' + unitHash(nx, 'speaktest'); }
     else group = 'study';
   } else {
-    url = './#' + (MSG.letsTalkPath || '');
+    const lv = (s.talk && s.talk.lv) || (nx && nx.lvl) || '';
+    url = './#' + (lv ? (lv !== 'preA1' ? lv + '/' : '') + 'talk' : '');
     if (talkedToday(s, now)) group = 'letsTalkDone';
     else if (nx && nx.t && now - nx.t > 3 * DAY) group = 'letsTalkAway';
     else group = 'letsTalk';
@@ -147,7 +148,7 @@ async function send(project, token, to, m) {
 async function main() {
   const now = Date.now();
   const mode = env.MODE || 'auto';
-  const slot = pickSlot(now);
+  const slot = mode === 'announce' ? 'announce' : pickSlot(now);
   if (!slot) { console.log('Not a sending hour in Cairo right now, nothing to do.'); return; }
   let students, sa = null, token = null, project;
   if (env.FIXTURE) { students = JSON.parse(readFileSync(env.FIXTURE, 'utf8')); project = 'fixture'; }
@@ -163,6 +164,7 @@ async function main() {
   for (const s of list) {
     const msgs = mode === 'test'
       ? [messageFor(Object.assign({}, s, { speak: { u1: 1 } }), 'study', now), messageFor(Object.assign({}, s, { nx: Object.assign({ u: 1, lvl: 'preA1', ut: 'Hello!' }, s.nx || {}, { spk: true }), speak: {} }), 'study', now), messageFor(Object.assign({}, s, { talk: {} }), 'evening', now)]
+      : slot === 'announce' ? [{ group: 'announce', title: MSG.announce.title, body: MSG.announce.body, url: './#home', tag: 'lp-announce' }]
       : [messageFor(s, slot, now)];
     for (const m of msgs) jobs.push([s, m]);
   }

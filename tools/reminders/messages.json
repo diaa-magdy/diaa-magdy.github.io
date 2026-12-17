@@ -1,5 +1,5 @@
 {
-  "_about": "Lingo Planet daily reminders. Edit the texts freely. {name} = student's first name, {unit} = the unit they are on (e.g. Unit 3 · My Family). Times are Cairo time. 5 PM: study (or the unit speaking test if it isn't done). 9 PM: Let's Talk.",
+  "_about": "Lingo Planet daily reminders. Edit the texts freely. {name} = student's first name, {unit} = the unit they are on (e.g. Unit 3 · My Family). Times are Cairo time. 5 PM: study (or the unit speaking test if it isn't done). 9 PM: Let's Talk. 'announce' is a one-time message sent by hand from GitHub Actions (mode announce).",
   "schedule": {
     "study": 17,
     "evening": 21
@@ -82,6 +82,9 @@
       "body": "يوم كمان اتكلمت فيه إنجليزي. نكمّل بكرة."
     }
   ],
-  "letsTalkPath": "",
-  "unitFallback": "الوحدة اللي انت فيها"
+  "unitFallback": "الوحدة اللي انت فيها",
+  "announce": {
+    "title": "🎉 جديد في Lingo Planet!",
+    "body": "دلوقتي فيه اختبار سبيكنج لكل يونت، و Let's Talk تتكلم فيه كل يوم وتاخد تقرير بأخطائك. ادخل جرّب!"
+  }
 }

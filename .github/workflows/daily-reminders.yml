@@ -13,9 +13,9 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'test = only to the admin account · study / evening = send that reminder to all students now'
+        description: 'test = only to the admin account · study / evening = send that reminder to all students now · announce = the one-time news message to all students'
         type: choice
-        options: [test, study, evening]
+        options: [test, study, evening, announce]
         default: test
 permissions:
   contents: read
@@ -34,7 +34,7 @@ jobs:
         with:
           node-version: 22
       - name: Send
-        if: github.event_name == 'schedule' || inputs.mode == 'test' || vars.REMINDERS_ON == 'true'
+        if: github.event_name == 'schedule' || inputs.mode == 'test' || inputs.mode == 'announce' || vars.REMINDERS_ON == 'true'
         run: node tools/reminders/send.mjs
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
