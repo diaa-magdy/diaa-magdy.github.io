@@ -61,19 +61,26 @@ function speakingDue(s) {
   return !(s.speak || {})[key];
 }
 
+/* Let's Talk (daily speaking, 30 days a level): the feature saves students/{uid}.talk.last = time of the last finished day */
+const talkedToday = (s, now) => { const t = s.talk && s.talk.last; return !!t && cairoDay(t) === cairoDay(now); };
+
 export function messageFor(s, slot, now) {
   const nx = s.nx || null;
   const dayNo = Math.floor((now + 2 * 36e5) / DAY);
   const seed = dayNo + hash(s.uid);
-  let group, sec = '';
-  if (slot === 'study') group = 'study';
-  else if (speakingDue(s)) { group = 'speaking'; sec = 'speaktest'; }
-  else if (nx && nx.t && cairoDay(nx.t) === cairoDay(now)) group = 'doneToday';
-  else if (nx && nx.t && now - nx.t > 3 * DAY) group = 'away';
-  else group = 'notToday';
+  let group, url = './#' + unitHash(nx, '');
+  if (slot === 'study') {
+    if (speakingDue(s)) { group = 'speaking'; url = './#' + unitHash(nx, 'speaktest'); }
+    else group = 'study';
+  } else {
+    url = './#' + (MSG.letsTalkPath || '');
+    if (talkedToday(s, now)) group = 'letsTalkDone';
+    else if (nx && nx.t && now - nx.t > 3 * DAY) group = 'letsTalkAway';
+    else group = 'letsTalk';
+  }
   const m = pick(MSG[group], seed);
   const fill = (t) => t.replace(/\{name\}/g, first(s.name)).replace(/\{unit\}/g, unitLabel(nx)).replace(/\s+([،,!])/g, '$1').replace(/([!?.])\./g, '$1').trim();
-  return { group, title: fill(m.title), body: fill(m.body), url: './#' + unitHash(nx, sec), tag: 'lp-' + slot };
+  return { group, title: fill(m.title), body: fill(m.body), url, tag: 'lp-' + slot };
 }
 
 export function recipients(students, mode, now) {
@@ -110,7 +117,7 @@ function fsValue(v) {
 }
 async function loadStudents(project, token) {
   const out = []; let page = '';
-  const fields = ['name', 'email', 'status', 'levels', 'created', 'push', 'nx', 'speak'].map(f => 'mask.fieldPaths=' + f).join('&');
+  const fields = ['name', 'email', 'status', 'levels', 'created', 'push', 'nx', 'speak', 'talk'].map(f => 'mask.fieldPaths=' + f).join('&');
   do {
     const r = await fetch(`https://firestore.googleapis.com/v1/projects/${project}/databases/(default)/documents/students?pageSize=300&${fields}${page ? '&pageToken=' + page : ''}`, { headers: { authorization: 'Bearer ' + token } });
     const j = await r.json();
@@ -155,7 +162,7 @@ async function main() {
   const jobs = [];
   for (const s of list) {
     const msgs = mode === 'test'
-      ? [messageFor(s, 'study', now), messageFor(Object.assign({}, s, { nx: Object.assign({ u: 1, lvl: 'preA1', ut: 'Hello!' }, s.nx || {}, { spk: true }), speak: {} }), 'evening', now), messageFor(Object.assign({}, s, { nx: Object.assign({}, s.nx || {}, { t: now }) , speak: { u1: 1 } }), 'evening', now)]
+      ? [messageFor(Object.assign({}, s, { speak: { u1: 1 } }), 'study', now), messageFor(Object.assign({}, s, { nx: Object.assign({ u: 1, lvl: 'preA1', ut: 'Hello!' }, s.nx || {}, { spk: true }), speak: {} }), 'study', now), messageFor(Object.assign({}, s, { talk: {} }), 'evening', now)]
       : [messageFor(s, slot, now)];
     for (const m of msgs) jobs.push([s, m]);
   }

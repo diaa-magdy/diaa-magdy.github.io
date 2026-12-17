@@ -71,7 +71,7 @@ function card(){
   let html='';
   if(ready()&&hero&&!snoozed&&(PROFILE.status==='approved'||isAdmin())){
     if(SUP()&&Notification.permission==='default')
-      html=`<b>🔔 عايز تذكير كل يوم يشجعك تذاكر؟</b><span class="ar">هنفكرك تراجع وتكمّل وحدتك وتعمل تاسك السبيكنج.</span>
+      html=`<b>🔔 عايز تذكير كل يوم يشجعك تذاكر؟</b><span class="ar">هنفكرك كل يوم تذاكر وتعمل Let's Talk وتاسك السبيكنج.</span>
         <div class="row" style="gap:8px;margin-top:8px"><button class="btn b-g" id="pushOn">فعّل التذكيرات</button><button class="btn b-soft" id="pushLater">مش دلوقتي</button></div>`;
     else if(IOS&&!STANDALONE()&&!SUP())
       html=`<b>🔔 عايز تذكير كل يوم يشجعك تذاكر؟</b><span class="ar">على الآيفون: دوس زرار المشاركة ⬆️ واختار Add to Home Screen، وافتح التطبيق من الأيقونة الجديدة.</span>
