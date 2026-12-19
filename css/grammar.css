@@ -315,3 +315,15 @@
 .gr-tl.truth{background:var(--okbg);opacity:.85}
 .gr-tl.off{cursor:default}
 .gr-tl .gr-spk{flex:none}
+
+/* ---- Fun Zone: detective mission / escape room ---- */
+.gr-mhud{display:flex;justify-content:center;gap:6px;margin:14px 0;direction:ltr;flex-wrap:wrap}
+.gr-mhud .lk{width:40px;height:40px;border-radius:12px;background:#fff;display:grid;place-items:center;box-shadow:0 3px 0 #dfe7e1}
+.gr-mhud .lk.cur{outline:3px solid var(--uc)}
+.gr-mhud .lk.on{background:linear-gradient(135deg,var(--uc2),var(--uc))}
+.gr-mhud .lk.on b{color:#fff;font:800 18px Fredoka,sans-serif}
+.gr-mcard .clue{background:#FFF8DB;border:2px dashed #F0A43C;border-radius:14px;padding:12px;font-weight:700;line-height:1.5;direction:ltr;text-align:left}
+.gr-mcard.esc .clue{background:#EEF2FF;border-color:#7C97E0}
+.gr-mcard .qq{font-weight:800;font-size:18px;margin:12px 0 10px;direction:ltr;text-align:left}
+.gr-code{display:flex;justify-content:center;gap:8px;margin:10px 0;direction:ltr}
+.gr-code span{width:44px;height:54px;border-radius:12px;background:var(--ink);color:#A6D46A;display:grid;place-items:center;font:800 28px Fredoka,monospace}

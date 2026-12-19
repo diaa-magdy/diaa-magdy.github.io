@@ -288,7 +288,7 @@ function renderQ(h,q,next,mini){
 /* ================= FUN ZONE ================= */
 function vFun(n){const u=GU[n];if(!u||!unitOpen(n))return vCourse();const f=u.fun;
   page(`${back('grammar/u'+n,'Unit '+n)}<section class="gr-lhero c${n}">${scene(['game_die','party_popper','confetti_ball'],'big')}<div class="tx"><span class="lid">Fun Zone</span><h1>${noE(f.title)}</h1><p class="ar">${f.ar}</p></div></section><section id="fz"></section>`);
-  ({bingo:fBingo,interview:fInterview,board:fBoard,truths:fTruths})[f.type]($('#fz'),f,n);}
+  ({bingo:fBingo,interview:fInterview,board:fBoard,truths:fTruths,mission:fMission})[f.type]($('#fz'),f,n);}
 function funWin(el,n,msg){uState(n).fun=1;addXP(50);save();confetti();
   el.insertAdjacentHTML('beforeend',`<div class="gr-result ok">${ic('party_popper','xl')}<b>${msg[0]}</b><p class="ar">${msg[1]}</p></div><div class="gr-next"><button class="btn b-soft" onclick="GRAMMAR.view('u${n}/fun')">${ic('counterclockwise_arrows_button','sm')} العب تاني</button><button class="btn b-g" onclick="go('grammar/u${n}')">رجوع للوحدة</button></div>`);}
 function fBingo(el,f,n){const marked=new Set([15]);let queue=shuf(f.words),cur=null,taps=0,won=false;
@@ -329,10 +329,16 @@ function fBoard(el,f,n){const S=f.squares,last=S.length-1;let pos=0,rolls=0,miss
     box.innerHTML=`<div class="gr-card gr-bqbox"><div class="hd"><b>${ic('round_pushpin','md')} Square ${pos+1}: ${esc(noE(s.p))}</b></div><div class="qq">${tx(s.q)}</div><div class="gr-opts">${ord.map(k=>`<button class="gr-opt" data-k="${k}">${esc(s.o[k])}</button>`).join('')}</div><div id="bfb"></div></div>`;
     box.scrollIntoView({behavior:'smooth',block:'nearest'});
     box.querySelectorAll('.gr-opt').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;box.querySelectorAll('.gr-opt').forEach(x=>x.disabled=true);
-      if(k===s.a){sfx(true);addXP(5,b);b.classList.add('ok');sp(String(s.q).replace(/_{3,}/,s.o[s.a]));$('#bfb').innerHTML=`<p class="ar note ok">${ic('check_mark_button','sm')} صح! خليك في مكانك.</p>`;setTimeout(then,1100);}
-      else{miss++;bad(b);b.classList.add('bad');box.querySelector(`[data-k="${s.a}"]`).classList.add('ok');$('#bfb').innerHTML=`<p class="ar note">${ic('light_bulb','sm')} الإجابة الصح: <b class="en">${esc(s.o[s.a])}</b> — هترجع لمربع ${from+1}.</p>`;
-        setTimeout(()=>{pos=from;draw();then();},1900);}});};
+      const jm=s.jump?Math.max(0,Math.min(last,pos+s.jump)):-1;
+      if(k===s.a){sfx(true);addXP(5,b);b.classList.add('ok');sp(String(s.q).replace(/_{3,}/,s.o[s.a]));
+        const okm=s.jump>0?'صح! السلّم هيطلّعك لمربع '+(jm+1):s.jump<0?'صح! نجيت من التعبان، خليك في مكانك.':'صح! خليك في مكانك.';
+        $('#bfb').innerHTML=`<p class="ar note ok">${ic(s.jump>0?'ladder':'check_mark_button','sm')} ${okm}</p>`;setTimeout(()=>{if(s.jump>0){pos=jm;draw();}then();},s.jump>0?1500:1100);}
+      else{miss++;bad(b);b.classList.add('bad');box.querySelector(`[data-k="${s.a}"]`).classList.add('ok');
+        const to=s.jump<0?jm:s.jump>0?pos:from;const bm=s.jump<0?'التعبان نزّلك لمربع '+(to+1):s.jump>0?'مطلعتش السلّم، خليك هنا.':'هترجع لمربع '+(from+1);
+        $('#bfb').innerHTML=`<p class="ar note">${ic('light_bulb','sm')} الإجابة الصح: <b class="en">${esc(s.o[s.a])}</b> — ${bm}.</p>`;
+        setTimeout(()=>{pos=to;draw();then();},1900);}});};
   const land=from=>{const s=S[pos];
+    if(s.jump&&s.q){ask(from,done);return;}
     if(s.back||s.jump){const to=Math.max(0,Math.min(last,pos+(s.jump||-s.back)));const msg=s.jump>0?'سلّم! اطلع لمربع '+(to+1):'ارجع لمربع '+(to+1);
       $('#bq').innerHTML=`<p class="ar note" style="text-align:center">${ic(s.jump>0?'ladder':'left_arrow','sm')} ${msg}</p>`;sfx(s.jump>0);
       setTimeout(()=>{pos=to;draw();if(S[pos].q&&!S[pos].back&&!S[pos].jump)ask(pos,done);else done();},1200);return;}
@@ -356,6 +362,28 @@ function fTruths(el,f,n){let i=0,miss=0;const R=f.rounds;
         $('#tln').onclick=()=>{i++;if(i<R.length)draw();else{el.innerHTML=`<div class="c${n}"><div class="gr-win">${ic('lying_face','lg')}<b>Lie detector!</b><span class="ar">كشفت كل الكدب.</span></div><div id="tlw"></div></div>`;funWin($('#tlw'),n,['Lie detector!','لقيت الـ '+R.length+' كدبات بـ '+miss+' غلطة بس!']);}};}
       else{miss++;bad(b);b.classList.add('truth','off');toast('دي صح! دوّر على التانية');}});};
   draw();}
+
+/* mission (detective case file / escape room): solve each clue in order, then the final question */
+function fMission(el,f,n){let i=0,miss=0;const S=f.steps,esc8=f.style==='escape';
+  const head=()=>`<div class="gr-mhud">${S.map((s,k)=>`<span class="lk ${k<i?'on':''} ${k===i?'cur':''}">${k<i?(esc8&&s.digit!=null?`<b>${esc(String(s.digit))}</b>`:ic('check_mark_button','sm')):ic(esc8?'locked':'magnifying_glass_tilted_right','sm')}</span>`).join('')}<span class="lk fin ${i>S.length?'on':''}">${ic(esc8?'door':'trophy','sm')}</span></div>`;
+  const step=()=>{const s=S[i];const ord=shuf(s.o.map((x,k)=>k));
+    el.innerHTML=`<div class="c${n}">${head()}<div class="gr-card gr-mcard ${esc8?'esc':''}"><div class="hd"><b>${ic(esc8?'old_key':'page_facing_up','md')} ${esc8?(s.room?esc(s.room):'Room '+(i+1)):'Clue '+(i+1)}</b></div>
+     <p class="clue">${tx(s.clue)}</p><div class="qq">${tx(s.q)}</div><div class="gr-opts">${ord.map(k=>`<button class="gr-opt" data-k="${k}">${esc(s.o[k])}</button>`).join('')}</div><div id="mfb"></div></div></div>`;
+    el.querySelectorAll('.gr-opt').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;
+      if(k===s.a){sfx(true);addXP(10,b);b.classList.add('ok');el.querySelectorAll('.gr-opt').forEach(x=>x.disabled=true);sp(String(s.q).replace(/_{3,}/,s.o[s.a]));
+        $('#mfb').innerHTML=`<div class="gr-fb ok">${ic('check_mark_button','sm')}<div><b>${esc8&&s.digit!=null?'Unlocked! Code digit: '+esc(String(s.digit)):'Good deduction!'}</b><p class="ar">${s.why||''}</p></div></div><div class="gr-next"><button class="btn b-lime" id="mnx">${i<S.length-1?(esc8?'الأوضة اللي بعدها':'الدليل اللي بعده'):'للسؤال الأخير'}</button></div>`;
+        $('#mnx').onclick=()=>{i++;i<S.length?step():fin();};}
+      else{miss++;bad(b);b.classList.add('bad');b.disabled=true;}});};
+  const fin=()=>{const F=f.final;const ord=shuf(F.o.map((x,k)=>k));const code=esc8?S.map(s=>s.digit).join(''):'';
+    el.innerHTML=`<div class="c${n}">${head()}<div class="gr-card gr-mcard final ${esc8?'esc':''}"><div class="hd"><b>${ic(esc8?'door':'detective','md')} ${esc8?'The Last Door':'Case Closed?'}</b></div>
+     ${esc8?`<div class="gr-code">${code.split('').map(d=>`<span>${esc(d)}</span>`).join('')}</div>`:''}<div class="qq">${tx(F.q)}</div><div class="gr-opts">${ord.map(k=>`<button class="gr-opt" data-k="${k}">${esc(F.o[k])}</button>`).join('')}</div><div id="mres"></div></div></div>`;
+    el.querySelectorAll('.gr-opt').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;
+      if(k===F.a){sfx(true);b.classList.add('ok');el.querySelectorAll('.gr-opt').forEach(x=>x.disabled=true);i=S.length+1;
+        $('#mres').innerHTML=`<div class="gr-chat"><div class="row L"><div class="msg L"><span class="who">Linda</span><p>${esc(F.reveal[0])}</p>${spk(F.reveal[0],'f')}<small class="ar">${F.reveal[1]}</small></div>${avatar('L')}</div></div><div id="mwin"></div>`;
+        funWin($('#mwin'),n,[esc8?'You escaped!':'Case solved!',(esc8?'خرجت من الأوضة بـ ':'حليت القضية بـ ')+miss+' غلطة بس!']);}
+      else{miss++;bad(b);b.classList.add('bad');b.disabled=true;}});};
+  el.innerHTML=`<div class="c${n}"><div class="gr-card gr-mcard intro"><div class="hd"><b>${ic(esc8?'locked_with_key':'detective','lg')} ${esc(f.intro[0])}</b></div><p class="ar">${f.intro[1]}</p><div class="gr-next"><button class="btn b-g gr-go" id="mgo">${esc8?'ادخل الأوضة':'ابدأ التحقيق'} ${ic('rocket','sm')}</button></div></div></div>`;
+  $('#mgo').onclick=step;}
 
 /* ================= UNIT TEST ================= */
 function vTest(n){const u=GU[n];if(!u||!unitOpen(n))return vCourse();const s=uState(n);
