@@ -56,7 +56,7 @@ talk:{title:"Jack's crazy routine",lines:[
 quiz:[
  {t:"gap",k:"A",q:"Water ___ (boil) at 100 degrees.",a:["boils"],why:"حقيقة علمية + it → boils."},
  {t:"gap",k:"A",q:"My sister ___ (not / like) coffee.",a:["doesn't like","does not like"],why:"she → doesn't + الفعل في المصدر."},
- {t:"gap",k:"A",q:"___ your father work on Saturdays?",a:["does"],why:"سؤال مع he → Does."},
+ {t:"gap",k:"A",q:"___ your father work on Saturdays?",a:["Does"],why:"سؤال مع he → Does."},
  {t:"gap",k:"A",q:"He ___ (watch) TV every evening.",a:["watches"],why:"ch → es."},
  {t:"gap",k:"A",q:"We ___ (not / go) to school on Friday.",a:["don't go","do not go"],why:"we → don't."},
  {t:"gap",k:"A",q:"The baby ___ (cry) at night.",a:["cries"],why:"y بعد حرف ساكن → ies."},
@@ -73,7 +73,7 @@ quiz:[
  {t:"gap",k:"D",q:"My dad always drinks tea. (NEVER) → My dad ___ coffee.",a:["never drinks"],why:"never + الفعل بـ s."},
  {t:"gap",k:"D",q:"She goes to the gym on Mondays and Thursdays. (TWICE) → She goes to the gym ___.",a:["twice a week"],why:"مرتين في الأسبوع = twice a week."},
  {t:"gap",k:"D",q:"He isn't a smoker. (SMOKE) → He ___.",a:["doesn't smoke","does not smoke"],why:"he → doesn't smoke."},
- {t:"gap",k:"D",q:"Ali teaches English. Ask about Ali's job: → What ___?",a:["does ali do"],why:"What does … do? = بيشتغل إيه."},
+ {t:"gap",k:"D",q:"Ali teaches English. Ask about Ali's job: → What ___?",a:["does Ali do"],why:"What does … do? = بيشتغل إيه."},
  {t:"gap",k:"D",q:"The film starts at 9 tonight. (timetable) → What time ___?",a:["does the film start"],why:"What time + does + فاعل + مصدر."},
  {t:"mcq",k:"E",q:"Water ___ at 0°C.",o:["freezes","freeze","is freezing"],a:0,why:"حقيقة علمية → المضارع البسيط."},
  {t:"mcq",k:"E",q:"How often ___ she call you?",o:["does","do","is"],a:0,why:"she → does."},
@@ -140,7 +140,7 @@ talk:{title:"A phone call",lines:[
 quiz:[
  {t:"gap",k:"A",q:"Look! The cat ___ (climb) the tree.",a:["is climbing","'s climbing"],why:"it → is + ing."},
  {t:"gap",k:"A",q:"I ___ (not / watch) TV. You can turn it off.",a:["am not watching","'m not watching","m not watching"],why:"I → am not + ing."},
- {t:"gap",k:"A",q:"___ you listening to me?",a:["are"],why:"سؤال مع you → Are."},
+ {t:"gap",k:"A",q:"___ you listening to me?",a:["Are"],why:"سؤال مع you → Are."},
  {t:"gap",k:"A",q:"They ___ (have) lunch at the moment.",a:["are having","'re having"],why:"have بمعنى ياكل ينفع في المستمر."},
  {t:"gap",k:"A",q:"Listen! Someone ___ (sing).",a:["is singing","'s singing"],why:"Listen! → بيحصل دلوقتي."},
  {t:"gap",k:"A",q:"He ___ (not / work) today. He's ill.",a:["isn't working","is not working","'s not working"],why:"he → isn't + ing."},
@@ -296,7 +296,7 @@ talk:{title:"The bucket list",lines:[
  ["L","Great! But you [haven't asked] your boss [yet]!"]]},
 quiz:[
  {t:"gap",k:"A",q:"I ___ (never / see) a real lion.",a:["have never seen","'ve never seen"],why:"have + never + V3."},
- {t:"gap",k:"A",q:"___ you finished your homework yet?",a:["have"],why:"سؤال مع you → Have."},
+ {t:"gap",k:"A",q:"___ you finished your homework yet?",a:["Have"],why:"سؤال مع you → Have."},
  {t:"gap",k:"A",q:"She ___ (just / leave). You missed her!",a:["has just left","'s just left"],why:"has + just + V3."},
  {t:"bank",k:"A",q:"We've lived in this flat ___ 2018.",bank:["for","since"],a:"since",why:"2018 نقطة بداية → since."},
  {t:"bank",k:"A",q:"He's worked here ___ six months.",bank:["for","since"],a:"for",why:"six months مدة → for."},
