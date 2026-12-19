@@ -303,3 +303,15 @@
 .gr-boardg .tok{position:absolute;bottom:-8px;right:-4px;animation:grpop .35s}.gr-boardg .tok .i3d{width:34px;height:34px}
 .gr-bqbox .qq{font-weight:800;font-size:18px;margin:8px 0 10px;direction:ltr;text-align:left}
 .gr-bqbox .note.ok{color:var(--g9)}
+/* ---- Fun Zone: two truths & a lie ---- */
+.gr-tlhead{display:flex;align-items:center;gap:12px;margin:16px 0 10px}
+.gr-tlhead b{font:700 22px Fredoka,sans-serif;color:var(--uc)}.gr-tlhead small{display:block;color:var(--mut);font-weight:700}
+.gr-av.big .i3d{width:46px;height:46px}
+.gr-tls{display:flex;flex-direction:column;gap:9px;direction:ltr}
+.gr-tl{display:flex;user-select:none;align-items:center;gap:10px;border:0;background:#fff;border-radius:16px;padding:12px;text-align:left;font:700 16px Nunito,sans-serif;color:var(--ink);box-shadow:0 4px 0 #dfe7e1;cursor:pointer}
+.gr-tl .n{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--uc2) 25%,#fff);color:var(--uc);font:800 15px Fredoka,sans-serif}
+.gr-tl .t{flex:1}
+.gr-tl.lie{background:var(--badbg);text-decoration:line-through;text-decoration-color:var(--bad)}
+.gr-tl.truth{background:var(--okbg);opacity:.85}
+.gr-tl.off{cursor:default}
+.gr-tl .gr-spk{flex:none}

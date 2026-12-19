@@ -288,7 +288,7 @@ function renderQ(h,q,next,mini){
 /* ================= FUN ZONE ================= */
 function vFun(n){const u=GU[n];if(!u||!unitOpen(n))return vCourse();const f=u.fun;
   page(`${back('grammar/u'+n,'Unit '+n)}<section class="gr-lhero c${n}">${scene(['game_die','party_popper','confetti_ball'],'big')}<div class="tx"><span class="lid">Fun Zone</span><h1>${noE(f.title)}</h1><p class="ar">${f.ar}</p></div></section><section id="fz"></section>`);
-  ({bingo:fBingo,interview:fInterview,board:fBoard})[f.type]($('#fz'),f,n);}
+  ({bingo:fBingo,interview:fInterview,board:fBoard,truths:fTruths})[f.type]($('#fz'),f,n);}
 function funWin(el,n,msg){uState(n).fun=1;addXP(50);save();confetti();
   el.insertAdjacentHTML('beforeend',`<div class="gr-result ok">${ic('party_popper','xl')}<b>${msg[0]}</b><p class="ar">${msg[1]}</p></div><div class="gr-next"><button class="btn b-soft" onclick="GRAMMAR.view('u${n}/fun')">${ic('counterclockwise_arrows_button','sm')} العب تاني</button><button class="btn b-g" onclick="go('grammar/u${n}')">رجوع للوحدة</button></div>`);}
 function fBingo(el,f,n){const marked=new Set([15]);let queue=shuf(f.words),cur=null,taps=0,won=false;
@@ -342,6 +342,19 @@ function fBoard(el,f,n){const S=f.squares,last=S.length-1;let pos=0,rolls=0,miss
   $('#broll').onclick=()=>{if(busy||won)return;busy=true;rolls++;const d=$('#bdie');d.classList.add('roll');let t=0;
     const spin=setInterval(()=>{d.textContent=1+Math.floor(Math.random()*6);if(++t>8){clearInterval(spin);d.classList.remove('roll');const r=1+Math.floor(Math.random()*6);d.textContent=r;
       const from=pos;pos=Math.min(last,pos+r);draw();setTimeout(()=>land(from),500);}},70);};
+  draw();}
+
+/* two truths & a lie: find the sentence with the grammar mistake */
+function fTruths(el,f,n){let i=0,miss=0;const R=f.rounds;
+  const draw=()=>{const r=R[i];const ord=shuf(r.s.map((x,k)=>k));
+    el.innerHTML=`<div class="c${n}"><div class="gr-prog"><i style="width:${i/R.length*100}%"></i></div>
+     <div class="gr-tlhead"><span class="gr-av big">${ic(r.icon,'lg')}</span><div><b>${esc(r.who)}</b><small class="ar">قال ٣ جمل… واحدة منهم «كدبة» فيها غلطة. لاقيها!</small></div></div>
+     <div class="gr-tls">${ord.map((k,j)=>`<div class="gr-tl" role="button" tabindex="0" data-k="${k}"><span class="n">${j+1}</span><span class="t">${esc(r.s[k])}</span>${spk(r.s[k],'f')}</div>`).join('')}</div><div id="tlr"></div></div>`;
+    el.querySelectorAll('.gr-tl').forEach(b=>b.onclick=e=>{if(e.target.closest('[data-say]')||b.classList.contains('off'))return;const k=+b.dataset.k;
+      if(k===r.lie){sfx(true);addXP(10,b);b.classList.add('lie');el.querySelectorAll('.gr-tl').forEach(x=>x.classList.add('off'));
+        $('#tlr').innerHTML=`<div class="gr-chat"><div class="row L"><div class="msg L"><span class="who">Linda</span><p>${esc(r.fix)}</p>${spk(r.fix,'f')}<small class="ar">${r.why}</small></div>${avatar('L')}</div></div><div class="gr-next"><button class="btn b-lime" id="tln">${i<R.length-1?'الشخص اللي بعده':'خلصت!'}</button></div>`;sp(r.fix,'f');
+        $('#tln').onclick=()=>{i++;if(i<R.length)draw();else{el.innerHTML=`<div class="c${n}"><div class="gr-win">${ic('lying_face','lg')}<b>Lie detector!</b><span class="ar">كشفت كل الكدب.</span></div><div id="tlw"></div></div>`;funWin($('#tlw'),n,['Lie detector!','لقيت الـ '+R.length+' كدبات بـ '+miss+' غلطة بس!']);}};}
+      else{miss++;bad(b);b.classList.add('truth','off');toast('دي صح! دوّر على التانية');}});};
   draw();}
 
 /* ================= UNIT TEST ================= */
