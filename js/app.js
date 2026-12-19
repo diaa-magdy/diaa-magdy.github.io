@@ -233,7 +233,7 @@ function overall(){return Math.round(UNIT_LIST.reduce((s,n)=>s+pct(n),0)/UNIT_LI
 function updateProg(n){
   $$('[data-prog]').forEach(el=>{const k=el.dataset.prog;el.style.width=(k==='all'?overall():pct(+k))+'%';});
   $$('[data-progt]').forEach(el=>{const k=el.dataset.progt;el.textContent=(k==='all'?overall():pct(+k))+'%';});
-  if(n){const p=prog(n);$$('[data-act]').forEach(el=>{const on=el.dataset.act.split(',').every(a=>p[a]);el.classList.toggle('on',on);el.textContent=on?'✅ تم':'⬜ لم يكتمل';});$$('.utile[data-tact]').forEach(t=>t.classList.toggle('done',t.dataset.tact.split(',').every(a=>p[a])));}
+  if(n){const p=prog(n);$$('[data-act]').forEach(el=>{const on=el.dataset.act.split(',').every(a=>p[a]);el.classList.toggle('on',on);el.textContent=on?'✅ Done':'⬜ Not done';});$$('.utile[data-tact]').forEach(t=>t.classList.toggle('done',t.dataset.tact.split(',').every(a=>p[a])));}
 }
 
 /* ================= ROUTER ================= */
@@ -244,15 +244,17 @@ function render(){
   loadSprite(0);
   stopAll();hidePop();closeModal();CUR=0;
   const v=(location.hash||'').slice(1);
+  arCtx(!!USER&&!!PROFILE&&!(v==='admin'||/^tracking(\/|$)/.test(v)));
   if(!USER) return vLogin();
   if(!PROFILE&&isAdmin()) PROFILE={uid:USER.uid,name:'Admin',email:USER.email||'',status:'approved',created:Date.now(),prog:{},tests:{}};
   if(!PROFILE&&isTeacher()){let k={};try{k=JSON.parse(localStorage.getItem('lp_teach_'+USER.uid)||'{}')||{};}catch(e){}
     PROFILE=Object.assign({prog:{},tests:{},finals:{},speak:{},talk:{}},k,{uid:USER.uid,name:USER.displayName||(USER.email||'Teacher').split('@')[0],email:USER.email||'',status:'approved',created:Date.now(),_local:true});}
+  arCtx(!!PROFILE&&!(v==='admin'||/^tracking(\/|$)/.test(v)));
   if(!PROFILE) return vProfileForm();
   if(!canAll()&&PROFILE.status!=='rejected'){const anyOn=LEVELS.some(l=>lvState(PROFILE,l.id).on);
     if(!PROFILE.wantLevel&&!anyOn) return vProfileForm();
     if(!anyOn&&!sessionStorage.getItem('lp_regok')) return vRegDone();}
-  if(v==='admin'&&isAdmin()) return vAdmin();
+  if(v==='admin'&&isAdmin()) return vAdmin(!ADMS||Date.now()-ADMT>60000);
   if(/^tracking(\/|$)/.test(v)&&isAdmin()) return vDash(v.slice(9)||'');
   if(PROFILE.status==='rejected'&&!canAll()) return vPending();
   setTimeout(introMaybe,500);
@@ -274,13 +276,21 @@ function render(){
   if(v==='champions'&&((PROFILE.status==='approved'&&!isTeacher())||isAdmin())) return vChampions();
   return vLevels();
 }
+/* ===== Arabic translation: hidden by default on study pages; one ع button at the top shows / hides it everywhere ===== */
+let AR_ON=false;try{AR_ON=localStorage.getItem('lp_ar')==='1';}catch(e){}
+function arApply(){document.body.classList.toggle('ar-on',AR_ON);$$('.p-arbtn').forEach(b=>{b.classList.toggle('on',AR_ON);b.title=AR_ON?'Hide Arabic':'Show Arabic';});}
+function arToggle(){AR_ON=!AR_ON;try{localStorage.setItem('lp_ar',AR_ON?'1':'0');}catch(e){}arApply();toast(AR_ON?'ع Arabic on':'Arabic off · English only');}
+/* "near us · قريب" → English shown, Arabic part follows the ع switch */
+function arSplit(t){return String(t==null?'':t).replace(/\s*([·—])\s*([^·—]*[\u0600-\u06FF][^·—]*)$/,'<span class="ar"> $1 $2</span>').replace(/\(([^()<>]*[\u0600-\u06FF][^()<>]*)\)/g,'<span class="ar">($1)</span>');}
+function arCtx(on){document.body.classList.toggle('ar-ctx',!!on);arApply();}
 function topBar(back){
   const ini=(PROFILE?PROFILE.name:'?').trim().charAt(0).toUpperCase();
   return `<header class="top"><div class="in">
-   ${back?(()=>{const inLv=/(^|\/)(unit-|final|certificate|talk$)/.test(location.hash.slice(1));const to=typeof back==='string'?back:(inLv?'level-'+LVL:'home');return `<button class="pill p-mint" onclick="go('${to}')">← ${inLv&&typeof back!=='string'?LV(LVL).code:'الرئيسية'}</button>`;})():''}
+   ${back?(()=>{const inLv=/(^|\/)(unit-|final|certificate|talk$)/.test(location.hash.slice(1));const to=typeof back==='string'?back:(inLv?'level-'+LVL:'home');return `<button class="pill p-mint" onclick="go('${to}')">← ${inLv&&typeof back!=='string'?LV(LVL).code:'Home'}</button>`;})():''}
    <a class="logo" href="#home"><img src="img/icon-192.png" alt=""><span class="t"><b>LINGO <span>PLANET</span></b><small>DIAA MAGDY</small></span></a>
    <span class="sp"></span>
    ${isAdmin()?`<a class="pill p-g" href="#admin">👨‍🏫 Dashboard</a><a class="pill p-g p-trk" href="#tracking" title="متابعة الطلاب">📊<span class="tx"> متابعة</span></a>`:isTeacher()?`<span class="pill p-g p-trk" title="حساب تيتشر: كل الليفلز مفتوحة">👩‍🏫<span class="tx"> Teacher</span></span>`:''}
+   <button class="pill p-arbtn${AR_ON?' on':''}" onclick="arToggle()" title="${AR_ON?'Hide Arabic':'Show Arabic'}" aria-label="Arabic translation">ع</button>
    <span class="pill p-or">⭐ <span data-progt="${CUR||'all'}">0%</span></span>
    <button class="avatar" title="My account" onclick="openProfile()">${esc(ini)}</button>
   </div></header>`;
@@ -402,39 +412,58 @@ function vLevels(){
     <img class="ch" src="img/chatty.png" alt="Chatty"></section>
    <h2 class="fred" style="color:var(--g7);margin:26px 0 4px">🗺️ Levels <span class="ar" style="font-size:15px;color:var(--mut)">· المستويات</span></h2>
    <div class="lgrid">${LVLS().map((l,i)=>{const st=canAll()?{on:true}:lvState(PROFILE,l.id);const on=st.on;
-     const badge=on?(l.ready?`<span class="lb ok">✅ مفتوح</span>`:`<span class="lb soon">⏳ قريبًا</span>`):(st.expired?`<span class="lb lock">⌛ الاشتراك خلص · جدّد</span>`:`<span class="lb lock">🔒 ادفع اشتراكك</span>`);
+     const badge=on?(l.ready?`<span class="lb ok">✅ Open</span>`:`<span class="lb soon">⏳ Coming soon</span>`):(st.expired?`<span class="lb lock">⌛ Expired · Renew</span>`:`<span class="lb lock">🔒 Subscribe</span>`);
      return `<a class="lcard ${on?'on':'off'} f-${l.fam}" href="#level-${l.id}"><img class="lav" src="${l.ch}" alt="${l.chn}"><span class="lchn">${l.chn}</span><div class="lcode">${l.code}</div><div class="len">${l.en}</div><div class="lar ar">${l.ar}</div>${badge}${on&&st.until?`<div class="lexp">لحد ${fmtD(st.until)}</div>`:''}${l.id==='preA1'&&on?`<div class="bar"><i data-prog="all" style="width:0"></i></div>`:''}</a>`;}).join('')}</div>
    <h2 class="fred" style="color:var(--g7);margin:26px 0 4px">📘 Courses <span class="ar" style="font-size:15px;color:var(--mut)">· الكورسات</span></h2>
-   ${(()=>{const st=canAll()?{on:true}:lvState(PROFILE,'grammar');return `<a class="gr-course" href="#grammar"><img src="img/chatty.png" alt=""><div><h3>Grammar Made Fun!</h3><p class="ar">كورس الجرامر المكثف — من التأسيس للاحتراف · ٨ وحدات و٣٩ درس</p><span class="gr-cbadge ${st.on?'on':''}">${st.on?'مفتوح · ادخل الكورس':(st.expired?'الاشتراك خلص · جدّد':'ادفع اشتراكك')}</span></div></a>`;})()}
+   ${(()=>{const st=canAll()?{on:true}:lvState(PROFILE,'grammar');return `<a class="gr-course" href="#grammar"><img src="img/chatty.png" alt=""><div><h3>Grammar Made Fun!</h3><p class="ar">كورس الجرامر المكثف — من التأسيس للاحتراف · ٨ وحدات و٣٩ درس</p><span class="gr-cbadge ${st.on?'on':''}">${st.on?'Open · Start the course':(st.expired?'Expired · Renew':'Subscribe to open')}</span></div></a>`;})()}
    <div class="bigcards">
-    ${(PROFILE.status==='approved'&&!isTeacher())||isAdmin()?`<div class="bc bc-game"><h3>🏆 Champions</h3><p class="ar">أبطال التحديات — مين جايب أعلى سكور.</p><a class="btn b-lime" href="#champions">شوف الأبطال</a><div class="em">🎮</div></div>`:''}
-    <div class="bc bc-me"><h3>💬 Subscribe · اشترك</h3><p class="ar">عايز تفتح ليفل جديد؟ كلّم الأدمن على الواتساب وابعت سكرين الدفع.</p><button class="btn b-lime" onclick="subscribe('${(LEVELS.find(l=>!hasLevel(l.id))||LEVELS[0]).id}')">كلّم الأدمن</button><div class="em">📲</div></div>
+    ${(PROFILE.status==='approved'&&!isTeacher())||isAdmin()?`<div class="bc bc-game"><h3>🏆 Champions</h3><p class="ar">أبطال التحديات — مين جايب أعلى سكور.</p><a class="btn b-lime" href="#champions">See the champions</a><div class="em">🎮</div></div>`:''}
+    <div class="bc bc-me"><h3>💬 Subscribe <span class="ar">· اشترك</span></h3><p class="ar">عايز تفتح ليفل جديد؟ كلّم الأدمن على الواتساب وابعت سكرين الدفع.</p><button class="btn b-lime" onclick="subscribe('${(LEVELS.find(l=>!hasLevel(l.id))||LEVELS[0]).id}')">Contact the admin</button><div class="em">📲</div></div>
    </div><div class="foot">Lingo Planet · Diaa Magdy — Speak more · Learn better · Grow further</div></main>`;
   updateProg();
 }
 
 /* ================= ADMIN ================= */
-let admTab='pending',admQ='';
-async function vAdmin(){
-  app.innerHTML=topBar('home')+`<main class="adm"><div class="pad" style="text-align:center">⏳ Loading…</div></main>`;
-  let S=[];try{S=await API.students();}catch(e){toast('⚠️ '+e.message);}
-  S.sort((a,b)=>(b.created||0)-(a.created||0));
-  const grp=s=>s.status==='rejected'?'blocked':(LEVELS.some(l=>lvState(s,l.id).on)?'active':'pending');
-  const cnt=k=>S.filter(s=>grp(s)===k).length;
-  const q=admQ.trim().toLowerCase();
-  const L2=S.filter(s=>q?((s.email||'').toLowerCase().includes(q)||(s.name||'').toLowerCase().includes(q)):grp(s)===admTab);
-  const owner=isOwner();
-  $('.adm').innerHTML=`<div class="hero" style="min-height:0;padding:22px"><div class="tx" style="max-width:70%"><span class="lv">${owner?'Teacher & CEO · Diaa Magdy':'Admin · '+esc(USER.email)}</span><h1 style="font-size:30px">Students</h1><p class="ar">دوّر بالجيميل، واضغط على الليفل اللي الطالب دفعه عشان يتفتحله ✅ — ودوس تاني عشان تقفله.</p>
-    <div class="stats3"><div class="stat"><b>${cnt('pending')}</b><small>New</small></div><div class="stat"><b>${cnt('active')}</b><small>Subscribed</small></div><div class="stat"><b>${cnt('blocked')}</b><small>Blocked</small></div></div></div><img class="ch" src="img/chatty.png" alt="" style="width:150px"></div>
-   <a class="btn b-lime dgo" href="#tracking">📊 متابعة الطلاب: التقدم والدرجات والاستخدام</a>
-   <input class="inp" id="admq" placeholder="🔎 ابحث بالجيميل أو الاسم…" value="${esc(admQ)}" style="width:100%;margin:6px 0">
-   ${q?'':`<div class="tabsx">${[['pending','🆕 جداد'],['active','✅ مشتركين'],['blocked','⛔ موقوفين']].map(t=>`<button class="${admTab===t[0]?'on':''}" onclick="admTab='${t[0]}';vAdmin()">${t[1]} (${cnt(t[0])})</button>`).join('')}</div>`}
-   <div class="card">${L2.length?L2.map(s=>{const me=(s.email||'').toLowerCase()===ADMIN;return `<div class="stu" style="flex-wrap:wrap"><span class="avatar">${esc((s.name||'?').charAt(0).toUpperCase())}</span><div style="flex:1;min-width:180px"><b>${esc(s.name||'')}</b><small>${esc(s.email||'')}${s.gmail&&s.gmail!==s.email?' · 📧 '+esc(s.gmail):''}${s.created?' · '+fmtD(s.created):''}</small>${s.wantLevel?`<div style="font-weight:800;color:#e65100;font-size:13px">📚 طالب مستوى: ${(LV(s.wantLevel)||{}).code||esc(s.wantLevel)}</div>`:''}
+let admTab='pending',admQ='',admLv='',admN=30,ADMS=null,ADMT=0;
+const admNorm=t=>String(t||'').toLowerCase().replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ').trim();
+const admGrp=s=>s.status==='rejected'?'blocked':(LEVELS.some(l=>lvState(s,l.id).on)?'active':(LEVELS.some(l=>lvState(s,l.id).expired)?'expired':'pending'));
+function admStuHTML(s,owner){const me=(s.email||'').toLowerCase()===ADMIN;return `<div class="stu" style="flex-wrap:wrap" data-row="${esc(s.uid)}"><span class="avatar">${esc((s.name||'?').charAt(0).toUpperCase())}</span><div style="flex:1;min-width:180px"><b>${esc(s.name||'')}</b><small>${esc(s.email||'')}${s.gmail&&s.gmail!==s.email?' · 📧 '+esc(s.gmail):''}${s.created?' · '+fmtD(s.created):''}</small>${s.wantLevel?`<div style="font-weight:800;color:#e65100;font-size:13px">📚 طالب مستوى: ${(LV(s.wantLevel)||{}).code||esc(s.wantLevel)}</div>`:''}
       <div class="lchips">${LEVELS.map(l=>{const st=lvState(s,l.id);return `<button class="lchip ${st.on?'on':st.expired?'exp':''}" data-lv="${l.id}" data-uid="${esc(s.uid)}" data-name="${esc(s.name||'')}" title="${st.until?'لحد '+fmtD(st.until):''}">${st.on?'✅':st.expired?'⌛':'🔒'} ${l.code}${st.until?` <small>${fmtD(st.until)}</small>`:''}</button>`;}).join('')}</div>
       ${Object.keys(PACKS).filter(id=>lvState(s,id).on).map(id=>withLevel(id,()=>{const f=getFinal(s);return `<div class="mini-prog"><span style="background:var(--g7);color:#fff">${LV(id).code}</span>${UNIT_LIST.map(n=>{const p=pctOf(s,n),t=testBest(n,s);return `<span title="Unit ${n}">U${n} ${p}%${t!==null?' · 📝'+t+'%':''}</span>`;}).join('')}${f?`<span>🎓 ${f.best}%</span>`:''}</div>`;})).join('')}${lvState(s,'grammar').on&&window.GRAMMAR?GRAMMAR.adminRow(s):''}</div>
       ${me?'':(s.status==='rejected'?`<button class="btn b-g" style="padding:8px 14px" data-st="approved" data-uid="${esc(s.uid)}">↩ Unblock</button>`:`<button class="btn b-red" style="padding:8px 14px" data-st="rejected" data-uid="${esc(s.uid)}">⛔ Block</button>`)}
-      ${owner&&!me?`<button class="btn b-w" style="padding:8px 12px" title="Delete" data-del="${esc(s.uid)}" data-name="${esc(s.name||'')}">🗑</button>`:''}</div>`;}).join('')
-     :`<div class="pad ar" style="color:var(--mut);text-align:center">لا يوجد طلاب هنا.</div>`}</div>
+      ${owner&&!me?`<button class="btn b-w" style="padding:8px 12px" title="Delete" data-del="${esc(s.uid)}" data-name="${esc(s.name||'')}">🗑</button>`:''}</div>`;}
+/* the list only: typing in the search box re-draws this part in place — no reload, no "Loading…" */
+function admList(){
+  const S=ADMS||[],owner=isOwner(),q=admNorm(admQ),box=$('#admlist');if(!box)return;
+  const cnt=k=>S.filter(s=>admGrp(s)===k).length;
+  [['pending'],['active'],['expired'],['blocked']].forEach(([k])=>{const e=$('#admc-'+k);if(e)e.textContent=cnt(k);});
+  const lvOK=s=>!admLv||lvState(s,admLv).on||lvState(s,admLv).expired||s.wantLevel===admLv;
+  const L2=S.filter(s=>lvOK(s)&&(q?[s.email,s.gmail,s.name].some(x=>admNorm(x).includes(q)):admGrp(s)===admTab));
+  $$('.tabsx button').forEach(b=>{b.classList.toggle('on',!q&&b.dataset.tab===admTab);b.style.opacity=q?.45:1;});
+  $('#admhint').innerHTML=q?`🔎 <b>${L2.length}</b> نتيجة لـ "<span dir="auto">${esc(admQ.trim())}</span>" في كل الطلاب`:`<b>${L2.length}</b> طالب${admLv?' · '+LV(admLv).code:''}`;
+  const show=L2.slice(0,admN);
+  box.innerHTML=show.length?show.map(s=>admStuHTML(s,owner)).join('')+(L2.length>admN?`<div class="pad" style="text-align:center"><button class="btn b-soft" id="admmore">⬇ اعرض ${Math.min(30,L2.length-admN)} كمان (فاضل ${L2.length-admN})</button></div>`:'')
+    :`<div class="pad ar" style="color:var(--mut);text-align:center">${q?'مفيش طالب بالاسم أو الجيميل ده.':'لا يوجد طلاب هنا.'}</div>`;
+  const more=$('#admmore');if(more)more.onclick=()=>{admN+=30;admList();};
+}
+/* after a change, update this one student in memory and re-draw the list (no full reload) */
+function admPatch(uid,fn){const s=(ADMS||[]).find(x=>x.uid===uid);if(s)fn(s);admList();}
+async function vAdmin(fresh){
+  const owner=isOwner();
+  if(fresh||!ADMS){app.innerHTML=topBar('home')+`<main class="adm"><div class="pad" style="text-align:center">⏳ Loading…</div></main>`;
+    try{ADMS=await API.students();ADMT=Date.now();}catch(e){ADMS=ADMS||[];toast('⚠️ '+e.message);}
+    ADMS.sort((a,b)=>(b.created||0)-(a.created||0));}
+  else app.innerHTML=topBar('home')+`<main class="adm"></main>`;
+  const S=ADMS;
+  $('.adm').innerHTML=`<div class="hero" style="min-height:0;padding:22px"><div class="tx" style="max-width:70%"><span class="lv">${owner?'Teacher & CEO · Diaa Magdy':'Admin · '+esc(USER.email)}</span><h1 style="font-size:30px">Students</h1><p class="ar">دوّر بالجيميل أو الاسم، واضغط على الليفل اللي الطالب دفعه عشان يتفتحله ✅ — ودوس تاني عشان تقفله.</p>
+    <div class="stats3"><div class="stat"><b>${S.length}</b><small>All</small></div><div class="stat"><b>${S.filter(s=>admGrp(s)==='active').length}</b><small>Subscribed</small></div><div class="stat"><b>${S.filter(s=>admGrp(s)==='pending').length}</b><small>New</small></div></div></div><img class="ch" src="img/chatty.png" alt="" style="width:150px"></div>
+   <a class="btn b-lime dgo" href="#tracking">📊 متابعة الطلاب: التقدم والدرجات والاستخدام</a>
+   <div class="admbar"><div class="admsearch"><input class="inp" id="admq" autocomplete="off" placeholder="🔎 ابحث بالجيميل أو الاسم…" value="${esc(admQ)}"><button class="mini" id="admx" title="امسح" style="${admQ?'':'display:none'}">✖</button></div>
+     <select class="inp" id="admlv" title="فلتر بالليفل"><option value="">📚 كل الليفلز</option>${LEVELS.map(l=>`<option value="${l.id}" ${admLv===l.id?'selected':''}>${l.code}</option>`).join('')}</select>
+     <button class="btn b-soft" id="admre" title="هات آخر البيانات" style="padding:8px 12px">🔄</button></div>
+   <div class="tabsx">${[['pending','🆕 جداد'],['active','✅ مشتركين'],['expired','⌛ خلص اشتراكهم'],['blocked','⛔ موقوفين']].map(t=>`<button data-tab="${t[0]}">${t[1]} (<span id="admc-${t[0]}">0</span>)</button>`).join('')}</div>
+   <div class="ar admhint" id="admhint"></div>
+   <div class="card" id="admlist"></div>
    ${owner?`<div class="card pad" style="margin-top:16px"><div class="sub">📞 أرقام الأدمنز <small>بتظهر للطالب لما يدوس على ليفل مقفول</small></div>
      <div id="phl">${SET.phones.map((p,i)=>`<div class="setrow"><b>${esc(p.name)}</b><span dir="ltr">+${esc(String(p.phone).replace(/\D/g,''))}</span><button class="mini" data-delph="${i}">✖</button></div>`).join('')||'<div class="ar" style="color:var(--mut)">مفيش أرقام لسه.</div>'}</div>
      <div class="row" style="margin-top:8px"><input class="inp" id="phn" placeholder="الاسم (مثلًا: Mr. Diaa)" style="flex:1;min-width:140px"><input class="inp" id="php" dir="ltr" placeholder="201001234567" style="flex:1;min-width:140px"><button class="btn b-g" id="phadd">➕ إضافة</button></div>
@@ -446,16 +475,32 @@ async function vAdmin(){
      <div>${(SET.teachers||[]).map(e=>`<div class="setrow"><b dir="ltr">${esc(e)}</b><button class="mini" data-delte="${esc(e)}">✖</button></div>`).join('')||'<div class="ar" style="color:var(--mut)">مفيش تيتشرز لسه.</div>'}</div>
      <div class="row" style="margin-top:8px"><input class="inp" id="tee" dir="ltr" type="email" placeholder="teacher@gmail.com" style="flex:1;min-width:200px"><button class="btn b-g" id="teadd">➕ إضافة تيتشر</button></div></div>${ONLINE?ownersCard():''}`:''}
    <div class="row" style="justify-content:center;margin:16px 0"><a class="btn b-soft" href="#champions">🏆 لوحة الأبطال</a><a class="btn b-soft" href="#home">📚 الليفلات</a></div>`;
-  const qi=$('#admq');qi.oninput=()=>{admQ=qi.value;clearTimeout(qi._t);qi._t=setTimeout(()=>{const pos=qi.selectionStart;vAdmin().then(()=>{const n=$('#admq');n.focus();n.setSelectionRange(pos,pos);});},350);};
-  $$('[data-lv]').forEach(b=>b.onclick=()=>{const id=b.dataset.lv,uid=b.dataset.uid,L1=LV(id),s=S.find(x=>x.uid===uid),st=lvState(s,id);
-    if(st.on){if(!confirm(`قفل ليفل ${L1.code} عن ${b.dataset.name}؟`))return;API.setLevel(uid,id,{on:false,by:USER.email,at:Date.now()}).then(()=>{toast('🔒 اتقفل');vAdmin();}).catch(e=>toast('⚠️ '+e.message));return;}
-    openModal(`<h2 class="fred" style="color:var(--g7);margin:0 0 6px">✅ فتح ${L1.code} · ${L1.ar}</h2><div class="ar" style="font-weight:700">للطالب: <b>${esc(b.dataset.name)}</b></div>
-      <label class="fld" style="margin-top:12px"><span>ينتهي الاشتراك يوم (اختياري)</span><input type="date" id="lvu"></label><div class="ar" style="color:var(--mut);font-size:13px">سيبه فاضي = مفتوح على طول.</div>
-      <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn b-w" onclick="closeModal()">إلغاء</button><button class="btn b-g" id="lvok">✅ افتح الليفل</button></div>`);
-    $('#lvok').onclick=async()=>{const d=$('#lvu').value;const until=d?new Date(d+'T23:59:59').getTime():null;$('#lvok').disabled=true;
-      try{await API.setLevel(uid,id,{on:true,until,by:USER.email,at:Date.now()});closeModal();toast('✅ اتفتح ليفل '+L1.code);}catch(e){toast('⚠️ '+e.message);}vAdmin();};});
-  $$('[data-del]').forEach(b=>b.onclick=async()=>{if(!confirm('حذف الطالب "'+b.dataset.name+'" نهائيًا؟ لو حاول يدخل تاني هيرجع كطالب جديد.'))return;b.disabled=true;try{await API.remove(b.dataset.del);toast('🗑 تم حذف الطالب');}catch(e){toast('⚠️ '+e.message);}vAdmin();});
-  $$('[data-st]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await API.setStatus(b.dataset.uid,b.dataset.st);toast(b.dataset.st==='approved'?'↩ اترجع':'⛔ اتوقف');}catch(e){toast('⚠️ '+e.message);}vAdmin();});
+  admList();
+  const qi=$('#admq'),qx=$('#admx');
+  qi.oninput=()=>{admQ=qi.value;admN=30;qx.style.display=admQ?'':'none';admList();};
+  qi.onkeydown=e=>{if(e.key==='Escape'){qi.value='';qi.oninput();}};
+  qx.onclick=()=>{qi.value='';qi.oninput();qi.focus();};
+  $('#admlv').onchange=e=>{admLv=e.target.value;admN=30;admList();};
+  $('#admre').onclick=()=>vAdmin(true);
+  $$('.tabsx button').forEach(b=>b.onclick=()=>{admTab=b.dataset.tab;admN=30;if(admQ){admQ='';qi.value='';qx.style.display='none';}admList();});
+  /* one listener for the whole list, so it keeps working after the list is re-drawn */
+  $('#admlist').onclick=async ev=>{const b=ev.target.closest('button');if(!b)return;
+    if(b.dataset.lv){const id=b.dataset.lv,uid=b.dataset.uid,L1=LV(id),s=S.find(x=>x.uid===uid),st=lvState(s,id);
+      if(st.on){if(!confirm(`قفل ليفل ${L1.code} عن ${b.dataset.name}؟`))return;const val={on:false,by:USER.email,at:Date.now()};b.disabled=true;
+        try{await API.setLevel(uid,id,val);admPatch(uid,x=>{x.levels=x.levels||{};x.levels[id]=val;x.status='approved';});toast('🔒 اتقفل');}catch(e){b.disabled=false;toast('⚠️ '+e.message);}return;}
+      openModal(`<h2 class="fred" style="color:var(--g7);margin:0 0 6px">✅ فتح ${L1.code} · ${L1.ar}</h2><div class="ar" style="font-weight:700">للطالب: <b>${esc(b.dataset.name)}</b></div>
+        <div class="ar" style="font-weight:800;margin-top:12px">مدة الاشتراك</div><div class="row" style="gap:6px;margin-top:6px">${[[1,'شهر'],[2,'شهرين'],[3,'٣ شهور'],[0,'مفتوح على طول']].map(([m,t])=>`<button class="lchip" data-mon="${m}">${t}</button>`).join('')}</div>
+        <label class="fld" style="margin-top:10px"><span>أو اختار يوم الانتهاء</span><input type="date" id="lvu"></label><div class="ar" style="color:var(--mut);font-size:13px">سيبه فاضي = مفتوح على طول.</div>
+        <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn b-w" onclick="closeModal()">إلغاء</button><button class="btn b-g" id="lvok">✅ افتح الليفل</button></div>`);
+      $$('[data-mon]').forEach(m=>m.onclick=()=>{$$('[data-mon]').forEach(x=>x.classList.remove('on'));m.classList.add('on');const n=+m.dataset.mon;if(!n){$('#lvu').value='';return;}const d=new Date();d.setMonth(d.getMonth()+n);$('#lvu').value=d.toISOString().slice(0,10);});
+      $('#lvok').onclick=async()=>{const d=$('#lvu').value;const until=d?new Date(d+'T23:59:59').getTime():null;$('#lvok').disabled=true;const val={on:true,until,by:USER.email,at:Date.now()};
+        try{await API.setLevel(uid,id,val);closeModal();admPatch(uid,x=>{x.levels=x.levels||{};x.levels[id]=val;x.status='approved';});toast('✅ اتفتح ليفل '+L1.code);}catch(e){$('#lvok').disabled=false;toast('⚠️ '+e.message);}};
+      return;}
+    if(b.dataset.del){if(!confirm('حذف الطالب "'+b.dataset.name+'" نهائيًا؟ لو حاول يدخل تاني هيرجع كطالب جديد.'))return;b.disabled=true;
+      try{await API.remove(b.dataset.del);ADMS=ADMS.filter(x=>x.uid!==b.dataset.del);admList();toast('🗑 تم حذف الطالب');}catch(e){b.disabled=false;toast('⚠️ '+e.message);}return;}
+    if(b.dataset.st){b.disabled=true;const st=b.dataset.st,uid=b.dataset.uid;
+      try{await API.setStatus(uid,st);admPatch(uid,x=>{x.status=st;});toast(st==='approved'?'↩ اترجع':'⛔ اتوقف');}catch(e){b.disabled=false;toast('⚠️ '+e.message);}}
+  };
   if(owner){ownersBind();
     const save=async m=>{try{await API.saveSettings();toast(m);}catch(e){toast('⚠️ '+e.message);}vAdmin();};
     $('#phadd').onclick=()=>{const n=$('#phn').value.trim(),ph=$('#php').value.replace(/\D/g,'').replace(/^00/,'');if(!n||ph.length<9){toast('اكتب الاسم والرقم بكود الدولة');return;}SET.phones.push({name:n,phone:ph});save('✅ اتضاف الرقم');};
@@ -485,10 +530,10 @@ function vHome(){
       <div class="num">UNIT ${n}</div><h3>${u.title}</h3><div class="ar">${u.ar}</div>
       <div class="bar"><i data-prog="${n}" style="width:${p}%"></i></div><div class="pc">${p}% done${t!==null?` · 📝 ${t}%`:''}</div></${op?'a':'div'}>`;}).join('')}${window.TALK&&TALK.has(LVL)?TALK.card():''}</div>
    <div class="bigcards">
-    <div class="bc bc-game"><h3>🏆 Champions</h3><p class="ar">أبطال التحديات — مين جايب أعلى سكور في كل لعبة.</p><a class="btn b-lime" href="#champions">شوف الأبطال</a><div class="em">🎮</div></div>
-    <div class="bc bc-me"><h3>📈 My progress</h3><p class="ar">نسبة مذاكرتك في كل وحدة ونتايج اختباراتك.</p><button class="btn b-lime" onclick="openProfile()">حسابي</button><div class="em">🦜</div></div>
-    <div class="bc bc-exam"><h3>📝 Final Level Exam</h3><p class="ar">اختبار شامل: Listening · Vocabulary · Grammar · Reading · Writing — بيفتح بعد ما تنجح في الـ ${UNIT_LIST.length} وحدات.</p>${finalOpen?`<a class="btn b-lime" href="${H('final')}">▶ ابدأ الاختبار</a>`:`<button class="btn b-w" onclick="toast('🔒 انجح في اختبارات كل الوحدات الأول')">🔒 ${done7}/${UNIT_LIST.length}</button>`}<div class="em">🎯</div></div>
-    <div class="bc bc-cert"><h3>🎓 Level Certificate</h3><p class="ar">شهادة اجتياز المستوى PDF باسمك وتوقيع Mr. Diaa Magdy.</p>${(fin&&fin.best>=FINAL.pass)||canAll()?`<a class="btn b-w" href="${H('certificate')}">📄 ${canAll()&&!(fin&&fin.best>=FINAL.pass)?'معاينة الشهادة':'شهادتي'}</a>`:`<button class="btn b-w" onclick="toast('🎓 الشهادة بتطلع بعد النجاح في الاختبار النهائي')">🔒 Locked</button>`}<div class="em">📜</div></div>
+    <div class="bc bc-game"><h3>🏆 Champions</h3><p class="ar">أبطال التحديات — مين جايب أعلى سكور في كل لعبة.</p><a class="btn b-lime" href="#champions">See the champions</a><div class="em">🎮</div></div>
+    <div class="bc bc-me"><h3>📈 My progress</h3><p class="ar">نسبة مذاكرتك في كل وحدة ونتايج اختباراتك.</p><button class="btn b-lime" onclick="openProfile()">My account</button><div class="em">🦜</div></div>
+    <div class="bc bc-exam"><h3>📝 Final Level Exam</h3><p class="ar">اختبار شامل: Listening · Vocabulary · Grammar · Reading · Writing — بيفتح بعد ما تنجح في الـ ${UNIT_LIST.length} وحدات.</p>${finalOpen?`<a class="btn b-lime" href="${H('final')}">▶ Start the exam</a>`:`<button class="btn b-w" onclick="toast('🔒 انجح في اختبارات كل الوحدات الأول')">🔒 ${done7}/${UNIT_LIST.length}</button>`}<div class="em">🎯</div></div>
+    <div class="bc bc-cert"><h3>🎓 Level Certificate</h3><p class="ar">شهادة اجتياز المستوى PDF باسمك وتوقيع Mr. Diaa Magdy.</p>${(fin&&fin.best>=FINAL.pass)||canAll()?`<a class="btn b-w" href="${H('certificate')}">📄 ${canAll()&&!(fin&&fin.best>=FINAL.pass)?'Preview certificate':'My certificate'}</a>`:`<button class="btn b-w" onclick="toast('🎓 الشهادة بتطلع بعد النجاح في الاختبار النهائي')">🔒 Locked</button>`}<div class="em">📜</div></div>
    </div><div class="foot">Lingo Planet · Diaa Magdy — Speak more · Learn better · Grow further</div></main>`;
   updateProg();
 }
@@ -586,11 +631,11 @@ function lineHTML(v,L,i){const p=v.sp[L[0]];return `<div class="tline" data-li="
 function fillFrom(v){return {type:'fill',title:'Complete the conversation',ar:'أكمل المحادثة من الفيديو',items:v.fill.map(([li,word])=>{const L=v.lines[li];const t=L[1];const k=t.toLowerCase().indexOf(word.toLowerCase());const p=v.sp[L[0]];return {who:p.n,g:p.g,full:t,before:t.slice(0,k),after:t.slice(k+word.length),ans:t.substr(k,word.length)};})};}
 function gramBlocks(blocks){return blocks.map(b=>{
   if(b.type==='intro') return `<div class="gintro">${T(b.en)}<div class="ar">${b.ar}</div></div>`;
-  if(b.type==='big'){const lg=b.items.some(x=>x.v.length>10); return `<div class="gbig" style="grid-template-columns:${lg?'1fr':`repeat(${b.items.length},1fr)`}">${b.items.map(x=>`<div class="gb gb${x.c}"><div class="v"${lg?' style="font-size:28px;line-height:1.2"':''}>${x.v}</div><span class="p">${x.p}</span>${x.eg.map(e=>`<div class="eg" data-say="${esc(e)}">🔊 ${esc(e)}</div>`).join('')}</div>`).join('')}</div>`;}
-  if(b.type==='uses') return `<div class="sub">${b.title} <small>${b.ar||''}</small></div><div class="uses" style="grid-template-columns:repeat(${Math.min(4,b.items.length)},1fr)">${b.items.map(x=>`<div class="use" data-say="${esc(x[2])}"><div class="e">${x[0]}</div><b>${x[1]}</b>${T(x[2])}<div class="ar">${x[3]||''}</div></div>`).join('')}</div>`;
-  if(b.type==='table') return `<div class="sub">${b.title}</div><div class="tscroll"><table class="forms"><tr>${b.head.map(h=>`<th>${h}</th>`).join('')}<th></th></tr>${b.rows.map(r=>`<tr>${r.map((c,i)=>`<td class="${b.neg===i?'neg':''}">${T(c)}</td>`).join('')}<td><button class="spk sm" data-say="${esc(r.filter(c=>/[a-z]{2}/i.test(c)).join('. '))}">🔊</button></td></tr>`).join('')}</table></div>`;
+  if(b.type==='big'){const lg=b.items.some(x=>x.v.length>10); return `<div class="gbig" style="grid-template-columns:${lg?'1fr':`repeat(${b.items.length},1fr)`}">${b.items.map(x=>`<div class="gb gb${x.c}"><div class="v"${lg?' style="font-size:28px;line-height:1.2"':''}>${x.v}</div><span class="p">${arSplit(x.p)}</span>${x.eg.map(e=>`<div class="eg" data-say="${esc(e)}">🔊 ${esc(e)}</div>`).join('')}</div>`).join('')}</div>`;}
+  if(b.type==='uses') return `<div class="sub">${b.title} <small class="ar">${b.ar||''}</small></div><div class="uses" style="grid-template-columns:repeat(${Math.min(4,b.items.length)},1fr)">${b.items.map(x=>`<div class="use" data-say="${esc(x[2])}"><div class="e">${x[0]}</div><b>${x[1]}</b>${T(x[2])}<div class="ar">${x[3]||''}</div></div>`).join('')}</div>`;
+  if(b.type==='table') return `<div class="sub">${b.title}</div><div class="tscroll"><table class="forms"><tr>${b.head.map(h=>`<th>${h}</th>`).join('')}<th></th></tr>${b.rows.map(r=>`<tr>${r.map((c,i)=>`<td class="${b.neg===i?'neg':''}">${arSplit(T(c))}</td>`).join('')}<td><button class="spk sm" data-say="${esc(r.filter(c=>/[a-z]{2}/i.test(c)).join('. '))}">🔊</button></td></tr>`).join('')}</table></div>`;
   if(b.type==='list') return `<div class="sub">${b.title}</div><div class="chips">${b.items.map(s=>`<button class="chip" data-say="${esc(s)}">🔊 ${esc(s)}</button>`).join('')}</div>`;
-  if(b.type==='parts') return `<div class="sub">${b.title} <small>${b.ar}</small></div><div class="parts">${b.parts.map((p,i)=>`<div class="part pc${i}"><b>${p[0]}</b><span>${p[1]}</span><small class="ar">${p[2]}</small></div>`).join('')}</div>`;
+  if(b.type==='parts') return `<div class="sub">${b.title} <small class="ar">${b.ar}</small></div><div class="parts">${b.parts.map((p,i)=>`<div class="part pc${i}"><b>${p[0]}</b><span>${p[1]}</span><small class="ar">${p[2]}</small></div>`).join('')}</div>`;
   if(b.type==='preps') return `<div class="preps">${b.items.map(x=>`<div class="prep" data-say="${esc(x[2])}"><div class="e">${x[0]}</div><b>${x[1]}</b><div class="s">${T(x[2])}</div><div class="ar">${x[3]}</div></div>`).join('')}</div>`;
   if(b.type==='clocks') return `<div class="clocks">${b.items.map(x=>`<div class="clock" data-say="${esc(x[1])}">${clockSVG(x[0])}<b>${x[0]}</b><span>${esc(x[1])}</span></div>`).join('')}</div>`;
   if(b.type==='tip') return tip(b.en,b.ar);
@@ -599,6 +644,8 @@ function clockSVG(t){const [h,m]=t.split(':').map(Number);const ma=m*6,ha=(h%12)
   return `<svg viewBox="0 0 100 100" width="84" height="84"><circle cx="50" cy="50" r="46" fill="#fff" stroke="#0C6115" stroke-width="5"/>${[...Array(12)].map((_,i)=>{const a=i*30*Math.PI/180;return `<circle cx="${50+38*Math.sin(a)}" cy="${50-38*Math.cos(a)}" r="${i%3?1.6:3}" fill="#0A2116"/>`;}).join('')}<line x1="50" y1="50" x2="${50+24*Math.sin(ha*Math.PI/180)}" y2="${50-24*Math.cos(ha*Math.PI/180)}" stroke="#0A2116" stroke-width="5" stroke-linecap="round"/><line x1="50" y1="50" x2="${50+34*Math.sin(ma*Math.PI/180)}" y2="${50-34*Math.cos(ma*Math.PI/180)}" stroke="#FBA204" stroke-width="3.5" stroke-linecap="round"/><circle cx="50" cy="50" r="4" fill="#0C6115"/></svg>`;}
 
 /* ================= UNIT PAGE ================= */
+/* simple English definition for a vocabulary word (js/defs.js) */
+function defOf(w,s){const D=(window.DEFS||{})[LVL]||{};const k=String(w).toLowerCase();return D[k+'|'+s]||D[k]||'';}
 let vocabSeenSet=new Set();
 function vocabSeen(w){vocabSeenSet.add(w);if(vocabSeenSet.size>=6)done(CUR,'voc');}
 function vUnit(n){
@@ -608,29 +655,29 @@ function vUnit(n){
    <div id="umenu"><section class="uhead"><img class="ucv" src="${u.cover}" alt=""><div class="tx"><span class="k">UNIT ${n} · ${LV(LVL).code}</span><h1>${u.title}</h1><div class="ar">${u.intro}</div><div class="uprog"><div class="bar"><i data-prog="${n}"></i></div><b data-progt="${n}">0%</b></div></div></section>
    <div class="ugrid">${NAV.map((x,i)=>`<button class="utile ut${i%6}" data-jump="${x[0]}"><span class="ui">${I3(x[3])}</span><b>${x[1]}</b><small class="ar">${x[2]}</small><i class="uck"></i></button>`).join('')}</div>
    <div class="utip ar"><img src="${PK().ch}" alt="">اختار أي قسم، واضغط على أي كلمة إنجليزي عشان تسمعها وتشوف معناها.</div></div>
-   <div class="secbar hide" id="secbar"><button class="sbk" data-jump="all" aria-label="Back">‹</button><span class="sbi" id="sbi"></span><b id="sbt"></b><span class="sbn" id="sbn"></span></div>`;
+   <div class="secbar hide" id="secbar"><button class="sbk" data-jump="all" aria-label="Back">‹</button><span class="sbi" id="sbi"></span><b id="sbt"></b><span class="sbn ar" id="sbn"></span></div>`;
   /* videos */
   if(u.videos.length){H+=`<section class="sec" id="s-videos">${secH('🎬','Videos','شاهد الفيديو، اقرأ النص، وحل التمارين',u.videos.map(v=>v.id).join(','))}`;
-    u.videos.forEach((v,vi)=>{H+=`<div class="sub">${vi+1}️⃣ ${v.title} <small>${v.ar}</small></div>${videoPlayer(v.src,v.poster,v.id)}
-      <div class="card trans-card"><div class="row" style="padding:10px 12px"><button class="btn b-g" onclick="playLines('${v.id}')">▶ Listen line by line</button><button class="btn b-soft" onclick="stopAll()">■</button><button class="btn b-soft" onclick="this.closest('.trans-card').classList.toggle('noar')">ع Translation</button></div>
+    u.videos.forEach((v,vi)=>{H+=`<div class="sub">${vi+1}️⃣ ${v.title} <small class="ar">${v.ar}</small></div>${videoPlayer(v.src,v.poster,v.id)}
+      <div class="card trans-card"><div class="row" style="padding:10px 12px"><button class="btn b-g" onclick="playLines('${v.id}')">▶ Listen line by line</button><button class="btn b-soft" onclick="stopAll()">■</button><button class="btn b-soft p-arbtn" onclick="arToggle()">ع Translation</button></div>
       <div class="trans-l" id="tr-${v.id}">${v.lines.map((L,i)=>lineHTML(v,L,i)).join('')}</div></div>`;
       H+=makeEx(v.id+'q','?',{type:'mcq',title:'Did you understand?',ar:'هل فهمت الفيديو؟',items:v.quiz},v.id+'q');
       if(v.fill) H+=makeEx(v.id+'f','✎',fillFrom(v),v.id+'f');});
-    (u.watch||[]).forEach(w=>{H+=`<div class="sub">📺 ${esc(w.title)} <small>${w.ar}</small></div><div class="ytbox" data-yt="${w.yt}"><img src="https://i.ytimg.com/vi/${w.yt}/hqdefault.jpg" alt="" loading="lazy"><button class="ytplay" aria-label="Play">▶</button><span class="ytsrc">YouTube · ${esc(w.by||'')}</span></div>`;
-      if(w.words)H+=`<div class="ywords"><b>🔑 Words in the video · كلمات الفيديو</b><div>${w.words.map(x=>`<button class="ywc" data-say="${esc(x)}">🔊 ${T(x)}</button>`).join('')}</div></div>`;
-      if(w.lines)H+=`<details class="yscript"><summary>📜 Video script · نص الفيديو بالترجمة</summary>${w.lines.map(l=>`<div class="ysl"><button class="mini" data-say="${esc(l[0])}">🔊</button><div><div class="en">${T(l[0])}</div><div class="ar">${l[1]}</div></div></div>`).join('')}</details>`;
+    (u.watch||[]).forEach(w=>{H+=`<div class="sub">📺 ${esc(w.title)} <small class="ar">${w.ar}</small></div><div class="ytbox" data-yt="${w.yt}"><img src="https://i.ytimg.com/vi/${w.yt}/hqdefault.jpg" alt="" loading="lazy"><button class="ytplay" aria-label="Play">▶</button><span class="ytsrc">YouTube · ${esc(w.by||'')}</span></div>`;
+      if(w.words)H+=`<div class="ywords"><b>🔑 Words in the video <span class="ar">· كلمات الفيديو</span></b><div>${w.words.map(x=>`<button class="ywc" data-say="${esc(x)}">🔊 ${T(x)}</button>`).join('')}</div></div>`;
+      if(w.lines)H+=`<details class="yscript"><summary>📜 Video script <span class="ar">· نص الفيديو بالترجمة</span></summary>${w.lines.map(l=>`<div class="ysl"><button class="mini" data-say="${esc(l[0])}">🔊</button><div><div class="en">${T(l[0])}</div><div class="ar">${l[1]}</div></div></div>`).join('')}</details>`;
       if(w.quiz)H+=makeEx('yw'+w.yt,'❓',{type:'mcq',title:'Video questions',ar:'أسئلة على فيديو اليوتيوب',items:w.quiz},'yw');});
     H+=`</section>`;}
   /* vocab */
-  H+=`<section class="sec" id="s-vocab">${secH('📚','Vocabulary','الكلمات الجديدة — اضغط على الصورة تسمع الكلمة والجملة','voc')}<div class="vtabs" id="vtabs">${u.vocab.map((g,i)=>`<button class="${i?'':'on'}" data-vt="${i}">${g.t} · <span class="ar">${g.ar}</span></button>`).join('')}</div><div id="vgrid"></div></section>`;
+  H+=`<section class="sec" id="s-vocab">${secH('📚','Vocabulary','الكلمات الجديدة — اضغط على الصورة تسمع الكلمة والجملة','voc')}<div class="vtabs" id="vtabs">${u.vocab.map((g,i)=>`<button class="${i?'':'on'}" data-vt="${i}">${g.t}<span class="ar"> · ${g.ar}</span></button>`).join('')}</div><div id="vgrid"></div></section>`;
   /* talk */
   H+=`<section class="sec" id="s-talk">${secH('🗣️',"Let's Talk",'أجب عن الأسئلة — اكتب إجابتك واسمعها','talk')}
-   ${u.talk.map((t,ti)=>`<div class="sub">${t.title} <small>${t.ar}</small></div><div class="qgrid">${t.list.map((q,i)=>`<div class="qc"><div class="row" style="flex-wrap:nowrap"><button class="spk sm" data-say="${esc(q[0])}">🔊</button><span class="q">${T(q[0])}</span></div><div class="ar">${q[1]}</div>
+   ${u.talk.map((t,ti)=>`<div class="sub">${t.title} <small class="ar">${t.ar}</small></div><div class="qgrid">${t.list.map((q,i)=>`<div class="qc"><div class="row" style="flex-wrap:nowrap"><button class="spk sm" data-say="${esc(q[0])}">🔊</button><span class="q">${T(q[0])}</span></div><div class="ar">${q[1]}</div>
      <div class="row" style="flex-wrap:nowrap"><input placeholder="Write your answer…" data-talk="${ti}-${i}"><button class="spk sm" style="background:var(--or);box-shadow:none" title="Hear my answer" data-myans="${ti}-${i}">🗣</button></div>
      <button class="mini" style="margin-top:8px" onclick="this.closest('.qc').classList.toggle('open')">💡 Example</button><div class="exa">${T(q[2])} <button class="spk sm" data-say="${esc(q[2])}">🔊</button></div></div>`).join('')}</div>`).join('')}
    ${tip('Listen carefully, think, and give full answers.','استمع جيدًا، فكّر، وجاوب بجملة كاملة.')}</section>`;
   /* grammar + practice */
-  H+=`<section class="sec" id="s-grammar">${secH('📘','Grammar: '+u.grammar.title,u.grammar.ar,'gram')}${gramBlocks(u.grammar.blocks)}<div class="row" style="justify-content:center;margin-top:12px"><button class="btn b-g" onclick="done(${n},'gram');toast('✅ تمام! روح للتمارين');jump('practice')">✔ فهمت — للتمارين</button></div></section>`;
+  H+=`<section class="sec" id="s-grammar">${secH('📘','Grammar: '+u.grammar.title,u.grammar.ar,'gram')}${gramBlocks(u.grammar.blocks)}<div class="row" style="justify-content:center;margin-top:12px"><button class="btn b-g" onclick="done(${n},'gram');toast('✅ Great! Now practise');jump('practice')">✔ Got it — let's practise</button></div></section>`;
   H+=`<section class="sec" id="s-practice">${secH('✍️','Practice','تمارين بنتيجة فورية',u.exercises.map((x,i)=>'ex'+i).join(','))}${u.exercises.map((x,i)=>makeEx('ex'+i,i+1,x,'ex'+i)).join('')}</section>`;
   /* numbers (unit 1) */
   if(u.numbers){const nrow=a=>`<div class="ngrid">${a.map(k=>`<button class="nt w" data-w="${nWord(k)}" data-ar="${nAr(k)}"><b>${k}</b><span>${nWord(k)}</span></button>`).join('')}</div>`;
@@ -639,8 +686,8 @@ function vUnit(n){
      ${tip('21 = twenty-one, 46 = forty-six. Say: I am 12 years old.','من ٢١ لـ ٩٩: العشرات + شرطة + الآحاد. وعشان تقول عمرك: I am + الرقم + years old.')}${makeEx('nl','🎧',NL,'num')}</section>`;}
   /* reading */
   const R=u.reading;
-  H+=`<section class="sec" id="s-reading">${secH('📖','Reading: '+R.title,R.ar,'rq')}${R.video?`<div class="sub">🎬 Watch the explanation <small>شرح القطعة بالفيديو</small></div>${videoPlayer(R.video,R.poster)}`:''}
-   <div class="rbox"><div class="card pad"><div class="row" style="margin-bottom:8px"><button class="btn b-g" onclick="readAll(${n})">▶ Read to me</button><button class="btn b-soft" onclick="stopAll()">■</button><button class="btn b-soft" onclick="$('#rd').classList.toggle('tr')">ع Translation</button></div>
+  H+=`<section class="sec" id="s-reading">${secH('📖','Reading: '+R.title,R.ar,'rq')}${R.video?`<div class="sub">🎬 Watch the explanation <small class="ar">شرح القطعة بالفيديو</small></div>${videoPlayer(R.video,R.poster)}`:''}
+   <div class="rbox"><div class="card pad"><div class="row" style="margin-bottom:8px"><button class="btn b-g" onclick="readAll(${n})">▶ Read to me</button><button class="btn b-soft" onclick="stopAll()">■</button><button class="btn b-soft p-arbtn" onclick="arToggle()">ع Translation</button></div>
     <div class="read" id="rd">${R.lines.map((l,i)=>`<p id="rl-${i}"><button class="mini" data-say="${esc(l[0])}" data-g="${R.g||'f'}">🔊</button><span class="tx">${T(l[0])}</span><span class="ar">${l[1]}</span></p>`).join('')}</div></div>
     <div class="card pad"><div class="sub" style="margin-top:0">🔑 Key points</div><div class="fam">${R.keys.map(p=>`<div class="fm" data-say="${esc(p[1])}"><div class="e">${p[0]}</div><b>${p[1]}</b><small>${p[2]}</small></div>`).join('')}</div></div></div>
    ${makeEx('rq','?',{type:'mcq',title:'Reading questions',ar:'أسئلة على القطعة',items:R.quiz},'rq')}</section>`;
@@ -669,14 +716,14 @@ function vUnit(n){
   /* story */
   if(u.story){const ST=u.story;
     H+=`<section class="sec" id="s-story">${secH('📚','Story: '+ST.title,ST.ar,'st')}
-     <div class="card pad"><div class="row" style="margin-bottom:8px"><button class="btn b-g" onclick="readStory(${n})">▶ Tell me the story</button><button class="btn b-soft" onclick="stopAll()">■</button><button class="btn b-soft" onclick="$('#sty').classList.toggle('tr')">ع Translation</button></div>
+     <div class="card pad"><div class="row" style="margin-bottom:8px"><button class="btn b-g" onclick="readStory(${n})">▶ Tell me the story</button><button class="btn b-soft" onclick="stopAll()">■</button><button class="btn b-soft p-arbtn" onclick="arToggle()">ع Translation</button></div>
      <div class="read" id="sty">${ST.lines.map((l,i)=>`<p id="sl-${i}"><button class="mini" data-say="${esc(l[0])}" data-g="${ST.g||'f'}">🔊</button><span class="tx">${T(l[0])}</span><span class="ar">${l[1]}</span></p>`).join('')}</div></div>
      ${makeEx('st','📚',{type:'mcq',title:'Story questions',ar:'أسئلة على القصة',items:ST.quiz},'st')}</section>`;}
   /* speaking challenge */
   if(u.challenge){const C=u.challenge;
     H+=`<section class="sec" id="s-challenge">${secH('🎙️','Challenge: '+C.title,C.ar,'ch')}
      <div class="card pad chal"><div class="ar" style="font-weight:800;margin-bottom:8px">🎯 TASK: ANSWER & RECORD — اختار ٥ أسئلة على الأقل، جاوب بصوتك وسجّل، وبعدين اسمع نفسك.</div>
-      <div class="row" style="margin-bottom:10px"><button class="btn b-red" id="recBtn">⏺ Record · سجّل</button><button class="btn b-soft" id="recStop" disabled>■ Stop</button><span id="recT" style="font-weight:900;color:var(--g7)"></span></div><div id="recList"></div>
+      <div class="row" style="margin-bottom:10px"><button class="btn b-red" id="recBtn">⏺ Record <span class="ar">· سجّل</span></button><button class="btn b-soft" id="recStop" disabled>■ Stop</button><span id="recT" style="font-weight:900;color:var(--g7)"></span></div><div id="recList"></div>
       <ol class="chq">${C.qs.map(q=>`<li><button class="mini" data-say="${esc(q)}">🔊</button> ${T(q)}</li>`).join('')}</ol></div>
      ${tip('Speak for one minute. Use full sentences!','اتكلم دقيقة كاملة وجاوب بجمل كاملة — كل ما تتكلم أكتر هتتحسن أسرع 💪')}</section>`;}
   /* games */
@@ -684,7 +731,7 @@ function vUnit(n){
    <div class="ggrid"><div class="gcard gc1"><div class="em">🧠</div><h3>Memory Challenge</h3><p class="ar">وصّل كل كلمة بصورتها بأقل محاولات.</p><div class="best" id="best-memory">…</div><button class="btn b-lime" onclick="gMemory()">▶ Play</button></div>
     <div class="gcard gc2"><div class="em">🔤</div><h3>Spelling Bee</h3><p class="ar">اسمع الكلمة ورتّب حروفها.</p><div class="best" id="best-spell">…</div><button class="btn b-w" onclick="gSpell()">▶ Play</button></div>
     <div class="gcard gc3"><div class="em">⚡</div><h3>Speed Challenge</h3><p class="ar">٤٥ ثانية: الجملة صح ولا غلط؟</p><div class="best" id="best-speed">…</div><button class="btn b-w" onclick="gSpeed()">▶ Play</button></div></div>
-   <div class="card board"><div class="pad" style="padding-bottom:6px"><div class="row"><h3 class="fred" style="margin:0;color:var(--g7)">🏆 Leaderboard · لوحة الأبطال</h3><span style="flex:1"></span><div class="tabsx" id="lbtabs" style="margin:0">${[['memory','🧠'],['spell','🔤'],['speed','⚡']].map((t,i)=>`<button class="${i?'':'on'}" data-lb="${t[0]}">${t[1]}</button>`).join('')}</div></div></div><div id="lbody"><div class="pad">⏳</div></div></div></section>`;
+   <div class="card board"><div class="pad" style="padding-bottom:6px"><div class="row"><h3 class="fred" style="margin:0;color:var(--g7)">🏆 Leaderboard <span class="ar">· لوحة الأبطال</span></h3><span style="flex:1"></span><div class="tabsx" id="lbtabs" style="margin:0">${[['memory','🧠'],['spell','🔤'],['speed','⚡']].map((t,i)=>`<button class="${i?'':'on'}" data-lb="${t[0]}">${t[1]}</button>`).join('')}</div></div></div><div id="lbody"><div class="pad">⏳</div></div></div></section>`;
   /* test */
   H+=`<section class="sec" id="s-test">${secH('📝','Unit '+n+' Test','اختبار الوحدة — Vocabulary · Grammar · Conversation · Reading · Writing','test')}<div id="testArea"></div></section>${window.SPK&&SPK.has(LVL,n)?`<section class="sec" id="s-speaktest">${secH('🎙️','Unit '+n+' Speaking Test','اختبار السبيكنج — سجّل إجاباتك وخد تقرير ودرجة من 10','')}<div id="spkArea"></div></section>`:''}<div class="foot">Lingo Planet · Diaa Magdy</div></main>`;
   app.innerHTML=H;scrollTo(0,0);
@@ -715,8 +762,8 @@ function playLines(id){const u=UNITS[CUR],v=u.videos.find(x=>x.id===id);stopAll(
   const next=()=>{$$(`#tr-${id} .tline`).forEach(t=>t.classList.remove('now'));if(tok!==playTok||i>=v.lines.length)return;const el=$(`#tr-${id} [data-li="${i}"]`);el.classList.add('now');el.scrollIntoView({block:'nearest',behavior:'smooth'});
     const L=v.lines[i];say(L[1],{g:v.sp[L[0]].g,onend:()=>{i++;setTimeout(next,350);}});};next();}
 function renderVocab(g){const u=UNITS[CUR];
-  $('#vgrid').innerHTML=`<div class="vgrid">${u.vocab[g].items.map(([e,w,s])=>`<div class="vc" data-w="${esc(w)}" data-s="${esc(s)}"><div class="pic">${e}</div><div class="b"><b class="w" data-w="${esc(w)}">${w}</b><div class="ar">${lookup(w)||''}</div><div class="s">${T(s)}</div></div></div>`).join('')}</div>`;
-  $$('#vgrid .vc').forEach(c=>c.onclick=e=>{if(e.target.closest('.w'))return;stopAll();const tok=playTok;say(c.dataset.w,{onend:()=>{if(tok===playTok)setTimeout(()=>say(c.dataset.s),250);}});vocabSeen(c.dataset.w);burstAt(c,'⭐');});}
+  $('#vgrid').innerHTML=`<div class="vgrid">${u.vocab[g].items.map(([e,w,s])=>{const d=defOf(w,s);return `<div class="vc" data-w="${esc(w)}" data-s="${esc(s)}" data-d="${esc(d)}"><div class="pic">${e}</div><div class="b"><b class="w" data-w="${esc(w)}">${w}</b><div class="ar">${lookup(w)||''}</div>${d?`<div class="vdef"><span class="vtag">Meaning</span>${esc(d)}</div>`:''}<div class="s"><span class="vtag">Example</span>${T(s)}</div></div></div>`;}).join('')}</div>`;
+  $$('#vgrid .vc').forEach(c=>c.onclick=e=>{if(e.target.closest('.w'))return;stopAll();const tok=playTok;const next=()=>{if(tok===playTok)setTimeout(()=>say(c.dataset.s),250);};say(c.dataset.w,{onend:()=>{if(tok!==playTok)return;if(c.dataset.d)setTimeout(()=>say(c.dataset.d,{onend:next}),250);else next();}});vocabSeen(c.dataset.w);burstAt(c,'⭐');});}
 function readStory(n){const R=UNITS[n].story;stopAll();const tok=playTok;let i=0;const next=()=>{$$('.read p.now').forEach(p=>p.classList.remove('now'));if(tok!==playTok||i>=R.lines.length)return;const p=$('#sl-'+i);p.classList.add('now');say(R.lines[i][0],{g:R.g,onend:()=>{i++;setTimeout(next,300);}});};next();}
 function readAll(n){const R=UNITS[n].reading;stopAll();const tok=playTok;let i=0;const next=()=>{$$('.read p.now').forEach(p=>p.classList.remove('now'));if(tok!==playTok||i>=R.lines.length)return;const p=$('#rl-'+i);p.classList.add('now');say(R.lines[i][0],{g:R.g,onend:()=>{i++;setTimeout(next,300);}});};next();}
 

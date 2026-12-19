@@ -52,7 +52,7 @@ function start(n){const el=$('#spkArea');if(!el)return;stopRec(true);const D=SPE
    <ul><li>🎙️ ${D.qs.length} recordings</li><li>📘 Grammar</li><li>🗣️ Pronunciation</li><li>🌊 Fluency</li><li>🎯 Accuracy</li><li>🎧 Accent</li><li>📄 PDF</li></ul>
    ${b?`<div style="font-weight:800;margin:6px 0">🏆 Best: ${f1(b.best)} / 10 · Level: ${esc(b.level||'—')}</div>`:''}
    <div class="ar" style="font-size:13px;color:#d6f0c6;margin:4px 0 12px;max-width:62%">🔇 اقعد في مكان هادي، وقرّب الموبايل منك، واتكلم بجمل كاملة. ${isAdmin()?'':`(عندك ${left(n)} محاولات تصحيح النهارده)`}</div>
-   <button class="btn b-lime" style="font-size:17px" onclick="SPK.begin(${n})">▶ Start · ابدأ</button><img class="ch" src="${PK().ch}" alt=""></div>`;resume(n);}
+   <button class="btn b-lime" style="font-size:17px" onclick="SPK.begin(${n})">▶ Start <span class="ar">· ابدأ</span></button><img class="ch" src="${PK().ch}" alt=""></div>`;resume(n);}
 
 /* ---------- questions ---------- */
 function begin(n,opt){opt=opt||{};const el=$('#spkArea');if(!el)return;stopRec(true);const D=SPEAK_Q[LVL][n];
@@ -62,8 +62,8 @@ function begin(n,opt){opt=opt||{};const el=$('#spkArea');if(!el)return;stopRec(t
    <div class="ar spk-help">اسمع السؤال 🔊، دوس <b>⏺ سجّل</b> وجاوب بالإنجليزي، ودوس <b>■ وقّف</b> لما تخلص. تقدر تسمع نفسك وتعيد التسجيل.</div>
    ${D.qs.map((q,i)=>`<div class="spq" id="spq-${i}"><div class="spq-h"><span class="qn">${i+1}</span><div class="qt"><b>${T(q.q)}</b><div class="ar">${esc(q.ar)}</div></div><button class="spk sm" data-say="${esc(q.q)}" aria-label="Listen">🔊</button></div>
      ${q.hint?`<details class="spq-hint"><summary class="ar">💡 محتاج مساعدة؟</summary><div dir="ltr">${esc(q.hint)}</div></details>`:''}
-     <div class="spq-r"><button class="btn b-red" data-rec="${i}">⏺ Record · سجّل</button><span class="spq-t" id="spt-${i}"></span></div><div class="spq-a" id="spa-${i}"></div></div>`).join('')}
-   <div class="row" style="justify-content:center;margin:18px 0"><button class="btn b-or" id="spkGo" style="font-size:18px;padding:14px 26px" onclick="SPK.grade()" disabled>✔ Finish & get my report · صحّح</button></div><div id="spkRes"></div>`;
+     <div class="spq-r"><button class="btn b-red" data-rec="${i}">⏺ Record <span class="ar">· سجّل</span></button><span class="spq-t" id="spt-${i}"></span></div><div class="spq-a" id="spa-${i}"></div></div>`).join('')}
+   <div class="row" style="justify-content:center;margin:18px 0"><button class="btn b-or" id="spkGo" style="font-size:18px;padding:14px 26px" onclick="SPK.grade()" disabled>✔ Finish & get my report <span class="ar">· صحّح</span></button></div><div id="spkRes"></div>`;
   $$('[data-rec]').forEach(b=>b.onclick=()=>toggleRec(+b.dataset.rec));
   if(opt.fresh){setState(n,null);clearRecs(n);}else restore(own,opt);
   el.scrollIntoView({behavior:'smooth',block:'start'});}
@@ -95,7 +95,7 @@ function stopRec(drop){if(!ST||!ST.rec)return;const r=ST.rec;r.drop=!!drop;try{i
 
 function paint(){if(!ST)return;const N=ST.recs.length;const got=ST.recs.filter(Boolean).length;
   ST.recs.forEach((r,i)=>{const b=$(`[data-rec="${i}"]`),a=$('#spa-'+i),t=$('#spt-'+i),card=$('#spq-'+i);if(!b)return;const on=ST.rec&&ST.rec.i===i;
-    b.disabled=ST.busy||(!!ST.rec&&!on);b.textContent=on?'■ Stop · وقّف':r?'↻ Record again · أعد':'⏺ Record · سجّل';b.classList.toggle('on',!!on);
+    b.disabled=ST.busy||(!!ST.rec&&!on);b.innerHTML=on?'■ Stop <span class="ar">· وقّف</span>':r?'↻ Record again <span class="ar">· أعد</span>':'⏺ Record <span class="ar">· سجّل</span>';b.classList.toggle('on',!!on);
     if(!on)t.textContent=r?`✅ ${Math.round(r.secs)}s`:'';card.classList.toggle('done',!!r);card.classList.toggle('rec',!!on);
     const want=r?r.url:'';if(a.dataset.u!==want){a.dataset.u=want;a.innerHTML=r?`<audio controls preload="none" src="${r.url}"></audio>`:'';}});
   const c=$('#spkCount');if(c)c.textContent=`${got} / ${N}`;const bar=$('#spkBar');if(bar)bar.style.width=(got/N*100)+'%';
@@ -231,7 +231,7 @@ function pdfHTML(R){const d=R.date;return `<div class="rep" id="spkRep"><div cla
   <table><tr><th>Student</th><td>${esc(PROFILE.name||'')}</td><th>Date</th><td>${d.toLocaleDateString('en-GB')} ${d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}</td></tr>
    <tr><th>Email</th><td>${esc(PROFILE.email||'')}</td><th>Score</th><td style="font-weight:900;font-size:18px;color:${R.score>=5?'#17a34a':'#e0384b'}">${f1(R.score)} / 10</td></tr>
    <tr><th>Speaking level</th><td colspan="3"><b>${esc(R.level)}</b> <span class="ar" style="font-size:12.5px">${esc(R.level_note_ar)}</span></td></tr></table>
-  <table><tr><th>Skill</th><th style="width:16%">Score</th></tr>${RATE.map(([k,en,ar,ic])=>`<tr><td>${ic} ${en} · <span class="ar">${ar}</span></td><td><b>${f1(R.ratings[k])} / 10</b></td></tr>`).join('')}</table>
+  <table><tr><th>Skill</th><th style="width:16%">Score</th></tr>${RATE.map(([k,en,ar,ic])=>`<tr><td>${ic} ${en}<span class="ar"> · ${ar}</span></td><td><b>${f1(R.ratings[k])} / 10</b></td></tr>`).join('')}</table>
   ${R.tips.length?`<h3 style="font-family:Fredoka;color:#0C6115;margin:14px 0 4px">How to improve · إزاي تتحسن</h3><table>${R.tips.map(t=>`<tr><td style="width:46%">${esc(t.en||'')}</td><td class="ar" style="font-size:12.5px">${esc(t.ar||'')}</td></tr>`).join('')}</table>`:''}
   <h3 style="font-family:Fredoka;color:#0C6115;margin:14px 0 4px">Answers</h3><table><tr><th style="width:4%">#</th><th style="width:40%">What you said</th><th>Corrections</th></tr>${R.answers.map((a,i)=>`<tr><td>${i+1}</td><td style="font-size:12.5px"><div style="color:#5d7366">${esc(a.q)}</div><i>${esc(a.transcript)||'—'}</i></td><td style="font-size:12.5px">${a.grammar.map(g=>`<div><span style="color:#e0384b">✖ ${esc(g.wrong)}</span> → <span style="color:#17a34a">✔ ${esc(g.right)}</span></div>`).join('')}${a.pron.map(p=>`<div>🔈 <b>${esc(p.word)}</b>${p.heard?` <span style="color:#e0384b">(${esc(p.heard)})</span>`:''}</div>`).join('')}${a.better?`<div style="color:#0C6115">✨ ${esc(a.better)}</div>`:''}</td></tr>`).join('')}</table>
   <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:22px"><div style="font-size:12px;color:#5d7366">Automatic marking · reviewed by the teacher</div><div style="text-align:center"><div class="sig">Diaa Magdy</div><div style="border-top:2px solid #0A2116;font-weight:800;font-size:13px;padding-top:3px">Teacher & CEO · Diaa Magdy</div></div></div></div>`;}

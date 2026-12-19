@@ -86,8 +86,8 @@ function start(d,quiet,fresh){const el=$('#tkArea');if(!el)return;if(!isOpen(d))
    <div class="ar spk-help">اسمع السؤال 🔊، دوس <b>⏺ سجّل</b> وجاوب بالإنجليزي بجمل كاملة، ودوس <b>■ وقّف</b> لما تخلص (لحد ${MAXSEC()} ثانية). تقدر تسمع نفسك وتعيد التسجيل.</div>
    ${D.qs.map((q,i)=>`<div class="spq" id="tkq-${i}"><div class="spq-h"><span class="qn">${i+1}</span><div class="qt"><b>${T(q.q)}</b><div class="ar">${esc(q.ar)}</div></div><button class="spk sm" data-say="${esc(q.q)}" aria-label="Listen">🔊</button></div>
      ${q.hint?`<details class="spq-hint"><summary class="ar">💡 محتاج مساعدة؟</summary><div dir="ltr">${esc(q.hint)}</div></details>`:''}
-     <div class="spq-r"><button class="btn b-red" data-tkrec="${i}">⏺ Record · سجّل</button><span class="spq-t" id="tkt-${i}"></span></div><div class="spq-a" id="tka-${i}"></div></div>`).join('')}
-   <div class="row" style="justify-content:center;margin:18px 0"><button class="btn b-or" id="tkGo" style="font-size:18px;padding:14px 26px" onclick="TALK.grade()" disabled>✔ Finish & get my report · صحّح</button></div>
+     <div class="spq-r"><button class="btn b-red" data-tkrec="${i}">⏺ Record <span class="ar">· سجّل</span></button><span class="spq-t" id="tkt-${i}"></span></div><div class="spq-a" id="tka-${i}"></div></div>`).join('')}
+   <div class="row" style="justify-content:center;margin:18px 0"><button class="btn b-or" id="tkGo" style="font-size:18px;padding:14px 26px" onclick="TALK.grade()" disabled>✔ Finish & get my report <span class="ar">· صحّح</span></button></div>
    <div class="ar tk-note" style="text-align:center">${canAll()?'':`عندك ${left()} تقرير النهارده`}</div><div id="tkRes"></div>`;
   $$('[data-tkrec]').forEach(b=>b.onclick=()=>toggleRec(+b.dataset.tkrec));
   if(fresh){setState(d,null);clearRecs(d);}else restore(ST);
@@ -114,7 +114,7 @@ async function toggleRec(i){if(!ST||ST.busy)return;
 function stopRec(drop){if(!ST||!ST.rec)return;const r=ST.rec;r.drop=!!drop;try{if(r.mr.state!=='inactive')r.mr.stop();else{r.stream.getTracks().forEach(t=>t.stop());ST.rec=null;}}catch(e){ST.rec=null;}}
 function paint(){if(!ST)return;const N=ST.recs.length;const got=ST.recs.filter(Boolean).length;
   ST.recs.forEach((r,i)=>{const b=$(`[data-tkrec="${i}"]`),a=$('#tka-'+i),t=$('#tkt-'+i),cd=$('#tkq-'+i);if(!b)return;const on=ST.rec&&ST.rec.i===i;
-    b.disabled=ST.busy||(!!ST.rec&&!on);b.textContent=on?'■ Stop · وقّف':r?'↻ Record again · أعد':'⏺ Record · سجّل';b.classList.toggle('on',!!on);
+    b.disabled=ST.busy||(!!ST.rec&&!on);b.innerHTML=on?'■ Stop <span class="ar">· وقّف</span>':r?'↻ Record again <span class="ar">· أعد</span>':'⏺ Record <span class="ar">· سجّل</span>';b.classList.toggle('on',!!on);
     if(!on)t.textContent=r?`✅ ${Math.round(r.secs)}s`:'';cd.classList.toggle('done',!!r);cd.classList.toggle('rec',!!on);
     const want=r?r.url:'';if(a.dataset.u!==want){a.dataset.u=want;a.innerHTML=r?`<audio controls preload="none" src="${r.url}"></audio>`:'';}});
   const c=$('#tkCount');if(c)c.textContent=`${got} / ${N}`;const bar=$('#tkBar');if(bar)bar.style.width=(got/N*100)+'%';

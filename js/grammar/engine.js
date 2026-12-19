@@ -71,10 +71,10 @@ function vCourse(){
    <h2 class="gr-h">${ic('world_map')} Units <small class="ar">· الوحدات</small></h2>
    <div class="gr-units">${UNIT_INFO.map(([n,t,ar,art])=>{const ready=!!GU[n],op=unitOpen(n),p=ready?unitPct(n):0,tb=(g['u'+n]||{}).test;
      return `<a class="gr-ucard c${n} ${ready&&op?'on':'off'}" ${ready&&op?`href="#grammar/u${n}"`:''} data-n="${n}">${scene(art,'u')}<div class="bd"><span class="num">UNIT ${n}</span><b>${t}</b><small class="ar">${ar}</small>
-      ${ready?(op?`<div class="ft">${ring(p)}<span>${tb!=null?starRow(stars(tb)):'<small class="ar">ابدأ الوحدة</small>'}</span></div>`:`<span class="gr-badge">${ic('locked','sm')} انجح في اختبار الوحدة اللي قبلها</span>`):`<span class="gr-badge soon">${ic('hourglass_not_done','sm')} قريبًا</span>`}</div></a>`;}).join('')}</div>
+      ${ready?(op?`<div class="ft">${ring(p)}<span>${tb!=null?starRow(stars(tb)):'<small class="ar">ابدأ الوحدة</small>'}</span></div>`:`<span class="gr-badge">${ic('locked','sm')} انجح في اختبار الوحدة اللي قبلها</span>`):`<span class="gr-badge soon">${ic('hourglass_not_done','sm')} Coming soon</span>`}</div></a>`;}).join('')}</div>
    <h2 class="gr-h">${ic('hammer_and_wrench')} Grammar Toolbox <small class="ar">· صندوق الأدوات</small></h2>
-   <div class="gr-tools">${TOOLS.map(t=>`<div class="gr-tool off"><span class="tic">${ic(t[0])}</span><b>${t[1]}</b><small class="ar">${t[2]}</small><span class="gr-badge soon">قريبًا</span></div>`).join('')}</div>
-   <button class="gr-nb-btn" onclick="GRAMMAR.notebook()">${ic('notebook_with_decorative_cover')}<span><b>كشكول التكات</b><small class="ar">${nb} تكة محفوظة — راجعها كل يوم ٥ دقايق</small></span>${ic('left_arrow','sm')}</button>`);
+   <div class="gr-tools">${TOOLS.map(t=>`<div class="gr-tool off"><span class="tic">${ic(t[0])}</span><b>${t[1]}</b><small class="ar">${t[2]}</small><span class="gr-badge soon">Coming soon</span></div>`).join('')}</div>
+   <button class="gr-nb-btn" onclick="GRAMMAR.notebook()">${ic('notebook_with_decorative_cover')}<span><b>Tips Notebook</b><small class="ar">${nb} تكة محفوظة — راجعها كل يوم ٥ دقايق</small></span>${ic('left_arrow','sm')}</button>`);
   $$('.gr-ucard.off[data-n]').forEach(c=>c.onclick=()=>toast(GU[+c.dataset.n]?'لازم تنجح في اختبار الوحدة اللي قبلها الأول':'الوحدة دي هتنزل قريب جدًا'));
 }
 
@@ -83,7 +83,7 @@ function vUnit(n){
   const u=GU[n];if(!u)return vCourse();
   if(!unitOpen(n)){toast('لازم تنجح في اختبار الوحدة اللي قبلها الأول');return vCourse();}
   const s=uState(n);
-  page(`${back('grammar','كل الوحدات')}
+  page(`${back('grammar','All units')}
    <section class="gr-uhero c${n}">${scene(unitArt(n),'big')}<div class="tx"><span class="num">UNIT ${n}</span><h1>${u.title}</h1><p class="ar">${u.ar}</p><p class="hk">${esc(u.hook[0])}<br><span class="ar">${u.hook[1]}</span></p></div>${ring(unitPct(n),'w')}</section>
    <div class="gr-goals">${ic('bullseye')}<div><b class="ar">في آخر الوحدة هتقدر:</b><ul class="ar">${u.goals.map(g=>`<li>${g}</li>`).join('')}</ul></div></div>
    <div class="gr-path">${u.lessons.map((l,i)=>{const p=lessonPct(l.id),b=(gp()[l.id]||{}).best;
@@ -292,7 +292,7 @@ function vFun(n){const u=GU[n];if(!u||!unitOpen(n))return vCourse();const f=u.fu
 function funWin(el,n,msg){uState(n).fun=1;addXP(50);save();confetti();
   el.insertAdjacentHTML('beforeend',`<div class="gr-result ok">${ic('party_popper','xl')}<b>${msg[0]}</b><p class="ar">${msg[1]}</p></div><div class="gr-next"><button class="btn b-soft" onclick="GRAMMAR.view('u${n}/fun')">${ic('counterclockwise_arrows_button','sm')} العب تاني</button><button class="btn b-g" onclick="go('grammar/u${n}')">رجوع للوحدة</button></div>`);}
 function fBingo(el,f,n){const marked=new Set([15]);let queue=shuf(f.words),cur=null,taps=0,won=false;
-  el.innerHTML=`<div class="gr-bcall"><span class="ar">الكلمة:</span><button class="gr-word" id="bw">…</button><button class="btn b-soft sm" id="bskip">تخطّي</button></div><div class="gr-bingo" id="bg"></div><div id="bres"></div>`;
+  el.innerHTML=`<div class="gr-bcall"><span class="ar">الكلمة:</span><button class="gr-word" id="bw">…</button><button class="btn b-soft sm" id="bskip">Skip</button></div><div class="gr-bingo" id="bg"></div><div id="bres"></div>`;
   const lines=[[0,1,2,3],[4,5,6,7],[8,9,10,11],[12,13,14,15],[0,4,8,12],[1,5,9,13],[2,6,10,14],[3,7,11,15],[0,5,10,15],[3,6,9,12]];
   const draw=()=>{$('#bg').innerHTML=f.cells.map((c,k)=>`<button class="cell ${marked.has(k)?'on':''}" data-k="${k}">${k===15?ic('glowing_star','md')+'<span>FREE</span>':esc(noE(c))}</button>`).join('');
     $$('#bg .cell').forEach(b=>b.onclick=()=>{if(won||!cur)return;const k=+b.dataset.k;taps++;
@@ -390,7 +390,7 @@ function vTest(n){const u=GU[n];if(!u||!unitOpen(n))return vCourse();const s=uSt
   const pool=u.lessons.flatMap(l=>l.quiz);const qs=shuf(u.test.qs.concat(pickCheck(pool,u.test.extra||10)));
   page(`${back('grammar/u'+n,'Unit '+n)}<section class="gr-lhero c${n}">${scene(['chequered_flag','memo','sports_medal'],'big')}<div class="tx"><span class="lid">Review Test</span><h1>Unit ${n} Review Test</h1><p class="ar">اختبار الوحدة</p></div></section><section class="gr-st" id="tb"></section>`);
   const b=$('#tb');
-  b.innerHTML=`<div class="gr-start">${ic('chequered_flag','xl')}<h3>${qs.length} Questions</h3><p class="ar">أسئلة من كل دروس الوحدة. النجاح من ${u.test.pass}٪ — ولما تنجح الوحدة اللي بعدها تتفتحلك.</p>${s.test!=null?`<p class="ar">أحسن نتيجة: <b>${s.test}%</b></p>${starRow(stars(s.test))}`:''}<button class="btn b-g gr-go" id="tgo">ابدأ الاختبار ${ic('rocket','sm')}</button></div>`;
+  b.innerHTML=`<div class="gr-start">${ic('chequered_flag','xl')}<h3>${qs.length} Questions</h3><p class="ar">أسئلة من كل دروس الوحدة. النجاح من ${u.test.pass}٪ — ولما تنجح الوحدة اللي بعدها تتفتحلك.</p>${s.test!=null?`<p class="ar">أحسن نتيجة: <b>${s.test}%</b></p>${starRow(stars(s.test))}`:''}<button class="btn b-g gr-go" id="tgo">Start the test ${ic('rocket','sm')}</button></div>`;
   $('#tgo').onclick=()=>runQuiz(b,qs,(sc,tot,log)=>{const p=Math.round(sc/tot*100);if(s.test==null||p>s.test)s.test=p;
     const R={n,p,sc,tot,pass:p>=u.test.pass,date:new Date(),log,title:u.title};LASTG=R;s.last={p,sc,tot,ts:Date.now()};s.tries=(s.tries||0)+1;save();
     try{API.addScore('gram-u'+n,p);}catch(e){}if(p>=u.test.pass)confetti();
@@ -423,7 +423,7 @@ function adminRow(s){const g=((s||{}).prog||{}).gram||{};const cells=Object.keys
 /* ================= NOTEBOOK ================= */
 function notebook(){const nb=gp().nb||[];
   const items=nb.map(k=>{const [id,i]=k.split(':');for(const n in GU){const l=GU[n].lessons.find(x=>x.id===id);if(l&&l.tricks[+i])return [id,l.tricks[+i]];}return null;}).filter(Boolean);
-  openModal(`<div class="gr-nbm"><div class="hd">${ic('notebook_with_decorative_cover','lg')}<div><h2>كشكول التكات</h2><p class="ar">كل التكات اللي قلبتها في الدروس — راجعها كل يوم ٥ دقايق.</p></div></div>
+  openModal(`<div class="gr-nbm"><div class="hd">${ic('notebook_with_decorative_cover','lg')}<div><h2>Tips Notebook</h2><p class="ar">كل التكات اللي قلبتها في الدروس — راجعها كل يوم ٥ دقايق.</p></div></div>
    ${items.length?items.map(([id,t])=>`<div class="gr-nb"><span>${id}</span><p>${tx(t[0])}</p><p class="ar">${t[1]}</p></div>`).join(''):'<p class="ar" style="text-align:center;color:var(--mut)">لسه فاضي — افتح محطة Tricks في أي درس.</p>'}</div>`);}
 
 /* ================= ROUTER ================= */
