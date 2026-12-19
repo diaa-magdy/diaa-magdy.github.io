@@ -135,7 +135,7 @@ let L={students:{},me:null,scores:{},cfg:{phones:[],admins:[]}};
 try{const s=JSON.parse(localStorage.getItem(LKEY)||'null');if(s)L=Object.assign(L,s);}catch(e){}
 function lsave(){try{localStorage.setItem(LKEY,JSON.stringify(L));}catch(e){}}
 const ONLINE=!!(CFG.firebase&&window.firebase);
-let fdb=null, fauth=null, USER=null, PROFILE=null, SET={phones:[],admins:[]}, STAFF=false, OWNERX=false, OWNERS=null;
+let fdb=null, fauth=null, USER=null, PROFILE=null, SET={phones:[],admins:[]}, STAFF=false, OWNERX=false, OWNERS=null, TEACH=false;
 const API={
   async init(cb){
     if(ONLINE){
@@ -171,27 +171,34 @@ const API={
   },
   async logout(){ if(ONLINE) await fauth.signOut(); else {L.me=null;lsave();USER=null;PROFILE=null;} },
   async refresh(){ if(ONLINE&&USER){const d=await fdb.collection('students').doc(USER.uid).get();PROFILE=d.exists?Object.assign({uid:USER.uid},d.data()):null;} else if(USER){PROFILE=L.students[USER.uid]||null;} },
-  saveProg(){ if(!PROFILE)return; if(ONLINE){fdb.collection('students').doc(USER.uid).set({prog:PROFILE.prog,tests:PROFILE.tests,final:PROFILE.final||null,finals:PROFILE.finals||{}},{merge:true}).catch(e=>console.warn(e));} else {L.students[USER.uid]=PROFILE;lsave();} },
+  saveProg(){ if(!PROFILE)return; if(PROFILE._local){try{localStorage.setItem('lp_teach_'+USER.uid,JSON.stringify({prog:PROFILE.prog,tests:PROFILE.tests,final:PROFILE.final||null,finals:PROFILE.finals||{},speak:PROFILE.speak||{},talk:PROFILE.talk||{}}));}catch(e){}return;} if(ONLINE){fdb.collection('students').doc(USER.uid).set({prog:PROFILE.prog,tests:PROFILE.tests,final:PROFILE.final||null,finals:PROFILE.finals||{}},{merge:true}).catch(e=>console.warn(e));} else {L.students[USER.uid]=PROFILE;lsave();} },
   async students(){ if(ONLINE){const q=await fdb.collection('students').get();return q.docs.map(d=>Object.assign({uid:d.id},d.data()));} return Object.values(L.students); },
   async setStatus(uid,st){ if(ONLINE) await fdb.collection('students').doc(uid).set({status:st},{merge:true}); else {L.students[uid].status=st;lsave();} },
   async loadSettings(){
-    SET={phones:[],admins:[]};STAFF=false;OWNERX=false;OWNERS=null;
-    if(!ONLINE){SET={phones:(L.cfg.phones||[]).slice(),admins:(L.cfg.admins||[]).slice()};STAFF=!!USER&&SET.admins.includes((USER.email||'').toLowerCase());return;}
+    SET={phones:[],admins:[],teachers:[]};STAFF=false;OWNERX=false;OWNERS=null;TEACH=false;
+    if(!ONLINE){SET={phones:(L.cfg.phones||[]).slice(),admins:(L.cfg.admins||[]).slice(),teachers:(L.cfg.teachers||[]).slice()};const me=USER?(USER.email||'').toLowerCase():'';STAFF=!!USER&&SET.admins.includes(me);TEACH=!!USER&&SET.teachers.includes(me);return;}
     if(!USER)return;
     try{const d=await fdb.collection('config').doc('owners').get();OWNERS=d.exists?d.data():{uids:[],meta:{}};OWNERX=(OWNERS.uids||[]).includes(USER.uid);}catch(e){/* not owner */}
     try{const d=await fdb.collection('config').doc('public').get();if(d.exists)SET.phones=d.data().phones||[];}catch(e){console.warn(e);}
     try{const d=await fdb.collection('config').doc('staff').get();if(d.exists){SET.admins=d.data().admins||[];STAFF=SET.admins.includes((USER.email||'').toLowerCase());}}catch(e){/* not staff */}
+    if(isOwner()){try{const q=await fdb.collection('teachers').get();SET.teachers=q.docs.map(d=>d.id);}catch(e){console.warn(e);}}
+    else if(!STAFF&&USER.email&&USER.emailVerified){try{const d=await fdb.collection('teachers').doc(USER.email.toLowerCase()).get();TEACH=d.exists;}catch(e){/* not a teacher */}}
   },
   async saveSettings(){
     if(ONLINE){await fdb.collection('config').doc('public').set({phones:SET.phones});await fdb.collection('config').doc('staff').set({admins:SET.admins});}
-    else{L.cfg={phones:SET.phones.slice(),admins:SET.admins.slice()};lsave();}
+    else{L.cfg={phones:SET.phones.slice(),admins:SET.admins.slice(),teachers:(SET.teachers||[]).slice()};lsave();}
+  },
+  async setTeacher(email,on){ /* owner only: the rules refuse anyone else */
+    if(ONLINE){const ref=fdb.collection('teachers').doc(email);if(on)await ref.set({email,by:USER.email,at:Date.now()});else await ref['delete']();}
+    else{L.cfg.teachers=L.cfg.teachers||[];const i=L.cfg.teachers.indexOf(email);if(on&&i<0)L.cfg.teachers.push(email);if(!on&&i>=0)L.cfg.teachers.splice(i,1);lsave();}
+    SET.teachers=SET.teachers||[];const j=SET.teachers.indexOf(email);if(on&&j<0)SET.teachers.push(email);if(!on&&j>=0)SET.teachers.splice(j,1);
   },
   async setLevel(uid,id,val){
     if(ONLINE){await fdb.collection('students').doc(uid).update({['levels.'+id]:val,status:'approved'});}
     else{const st=L.students[uid];st.levels=st.levels||{};st.levels[id]=val;st.status='approved';lsave();}
   },
   async remove(uid){ if(ONLINE) await fdb.collection('students').doc(uid).delete(); else {delete L.students[uid];lsave();} },
-  async addScore(key,score){
+  async addScore(key,score){ if(isTeacher())return; /* a teacher's games stay off the students' leaderboard */
     const id=USER.uid.replace(/[^\w@.-]/g,'_')+'_'+key; const row={uid:USER.uid,name:PROFILE.name,key,score,ts:Date.now()};
     if(ONLINE){const ref=fdb.collection('scores').doc(id);const d=await ref.get().catch(()=>null);if(!d||!d.exists||d.data().score<score)await ref.set(row);}
     else{const o=L.scores[id];if(!o||o.score<score){L.scores[id]=row;lsave();}}
@@ -203,13 +210,15 @@ const API={
 };
 const isOwner=()=>!!(USER&&((ADMIN&&(USER.email||'').toLowerCase()===ADMIN)||OWNERX));
 const isAdmin=()=>isOwner()||STAFF;
+const isTeacher=()=>!!USER&&TEACH&&!isAdmin(); /* sees every level, unit and test, but no students */
+const canAll=()=>isAdmin()||isTeacher();
 function lvState(prof,id){ /* returns {on, until, legacy} */
   const e=((prof||{}).levels||{})[id];
   if(e) return {on:!!e.on&&(!e.until||e.until>Date.now()),until:e.until||null,expired:!!(e.on&&e.until&&e.until<=Date.now())};
   if(id==='preA1'&&prof&&prof.status==='approved'&&(prof.created||0)<LEGACY_BEFORE) return {on:true,until:null,legacy:true};
   return {on:false,until:null};
 }
-const hasLevel=id=>isAdmin()||lvState(PROFILE,id).on;
+const hasLevel=id=>canAll()||lvState(PROFILE,id).on;
 const fmtD=t=>new Date(t).toLocaleDateString('en-GB');
 
 /* ================= PROGRESS ================= */
@@ -219,7 +228,7 @@ function done(n,a){if(!PROFILE)return;const p=prog(n);if(!p[a]){p[a]=1;API.saveP
 function pctOf(prof,n){const p=(prof.prog||{})[KP()+'u'+n]||{};const A=unitActs(n);return Math.round(A.filter(a=>p[a]).length/A.length*100);}
 const pct=n=>PROFILE?pctOf(PROFILE,n):0;
 function testBest(n,prof){prof=prof||PROFILE;const t=(prof&&prof.tests||{})[KP()+'u'+n];return t?t.best:null;}
-function unlocked(n){ if(isAdmin()||!CFG.lockUnits||n===1) return true; const b=testBest(n-1); return b!==null&&b>=UNITS[n-1].test.pass; }
+function unlocked(n){ if(canAll()||!CFG.lockUnits||n===1) return true; const b=testBest(n-1); return b!==null&&b>=UNITS[n-1].test.pass; }
 function overall(){return Math.round(UNIT_LIST.reduce((s,n)=>s+pct(n),0)/UNIT_LIST.length);}
 function updateProg(n){
   $$('[data-prog]').forEach(el=>{const k=el.dataset.prog;el.style.width=(k==='all'?overall():pct(+k))+'%';});
@@ -237,13 +246,15 @@ function render(){
   const v=(location.hash||'').slice(1);
   if(!USER) return vLogin();
   if(!PROFILE&&isAdmin()) PROFILE={uid:USER.uid,name:'Admin',email:USER.email||'',status:'approved',created:Date.now(),prog:{},tests:{}};
+  if(!PROFILE&&isTeacher()){let k={};try{k=JSON.parse(localStorage.getItem('lp_teach_'+USER.uid)||'{}')||{};}catch(e){}
+    PROFILE=Object.assign({prog:{},tests:{},finals:{},speak:{},talk:{}},k,{uid:USER.uid,name:USER.displayName||(USER.email||'Teacher').split('@')[0],email:USER.email||'',status:'approved',created:Date.now(),_local:true});}
   if(!PROFILE) return vProfileForm();
-  if(!isAdmin()&&PROFILE.status!=='rejected'){const anyOn=LEVELS.some(l=>lvState(PROFILE,l.id).on);
+  if(!canAll()&&PROFILE.status!=='rejected'){const anyOn=LEVELS.some(l=>lvState(PROFILE,l.id).on);
     if(!PROFILE.wantLevel&&!anyOn) return vProfileForm();
     if(!anyOn&&!sessionStorage.getItem('lp_regok')) return vRegDone();}
   if(v==='admin'&&isAdmin()) return vAdmin();
   if(/^tracking(\/|$)/.test(v)&&isAdmin()) return vDash(v.slice(9)||'');
-  if(PROFILE.status==='rejected'&&!isAdmin()) return vPending();
+  if(PROFILE.status==='rejected'&&!canAll()) return vPending();
   setTimeout(introMaybe,500);
   const gm=v.match(/^grammar(?:\/(.*))?$/);
   if(gm&&window.GRAMMAR){if(!hasLevel('grammar')){vLevels();return subscribe('grammar');}return GRAMMAR.view(gm[1]||'');}
@@ -260,7 +271,7 @@ function render(){
   if(rest==='final') return vFinal();
   if(rest==='certificate') return vCert();
   if(rest==='talk'&&window.TALK&&TALK.has(LVL)) return TALK.view();
-  if(v==='champions'&&(PROFILE.status==='approved'||isAdmin())) return vChampions();
+  if(v==='champions'&&((PROFILE.status==='approved'&&!isTeacher())||isAdmin())) return vChampions();
   return vLevels();
 }
 function topBar(back){
@@ -269,7 +280,7 @@ function topBar(back){
    ${back?(()=>{const inLv=/(^|\/)(unit-|final|certificate|talk$)/.test(location.hash.slice(1));const to=typeof back==='string'?back:(inLv?'level-'+LVL:'home');return `<button class="pill p-mint" onclick="go('${to}')">← ${inLv&&typeof back!=='string'?LV(LVL).code:'الرئيسية'}</button>`;})():''}
    <a class="logo" href="#home"><img src="img/icon-192.png" alt=""><span class="t"><b>LINGO <span>PLANET</span></b><small>DIAA MAGDY</small></span></a>
    <span class="sp"></span>
-   ${isAdmin()?`<a class="pill p-g" href="#admin">👨‍🏫 Dashboard</a><a class="pill p-g p-trk" href="#tracking" title="متابعة الطلاب">📊<span class="tx"> متابعة</span></a>`:''}
+   ${isAdmin()?`<a class="pill p-g" href="#admin">👨‍🏫 Dashboard</a><a class="pill p-g p-trk" href="#tracking" title="متابعة الطلاب">📊<span class="tx"> متابعة</span></a>`:isTeacher()?`<span class="pill p-g p-trk" title="حساب تيتشر: كل الليفلز مفتوحة">👩‍🏫<span class="tx"> Teacher</span></span>`:''}
    <span class="pill p-or">⭐ <span data-progt="${CUR||'all'}">0%</span></span>
    <button class="avatar" title="My account" onclick="openProfile()">${esc(ini)}</button>
   </div></header>`;
@@ -390,13 +401,13 @@ function vLevels(){
     <div class="bubble">From <b>zero</b> to <b>C1</b> 🦜<br>Step by step!</div>
     <img class="ch" src="img/chatty.png" alt="Chatty"></section>
    <h2 class="fred" style="color:var(--g7);margin:26px 0 4px">🗺️ Levels <span class="ar" style="font-size:15px;color:var(--mut)">· المستويات</span></h2>
-   <div class="lgrid">${LVLS().map((l,i)=>{const st=isAdmin()?{on:true}:lvState(PROFILE,l.id);const on=st.on;
+   <div class="lgrid">${LVLS().map((l,i)=>{const st=canAll()?{on:true}:lvState(PROFILE,l.id);const on=st.on;
      const badge=on?(l.ready?`<span class="lb ok">✅ مفتوح</span>`:`<span class="lb soon">⏳ قريبًا</span>`):(st.expired?`<span class="lb lock">⌛ الاشتراك خلص · جدّد</span>`:`<span class="lb lock">🔒 ادفع اشتراكك</span>`);
      return `<a class="lcard ${on?'on':'off'} f-${l.fam}" href="#level-${l.id}"><img class="lav" src="${l.ch}" alt="${l.chn}"><span class="lchn">${l.chn}</span><div class="lcode">${l.code}</div><div class="len">${l.en}</div><div class="lar ar">${l.ar}</div>${badge}${on&&st.until?`<div class="lexp">لحد ${fmtD(st.until)}</div>`:''}${l.id==='preA1'&&on?`<div class="bar"><i data-prog="all" style="width:0"></i></div>`:''}</a>`;}).join('')}</div>
    <h2 class="fred" style="color:var(--g7);margin:26px 0 4px">📘 Courses <span class="ar" style="font-size:15px;color:var(--mut)">· الكورسات</span></h2>
-   ${(()=>{const st=isAdmin()?{on:true}:lvState(PROFILE,'grammar');return `<a class="gr-course" href="#grammar"><img src="img/chatty.png" alt=""><div><h3>Grammar Made Fun!</h3><p class="ar">كورس الجرامر المكثف — من التأسيس للاحتراف · ٨ وحدات و٣٩ درس</p><span class="gr-cbadge ${st.on?'on':''}">${st.on?'مفتوح · ادخل الكورس':(st.expired?'الاشتراك خلص · جدّد':'ادفع اشتراكك')}</span></div></a>`;})()}
+   ${(()=>{const st=canAll()?{on:true}:lvState(PROFILE,'grammar');return `<a class="gr-course" href="#grammar"><img src="img/chatty.png" alt=""><div><h3>Grammar Made Fun!</h3><p class="ar">كورس الجرامر المكثف — من التأسيس للاحتراف · ٨ وحدات و٣٩ درس</p><span class="gr-cbadge ${st.on?'on':''}">${st.on?'مفتوح · ادخل الكورس':(st.expired?'الاشتراك خلص · جدّد':'ادفع اشتراكك')}</span></div></a>`;})()}
    <div class="bigcards">
-    ${PROFILE.status==='approved'||isAdmin()?`<div class="bc bc-game"><h3>🏆 Champions</h3><p class="ar">أبطال التحديات — مين جايب أعلى سكور.</p><a class="btn b-lime" href="#champions">شوف الأبطال</a><div class="em">🎮</div></div>`:''}
+    ${(PROFILE.status==='approved'&&!isTeacher())||isAdmin()?`<div class="bc bc-game"><h3>🏆 Champions</h3><p class="ar">أبطال التحديات — مين جايب أعلى سكور.</p><a class="btn b-lime" href="#champions">شوف الأبطال</a><div class="em">🎮</div></div>`:''}
     <div class="bc bc-me"><h3>💬 Subscribe · اشترك</h3><p class="ar">عايز تفتح ليفل جديد؟ كلّم الأدمن على الواتساب وابعت سكرين الدفع.</p><button class="btn b-lime" onclick="subscribe('${(LEVELS.find(l=>!hasLevel(l.id))||LEVELS[0]).id}')">كلّم الأدمن</button><div class="em">📲</div></div>
    </div><div class="foot">Lingo Planet · Diaa Magdy — Speak more · Learn better · Grow further</div></main>`;
   updateProg();
@@ -430,7 +441,10 @@ async function vAdmin(){
      <div class="ar" style="color:var(--mut);font-size:13px;margin-top:4px">اكتب الرقم بكود الدولة من غير + (مصر: 20… · السعودية: 966…)</div>
      <div class="sub" style="margin-top:22px">👥 الأدمنز المساعدين <small>يقدروا يفتحوا الليفلات ويوقفوا الطلاب — مش بيقدروا يحذفوا أو يغيروا الإعدادات</small></div>
      <div>${SET.admins.map((e,i)=>`<div class="setrow"><b dir="ltr">${esc(e)}</b><button class="mini" data-delad="${i}">✖</button></div>`).join('')||'<div class="ar" style="color:var(--mut)">مفيش أدمنز مساعدين لسه.</div>'}</div>
-     <div class="row" style="margin-top:8px"><input class="inp" id="ade" dir="ltr" type="email" placeholder="assistant@gmail.com" style="flex:1;min-width:200px"><button class="btn b-g" id="adadd">➕ إضافة أدمن</button></div></div>${ONLINE?ownersCard():''}`:''}
+     <div class="row" style="margin-top:8px"><input class="inp" id="ade" dir="ltr" type="email" placeholder="assistant@gmail.com" style="flex:1;min-width:200px"><button class="btn b-g" id="adadd">➕ إضافة أدمن</button></div>
+     <div class="sub" style="margin-top:22px">👩‍🏫 التيتشرز <small>بيتفتح لهم كل الليفلز واليونتس والاختبارات، ومش بيشوفوا الطلاب ولا عددهم، ولا بيقبلوا ولا بيضيفوا طلاب</small></div>
+     <div>${(SET.teachers||[]).map(e=>`<div class="setrow"><b dir="ltr">${esc(e)}</b><button class="mini" data-delte="${esc(e)}">✖</button></div>`).join('')||'<div class="ar" style="color:var(--mut)">مفيش تيتشرز لسه.</div>'}</div>
+     <div class="row" style="margin-top:8px"><input class="inp" id="tee" dir="ltr" type="email" placeholder="teacher@gmail.com" style="flex:1;min-width:200px"><button class="btn b-g" id="teadd">➕ إضافة تيتشر</button></div></div>${ONLINE?ownersCard():''}`:''}
    <div class="row" style="justify-content:center;margin:16px 0"><a class="btn b-soft" href="#champions">🏆 لوحة الأبطال</a><a class="btn b-soft" href="#home">📚 الليفلات</a></div>`;
   const qi=$('#admq');qi.oninput=()=>{admQ=qi.value;clearTimeout(qi._t);qi._t=setTimeout(()=>{const pos=qi.selectionStart;vAdmin().then(()=>{const n=$('#admq');n.focus();n.setSelectionRange(pos,pos);});},350);};
   $$('[data-lv]').forEach(b=>b.onclick=()=>{const id=b.dataset.lv,uid=b.dataset.uid,L1=LV(id),s=S.find(x=>x.uid===uid),st=lvState(s,id);
@@ -448,13 +462,16 @@ async function vAdmin(){
     $$('[data-delph]').forEach(b=>b.onclick=()=>{SET.phones.splice(+b.dataset.delph,1);save('اتشال الرقم');});
     $('#adadd').onclick=()=>{const e=$('#ade').value.trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[a-z]+$/.test(e)){toast('اكتب جيميل صحيح');return;}if(e===ADMIN||SET.admins.includes(e))return;SET.admins.push(e);save('✅ اتضاف الأدمن');};
     $$('[data-delad]').forEach(b=>b.onclick=()=>{SET.admins.splice(+b.dataset.delad,1);save('اتشال الأدمن');});
+    const tsave=async(e,on,m)=>{try{await API.setTeacher(e,on);toast(m);}catch(x){toast('⚠️ '+x.message);}vAdmin();};
+    $('#teadd').onclick=()=>{const e=$('#tee').value.trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[a-z]+$/.test(e)){toast('اكتب جيميل صحيح');return;}if(e===ADMIN||SET.admins.includes(e)){toast('ده أدمن بالفعل');return;}if((SET.teachers||[]).includes(e))return;tsave(e,true,'✅ اتضافت التيتشر');};
+    $$('[data-delte]').forEach(b=>b.onclick=()=>{if(!confirm('شيل '+b.dataset.delte+' من التيتشرز؟'))return;tsave(b.dataset.delte,false,'اتشالت التيتشر');});
   }
 }
 
 /* ================= HOME ================= */
 function vHome(){
   const first=PROFILE.name.split(' ')[0]; const done7=UNIT_LIST.filter(n=>{const b=testBest(n);return b!==null&&b>=UNITS[n].test.pass;}).length;
-  const finalOpen=isAdmin()||done7===UNIT_LIST.length; const fin=getFinal();
+  const finalOpen=canAll()||done7===UNIT_LIST.length; const fin=getFinal();
   app.innerHTML=topBar('home')+`<main class="wrapc">
    <section class="hero"><div class="tx"><span class="lv">${LV(LVL).code} · ${PK().sub}</span><h1>Hi, <span>${esc(first)}</span>! 👋</h1>
      <p class="ar">${PK().home}</p>
@@ -471,7 +488,7 @@ function vHome(){
     <div class="bc bc-game"><h3>🏆 Champions</h3><p class="ar">أبطال التحديات — مين جايب أعلى سكور في كل لعبة.</p><a class="btn b-lime" href="#champions">شوف الأبطال</a><div class="em">🎮</div></div>
     <div class="bc bc-me"><h3>📈 My progress</h3><p class="ar">نسبة مذاكرتك في كل وحدة ونتايج اختباراتك.</p><button class="btn b-lime" onclick="openProfile()">حسابي</button><div class="em">🦜</div></div>
     <div class="bc bc-exam"><h3>📝 Final Level Exam</h3><p class="ar">اختبار شامل: Listening · Vocabulary · Grammar · Reading · Writing — بيفتح بعد ما تنجح في الـ ${UNIT_LIST.length} وحدات.</p>${finalOpen?`<a class="btn b-lime" href="${H('final')}">▶ ابدأ الاختبار</a>`:`<button class="btn b-w" onclick="toast('🔒 انجح في اختبارات كل الوحدات الأول')">🔒 ${done7}/${UNIT_LIST.length}</button>`}<div class="em">🎯</div></div>
-    <div class="bc bc-cert"><h3>🎓 Level Certificate</h3><p class="ar">شهادة اجتياز المستوى PDF باسمك وتوقيع Mr. Diaa Magdy.</p>${(fin&&fin.best>=FINAL.pass)||isAdmin()?`<a class="btn b-w" href="${H('certificate')}">📄 ${isAdmin()&&!(fin&&fin.best>=FINAL.pass)?'معاينة الشهادة':'شهادتي'}</a>`:`<button class="btn b-w" onclick="toast('🎓 الشهادة بتطلع بعد النجاح في الاختبار النهائي')">🔒 Locked</button>`}<div class="em">📜</div></div>
+    <div class="bc bc-cert"><h3>🎓 Level Certificate</h3><p class="ar">شهادة اجتياز المستوى PDF باسمك وتوقيع Mr. Diaa Magdy.</p>${(fin&&fin.best>=FINAL.pass)||canAll()?`<a class="btn b-w" href="${H('certificate')}">📄 ${canAll()&&!(fin&&fin.best>=FINAL.pass)?'معاينة الشهادة':'شهادتي'}</a>`:`<button class="btn b-w" onclick="toast('🎓 الشهادة بتطلع بعد النجاح في الاختبار النهائي')">🔒 Locked</button>`}<div class="em">📜</div></div>
    </div><div class="foot">Lingo Planet · Diaa Magdy — Speak more · Learn better · Grow further</div></main>`;
   updateProg();
 }
@@ -877,7 +894,7 @@ function makePDF(){if(!LAST)return;const b=$('#pdfBtn');b.disabled=true;b.textCo
 function vFinal(){
   loadSprite(SPR(8));
   const done7=UNIT_LIST.every(n=>{const b=testBest(n);return b!==null&&b>=UNITS[n].test.pass;});
-  if(!done7&&!isAdmin()){toast('🔒 انجح في كل الوحدات الأول');return vHome();}
+  if(!done7&&!canAll()){toast('🔒 انجح في كل الوحدات الأول');return vHome();}
   app.innerHTML=topBar(true)+`<main class="wrapc"><div class="sec"><div class="sec-h"><div class="ic">🎯</div><div><h2>Final Level Exam · ${LV(LVL).code}</h2><div class="ar">الاختبار النهائي الشامل — Listening · Vocabulary · Grammar · Reading · Writing</div></div></div>
    <div class="test-start"><h2 class="fred" style="margin:0;font-size:26px">Are you ready? 🎓</h2><div class="ar" style="color:#d6f0c6;font-weight:700;margin-top:4px">لو جبت ${FINAL.pass}% أو أكتر هتطلعلك شهادة اجتياز المستوى PDF باسمك.</div>
     <ul>${FINAL.sections.map(s=>`<li>${s.icon} ${s.title}</li>`).join('')}</ul>${getFinal()?`<div style="font-weight:900;margin-bottom:10px">🏅 Best: ${getFinal().best}%</div>`:''}
@@ -894,7 +911,7 @@ function certHTML(name,score,date,id){
     <div style="position:absolute;bottom:-34px;left:0;right:0;font-size:11px;color:#5d7366;font-weight:700">Certificate ID: ${id}</div></div></div>`;}
 function vCert(){
   const f=getFinal();const ok=f&&f.best>=FINAL.pass;
-  if(!ok&&!isAdmin()){toast('🎓 الشهادة بعد النجاح في الاختبار النهائي');return vHome();}
+  if(!ok&&!canAll()){toast('🎓 الشهادة بعد النجاح في الاختبار النهائي');return vHome();}
   const d=new Date(ok?f.date:Date.now()).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});const id='LP-'+LV(LVL).code.replace(/\W/g,'').toUpperCase()+'-'+(Math.abs([...(PROFILE.email||'x')].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7))%900000+100000);const score=ok?f.best+'%':'— % (sample)';
   app.innerHTML=topBar(true)+`<main class="wrapc"><div class="sec"><div class="sec-h"><div class="ic">🎓</div><div><h2>Level Certificate</h2><div class="ar">${ok?'مبروك! نزّل شهادتك PDF':'معاينة للمعلم — الطالب بيشوفها بعد النجاح'}</div></div></div>
    <div class="certwrap" id="cw"><div class="certprev" id="cp">${certHTML(PROFILE.name,score,d,id)}</div></div>

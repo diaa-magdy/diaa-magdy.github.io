@@ -12,7 +12,7 @@ const STANDALONE=()=>matchMedia('(display-mode: standalone)').matches||navigator
 const SUP=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window&&location.protocol==='https:';
 let docOk=null, docFor=null, tokDone=false, tm=null;
 
-const ready=()=>typeof ONLINE!=='undefined'&&ONLINE&&fdb&&USER&&PROFILE;
+const ready=()=>typeof ONLINE!=='undefined'&&ONLINE&&fdb&&USER&&PROFILE&&!(typeof isTeacher==='function'&&isTeacher());
 const ref=()=>fdb.collection('students').doc(USER.uid);
 async function hasDoc(){ /* the admin can browse without a student record; don't create one just for visits */
   if(docFor!==USER.uid){docFor=USER.uid;docOk=null;tokDone=false;}

@@ -20,7 +20,7 @@ function best(n,prof){prof=prof||PROFILE;const r=(prof&&prof.speak||{})[key(n)];
 const dayKey=n=>'lp_spk_'+(USER&&USER.uid||'x')+'_'+key(n)+'_'+new Date().toDateString();
 const triesToday=n=>{try{return +localStorage.getItem(dayKey(n))||0;}catch(e){return 0;}};
 const addTry=n=>{try{localStorage.setItem(dayKey(n),triesToday(n)+1);}catch(e){}};
-const left=n=>isAdmin()?99:Math.max(0,PERDAY()-triesToday(n));
+const left=n=>canAll()?99:Math.max(0,PERDAY()-triesToday(n));
 const stars=s=>s>=9?'⭐⭐⭐':s>=7?'⭐⭐☆':s>=5?'⭐☆☆':'☆☆☆';
 const f1=x=>(Math.round(x*10)/10).toString();
 
@@ -204,6 +204,7 @@ async function grade(){if(!ST||ST.busy||ST.rec)return;const n=ST.n,D=ST.D;
 function save(n,R){if(!PROFILE)return;PROFILE.speak=PROFILE.speak||{};const k=key(n),prev=PROFILE.speak[k];
   PROFILE.speak[k]={best:Math.max(R.score,prev&&prev.best||0),last:R.score,ratings:R.ratings,level:R.level,date:Date.now(),tries:(prev&&prev.tries||0)+1};
   if(isAdmin())return; /* the teacher's own tries are not stored */
+  if(PROFILE._local)return API.saveProg();
   if(ONLINE&&fdb&&USER)fdb.collection('students').doc(USER.uid).set({speak:PROFILE.speak},{merge:true}).catch(e=>console.warn(e));
   else if(!ONLINE&&USER){L.students[USER.uid]=PROFILE;lsave();}}
 

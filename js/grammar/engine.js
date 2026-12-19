@@ -39,7 +39,7 @@ function lp(id){const g=gp();return g[id]=g[id]||{st:{}};}
 function mark(id,st){const p=lp(id);if(!p.st[st]){p.st[st]=1;addXP(XP_ST);save();refreshTiles();if(STATIONS.every(s=>p.st[s[0]]))setTimeout(()=>celebrateLesson(id),500);}refreshTiles();}
 function lessonPct(id){const p=(gp()[id]||{st:{}}).st;return Math.round(STATIONS.filter(s=>p[s[0]]).length/STATIONS.length*100);}
 function uState(n){return gp()['u'+n]=gp()['u'+n]||{};}
-function unitOpen(n){if(!GU[n])return false;if(n===1||(typeof isAdmin==='function'&&isAdmin()))return true;const t=(gp()['u'+(n-1)]||{}).test;return t!=null&&t>=((GU[n-1]||{}).test||{pass:70}).pass;}
+function unitOpen(n){if(!GU[n])return false;if(n===1||(typeof canAll==='function'&&canAll()))return true;const t=(gp()['u'+(n-1)]||{}).test;return t!=null&&t>=((GU[n-1]||{}).test||{pass:70}).pass;}
 function unitPct(n){const u=GU[n];if(!u)return 0;const ps=u.lessons.map(l=>lessonPct(l.id));const s=uState(n);return Math.round((ps.reduce((a,b)=>a+b,0)+(s.fun?100:0)+(s.test!=null?100:0))/(ps.length+2));}
 const stars=p=>p>=90?3:p>=70?2:p>0?1:0;
 const starRow=(n,c)=>`<span class="gr-stars ${c||''}">${[0,1,2].map(i=>`<img src="img/3d/star.webp" class="${i<n?'on':''}" alt="" data-noe3d>`).join('')}</span>`;

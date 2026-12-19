@@ -24,13 +24,13 @@ const sameDay=(a,b)=>new Date(a).toDateString()===new Date(b).toDateString();
 /* the first day not finished yet, and whether it is open today */
 function nextDay(){const N=DAYS().length;let d=1;while(d<=N&&doneAt(d))d++;
   if(d>N)return {d:0,open:false,all:true};
-  const open=d===1||isAdmin()||!sameDay(doneAt(d-1),Date.now());return {d,open,all:false};}
-const isOpen=d=>isAdmin()||!!doneAt(d)||(nextDay().d===d&&nextDay().open);
+  const open=d===1||canAll()||!sameDay(doneAt(d-1),Date.now());return {d,open,all:false};}
+const isOpen=d=>canAll()||!!doneAt(d)||(nextDay().d===d&&nextDay().open);
 const doneToday=()=>{const m=mine();return Object.values(m).some(t=>sameDay(t,Date.now()));};
 const tryKey=()=>'lp_talk_'+(USER&&USER.uid||'x')+'_'+new Date().toDateString();
 const triesToday=()=>{try{return +localStorage.getItem(tryKey())||0;}catch(e){return 0;}};
 const addTry=()=>{try{localStorage.setItem(tryKey(),triesToday()+1);}catch(e){}};
-const left=()=>isAdmin()?99:Math.max(0,PERDAY()-triesToday());
+const left=()=>canAll()?99:Math.max(0,PERDAY()-triesToday());
 
 /* ---------- keep the answers and the report across a refresh ----------
    recordings: IndexedDB lp_talk/recs[uid|level|day] = [{blob,type,secs}|null,…] (kept until a report comes back or the student starts again)
@@ -88,7 +88,7 @@ function start(d,quiet,fresh){const el=$('#tkArea');if(!el)return;if(!isOpen(d))
      ${q.hint?`<details class="spq-hint"><summary class="ar">💡 محتاج مساعدة؟</summary><div dir="ltr">${esc(q.hint)}</div></details>`:''}
      <div class="spq-r"><button class="btn b-red" data-tkrec="${i}">⏺ Record · سجّل</button><span class="spq-t" id="tkt-${i}"></span></div><div class="spq-a" id="tka-${i}"></div></div>`).join('')}
    <div class="row" style="justify-content:center;margin:18px 0"><button class="btn b-or" id="tkGo" style="font-size:18px;padding:14px 26px" onclick="TALK.grade()" disabled>✔ Finish & get my report · صحّح</button></div>
-   <div class="ar tk-note" style="text-align:center">${isAdmin()?'':`عندك ${left()} تقرير النهارده`}</div><div id="tkRes"></div>`;
+   <div class="ar tk-note" style="text-align:center">${canAll()?'':`عندك ${left()} تقرير النهارده`}</div><div id="tkRes"></div>`;
   $$('[data-tkrec]').forEach(b=>b.onclick=()=>toggleRec(+b.dataset.tkrec));
   if(fresh){setState(d,null);clearRecs(d);}else restore(ST);
   if(!quiet)el.scrollIntoView({behavior:'smooth',block:'start'});}
@@ -209,6 +209,7 @@ async function grade(){if(!ST||ST.busy||ST.rec)return;const d=ST.d,D=ST.D;
 function save(d){if(!PROFILE)return;const now=Date.now();PROFILE.talk=PROFILE.talk||{};const t=PROFILE.talk;
   t[LVL]=t[LVL]||{};t[LVL].d=t[LVL].d||{};const isNew=!t[LVL].d[d];if(isNew)t[LVL].d[d]=now;t.last=now;t.lv=LVL;
   if(isAdmin())return; /* the teacher's own practice is not stored */
+  if(PROFILE._local)return API.saveProg();
   const patch={talk:{last:now,lv:LVL}};if(isNew)patch.talk[LVL]={d:{[d]:now}};
   if(ONLINE&&fdb&&USER)fdb.collection('students').doc(USER.uid).set(patch,{merge:true}).catch(e=>console.warn(e));
   else if(!ONLINE&&USER){L.students[USER.uid]=PROFILE;lsave();}}

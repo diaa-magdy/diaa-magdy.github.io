@@ -9,7 +9,7 @@
 const GAP=30*60e3, FLUSH=4*60e3, TICK=15e3, IDLE=2*60e3, KEEP=90;
 let acc=0, tick=0, lastIn=Date.now(), lastFlush=0, sid=null, busy=false;
 const dk=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
-const me=()=>{try{return USER&&PROFILE&&PROFILE.uid===USER.uid&&!isAdmin()?PROFILE:null;}catch(e){return null;}};
+const me=()=>{try{return USER&&PROFILE&&PROFILE.uid===USER.uid&&!isAdmin()&&!isTeacher()?PROFILE:null;}catch(e){return null;}};
 const playing=()=>[...document.querySelectorAll('video,audio')].some(m=>!m.paused&&!m.ended);
 ['pointerdown','keydown','scroll','touchstart','wheel'].forEach(ev=>addEventListener(ev,()=>{lastIn=Date.now();},{passive:true,capture:true}));
 function write(a){
