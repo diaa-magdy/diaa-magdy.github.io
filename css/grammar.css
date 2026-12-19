@@ -285,3 +285,21 @@
 
 .gr-send ol{margin:4px 0 10px;padding-right:20px}.gr-send .gr-go{width:100%;margin-bottom:8px}
 .gr-rep table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}.gr-rep th,.gr-rep td{border:1px solid #dfe6f5;padding:6px 8px;text-align:left}.gr-rep th{background:#EAF0FD;color:#1F3FA8}
+/* ---- Fun Zone: board race / snakes & ladders ---- */
+.gr-bhud{display:flex;align-items:center;justify-content:center;gap:12px;margin:16px 0;flex-wrap:wrap}
+.gr-die{width:58px;height:58px;border-radius:16px;background:#fff;display:grid;place-items:center;font:800 28px Fredoka,sans-serif;color:var(--uc);box-shadow:0 5px 0 #dfe7e1,0 8px 18px rgba(0,0,0,.08)}
+.gr-die.roll{animation:grdie .25s linear infinite}
+@keyframes grdie{0%{transform:rotate(0)}50%{transform:rotate(12deg) scale(1.08)}100%{transform:rotate(0)}}
+.gr-bst{display:flex;flex-direction:column;align-items:center;font-family:Fredoka,sans-serif}.gr-bst b{font-size:24px;color:var(--uc)}.gr-bst small{font-size:12px;color:var(--mut)}
+.gr-boardg{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:7px;direction:ltr;margin-bottom:14px}
+.gr-boardg .sq{position:relative;background:#fff;border-radius:14px;padding:6px 6px 8px;min-height:92px;box-shadow:0 3px 0 #dfe7e1;display:flex;flex-direction:column;gap:3px;font-family:Nunito,sans-serif;transition:transform .2s}
+.gr-boardg .sq .no{font:800 15px Fredoka,sans-serif;color:var(--uc)}
+.gr-boardg .sq small{font-size:11px;line-height:1.2;color:var(--mut);font-weight:700}
+.gr-boardg .sq .i3d.sm{position:absolute;top:5px;right:5px;width:20px;height:20px}
+.gr-boardg .sq.past{background:color-mix(in srgb,var(--uc2) 16%,#fff)}
+.gr-boardg .sq.me{background:linear-gradient(135deg,var(--uc2),var(--uc));transform:scale(1.04);box-shadow:0 5px 0 color-mix(in srgb,var(--uc) 70%,#000)}
+.gr-boardg .sq.me .no,.gr-boardg .sq.me small{color:#fff}
+.gr-boardg .sq.ladder{outline:2px dashed #1F7A43}.gr-boardg .sq.snake,.gr-boardg .sq.back{outline:2px dashed #E2574C}.gr-boardg .sq.fin{outline:3px solid #F0A43C}
+.gr-boardg .tok{position:absolute;bottom:-8px;right:-4px;animation:grpop .35s}.gr-boardg .tok .i3d{width:34px;height:34px}
+.gr-bqbox .qq{font-weight:800;font-size:18px;margin:8px 0 10px;direction:ltr;text-align:left}
+.gr-bqbox .note.ok{color:var(--g9)}

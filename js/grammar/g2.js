@@ -76,7 +76,7 @@ quiz:[
  {t:'bank',k:'A',q:'___ your sister at home?',bank:['Am','Is','Are','Isn\'t','Aren\'t'],a:'Is',why:'your sister = she → Is.'},
  {t:'order',k:'B',w:'are / Where / keys / my / ?',a:'Where are my keys?',why:'كلمة السؤال + be + الفاعل.'},
  {t:'order',k:'B',w:'not / is / He / at / school',a:'He is not at school.',why:'not بعد is.'},
- {t:'order',k:'B',w:'your / Is / teacher / mother / ?',a:'Is your mother a teacher?',why:'be قبل الفاعل في السؤال.'},
+ {t:'order',k:'B',w:'your / Is / a / teacher / mother / ?',a:'Is your mother a teacher?',why:'be قبل الفاعل في السؤال.'},
  {t:'order',k:'B',w:'years / I / old / am / fourteen',a:'I am fourteen years old.',why:'العمر بـ be.'},
  {t:'fix',k:'C',q:'They is my cousins.',o:['They are my cousins.','They am my cousins.','They be my cousins.'],a:0,why:'They → are.'},
  {t:'fix',k:'C',q:'I has 12 years.',o:['I am 12 years old.','I have 12 years.','I is 12 years old.'],a:0,why:'العمر بـ be: I am 12.'},

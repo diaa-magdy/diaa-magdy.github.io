@@ -288,7 +288,7 @@ function renderQ(h,q,next,mini){
 /* ================= FUN ZONE ================= */
 function vFun(n){const u=GU[n];if(!u||!unitOpen(n))return vCourse();const f=u.fun;
   page(`${back('grammar/u'+n,'Unit '+n)}<section class="gr-lhero c${n}">${scene(['game_die','party_popper','confetti_ball'],'big')}<div class="tx"><span class="lid">Fun Zone</span><h1>${noE(f.title)}</h1><p class="ar">${f.ar}</p></div></section><section id="fz"></section>`);
-  ({bingo:fBingo,interview:fInterview})[f.type]($('#fz'),f,n);}
+  ({bingo:fBingo,interview:fInterview,board:fBoard})[f.type]($('#fz'),f,n);}
 function funWin(el,n,msg){uState(n).fun=1;addXP(50);save();confetti();
   el.insertAdjacentHTML('beforeend',`<div class="gr-result ok">${ic('party_popper','xl')}<b>${msg[0]}</b><p class="ar">${msg[1]}</p></div><div class="gr-next"><button class="btn b-soft" onclick="GRAMMAR.view('u${n}/fun')">${ic('counterclockwise_arrows_button','sm')} العب تاني</button><button class="btn b-g" onclick="go('grammar/u${n}')">رجوع للوحدة</button></div>`);}
 function fBingo(el,f,n){const marked=new Set([15]);let queue=shuf(f.words),cur=null,taps=0,won=false;
@@ -314,6 +314,34 @@ function fInterview(el,f,n){const done={};let miss=0;const ppl=shuf(f.people);
         setTimeout(()=>sp(c.ans,'f'),1400);
         setTimeout(()=>{draw();if(Object.keys(done).length===f.cells.length)funWin($('#ivr'),n,['Interview complete!','لقيت كل الناس بـ '+miss+' غلطة بس!']);},2600);}
       else{miss++;bad(b);b.classList.add('bad');b.disabled=true;}});};
+  draw();}
+
+/* board race (also snakes & ladders): roll, move, answer the square's question; wrong = go back */
+function fBoard(el,f,n){const S=f.squares,last=S.length-1;let pos=0,rolls=0,miss=0,busy=false,won=false;
+  el.innerHTML=`<div class="c${n}"><div class="gr-bhud"><div class="gr-die" id="bdie">?</div><button class="btn b-g gr-go" id="broll">${ic('game_die','sm')} ارمي الزهر</button><div class="gr-bst"><b id="bpos">1</b><small class="ar">من ${S.length}</small></div></div>
+   <div class="gr-boardg" id="bgrid"></div><div id="bq"></div><div id="bres"></div></div>`;
+  const kind=s=>s.jump>0?'ladder':s.jump<0?'snake':s.back?'back':s.free?'free':'';
+  const draw=()=>{$('#bgrid').innerHTML=S.map((s,k)=>{const kd=kind(s);return `<div class="sq ${k===pos?'me':''} ${k<pos?'past':''} ${kd} ${k===last?'fin':''}" data-k="${k}"><span class="no">${k+1}</span>${kd==='ladder'?ic('ladder','sm'):kd==='snake'?ic('lizard','sm'):kd==='back'?ic('left_arrow','sm'):kd==='free'?ic('glowing_star','sm'):k===last?ic('chequered_flag','sm'):''}<small>${esc(noE(s.p))}</small>${k===pos?`<span class="tok">${ic('person_running')}</span>`:''}</div>`;}).join('');
+    $('#bpos').textContent=pos+1;const me=$('#bgrid .sq.me');if(me)me.scrollIntoView({block:'nearest',behavior:'smooth'});};
+  const ask=(from,then)=>{const s=S[pos];const box=$('#bq');
+    if(!s.q){box.innerHTML='';then();return;}
+    const ord=shuf(s.o.map((x,k)=>k));
+    box.innerHTML=`<div class="gr-card gr-bqbox"><div class="hd"><b>${ic('round_pushpin','md')} Square ${pos+1}: ${esc(noE(s.p))}</b></div><div class="qq">${tx(s.q)}</div><div class="gr-opts">${ord.map(k=>`<button class="gr-opt" data-k="${k}">${esc(s.o[k])}</button>`).join('')}</div><div id="bfb"></div></div>`;
+    box.scrollIntoView({behavior:'smooth',block:'nearest'});
+    box.querySelectorAll('.gr-opt').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;box.querySelectorAll('.gr-opt').forEach(x=>x.disabled=true);
+      if(k===s.a){sfx(true);addXP(5,b);b.classList.add('ok');sp(String(s.q).replace(/_{3,}/,s.o[s.a]));$('#bfb').innerHTML=`<p class="ar note ok">${ic('check_mark_button','sm')} صح! خليك في مكانك.</p>`;setTimeout(then,1100);}
+      else{miss++;bad(b);b.classList.add('bad');box.querySelector(`[data-k="${s.a}"]`).classList.add('ok');$('#bfb').innerHTML=`<p class="ar note">${ic('light_bulb','sm')} الإجابة الصح: <b class="en">${esc(s.o[s.a])}</b> — هترجع لمربع ${from+1}.</p>`;
+        setTimeout(()=>{pos=from;draw();then();},1900);}});};
+  const land=from=>{const s=S[pos];
+    if(s.back||s.jump){const to=Math.max(0,Math.min(last,pos+(s.jump||-s.back)));const msg=s.jump>0?'سلّم! اطلع لمربع '+(to+1):'ارجع لمربع '+(to+1);
+      $('#bq').innerHTML=`<p class="ar note" style="text-align:center">${ic(s.jump>0?'ladder':'left_arrow','sm')} ${msg}</p>`;sfx(s.jump>0);
+      setTimeout(()=>{pos=to;draw();if(S[pos].q&&!S[pos].back&&!S[pos].jump)ask(pos,done);else done();},1200);return;}
+    if(s.free){$('#bq').innerHTML=`<p class="ar note" style="text-align:center">${ic('glowing_star','sm')} مربع راحة! ارمي تاني.</p>`;done();return;}
+    ask(from,done);};
+  const done=()=>{busy=false;if(pos===last&&!won){won=true;$('#bq').innerHTML='';sp('You win!');funWin($('#bres'),n,['You win!','وصلت للنهاية في '+rolls+' رمية و'+miss+' غلطة بس!']);$('#broll').disabled=true;}};
+  $('#broll').onclick=()=>{if(busy||won)return;busy=true;rolls++;const d=$('#bdie');d.classList.add('roll');let t=0;
+    const spin=setInterval(()=>{d.textContent=1+Math.floor(Math.random()*6);if(++t>8){clearInterval(spin);d.classList.remove('roll');const r=1+Math.floor(Math.random()*6);d.textContent=r;
+      const from=pos;pos=Math.min(last,pos+r);draw();setTimeout(()=>land(from),500);}},70);};
   draw();}
 
 /* ================= UNIT TEST ================= */
