@@ -1,0 +1,22 @@
+# Lingo Planet · adds the teachers line to the live Firestore rules, once, when you press "Run workflow".
+# It changes nothing else in the live rules. Secret needed: FIREBASE_SERVICE_ACCOUNT (same one as the daily reminders).
+name: Teacher rules (one press)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools/rules
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Add the teachers line to the live rules
+        run: node tools/rules/add-teachers.mjs
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
