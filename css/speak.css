@@ -42,3 +42,25 @@
 .spk-ans .fix,.spk-ans .better{margin:3px 0 0 34px;font-size:14px}
 .spk-ans .fix .ar{font-size:12.5px;color:var(--mut)}
 .spk-ans .better{background:#f3f9ee;border-radius:10px;padding:5px 8px}
+
+/* ---- saved reports list (js/speak/shared.js · REPS.hist) ---- */
+.spk-hist{margin-top:16px;border:2px solid var(--line);border-radius:16px;padding:10px 12px;background:var(--mint2)}
+.spk-hist summary{cursor:pointer;color:var(--g7);font-size:15.5px;list-style:none}
+.spk-hist summary::-webkit-details-marker{display:none}
+.spk-hist summary::before{content:'▸ ';}
+.spk-hist[open] summary::before{content:'▾ ';}
+.spk-hrow{display:flex;align-items:center;gap:10px;width:100%;margin:6px 0 0;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font:inherit;font-weight:700;color:var(--ink);cursor:pointer;text-align:start}
+.spk-hrow span{flex:1;font-size:14px}
+.spk-hrow b{color:var(--g7);font-size:15px;white-space:nowrap}
+.spk-hrow em{font-style:normal;font-size:12px;background:var(--lime);color:var(--g9);border-radius:99px;padding:2px 8px}
+.spk-hrow.on{border-color:var(--g5);background:var(--mint)}
+
+/* ---- news banner from Mr. Diaa (js/announce.js) ---- */
+.ann-card{position:relative;margin:14px 0;padding:14px 16px 14px 44px;border-radius:18px;background:linear-gradient(135deg,#fff7df,#eef9dc);border:2px solid var(--or);font-family:Cairo,sans-serif;direction:rtl}
+.ann-card b{display:block;font-size:16.5px;color:var(--g9)}
+.ann-card p{margin:4px 0 0;font-size:14.5px;color:var(--ink);white-space:pre-line}
+.ann-card .x{position:absolute;top:10px;left:10px;border:0;background:#fff;border-radius:99px;width:28px;height:28px;font-size:14px;cursor:pointer;color:var(--mut)}
+.ann-card .btn{margin-top:10px}
+.ann-row{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px;background:#fff}
+.ann-row .m{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:var(--mut);margin-top:6px}
+.ann-row .m b{color:var(--g7)}

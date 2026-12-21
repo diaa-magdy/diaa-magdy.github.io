@@ -37,7 +37,7 @@ function pickSlot(now) {
 }
 
 /* ---------- who gets what ---------- */
-function hasOpenLevel(s, now) {
+export function hasOpenLevel(s, now) {
   const lv = s.levels || {};
   if (Object.values(lv).some(e => e && e.on && (!e.until || e.until > now))) return true;
   return !Object.keys(lv).length && (s.created || 0) < LEGACY_BEFORE; /* old Pre A1 students */
@@ -91,7 +91,7 @@ export function recipients(students, mode, now) {
 }
 
 /* ---------- Google auth (service account → access token) ---------- */
-async function accessToken(sa) {
+export async function accessToken(sa) {
   const b64 = (o) => Buffer.from(typeof o === 'string' ? o : JSON.stringify(o)).toString('base64url');
   const iat = Math.floor(Date.now() / 1000);
   const head = b64({ alg: 'RS256', typ: 'JWT' });
@@ -104,7 +104,7 @@ async function accessToken(sa) {
 }
 
 /* ---------- Firestore (read students, turn off dead tokens) ---------- */
-function fsValue(v) {
+export function fsValue(v) {
   if (!v) return null;
   if ('stringValue' in v) return v.stringValue;
   if ('integerValue' in v) return Number(v.integerValue);
@@ -116,7 +116,7 @@ function fsValue(v) {
   if ('arrayValue' in v) return (v.arrayValue.values || []).map(fsValue);
   return null;
 }
-async function loadStudents(project, token) {
+export async function loadStudents(project, token) {
   const out = []; let page = '';
   const fields = ['name', 'email', 'status', 'levels', 'created', 'push', 'nx', 'speak', 'talk'].map(f => 'mask.fieldPaths=' + f).join('&');
   do {
@@ -128,12 +128,12 @@ async function loadStudents(project, token) {
   } while (page);
   return out;
 }
-async function turnOff(project, token, uid) {
+export async function turnOff(project, token, uid) {
   await fetch(`https://firestore.googleapis.com/v1/projects/${project}/databases/(default)/documents/students/${uid}?updateMask.fieldPaths=push.on`, { method: 'PATCH', headers: { authorization: 'Bearer ' + token, 'content-type': 'application/json' }, body: JSON.stringify({ fields: { push: { mapValue: { fields: { on: { booleanValue: false } } } } } }) }).catch(() => {});
 }
 
 /* ---------- FCM ---------- */
-async function send(project, token, to, m) {
+export async function send(project, token, to, m) {
   const r = await fetch(`https://fcm.googleapis.com/v1/projects/${project}/messages:send`, {
     method: 'POST', headers: { authorization: 'Bearer ' + token, 'content-type': 'application/json' },
     body: JSON.stringify({ message: { token: to, data: { title: m.title, body: m.body, url: m.url, tag: m.tag }, webpush: { headers: { TTL: '21600', Urgency: 'normal' } } } })

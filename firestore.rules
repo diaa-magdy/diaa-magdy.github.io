@@ -15,4 +15,7 @@ rules_version = '2'; service cloud.firestore { match /databases/{database}/docum
   allow create: if isStaff() || (signedIn() && request.auth.uid == uid && request.resource.data.status == 'pending' && !('levels' in request.resource.data));
   allow update: if isStaff() || (signedIn() && request.auth.uid == uid && request.resource.data.status == resource.data.status && request.resource.data.get('levels', null) == resource.data.get('levels', null));
   allow delete: if isOwner(); }
+ match /students/{uid}/reports/{rid} { allow read: if isStaff() || (signedIn() && request.auth.uid == uid); allow create: if approved() && request.auth.uid == uid && request.resource.data.uid == uid; allow delete: if isOwner(); }
+ match /announce/{id} { allow read: if signedIn(); allow create, update, delete: if isOwner();
+  match /seen/{u} { allow create, update: if signedIn() && request.auth.uid == u; allow read, delete: if isOwner(); } }
  match /scores/{id} { allow read: if isStaff() || approved(); allow create, update: if approved() && request.resource.data.uid == request.auth.uid; allow delete: if isOwner(); } } }

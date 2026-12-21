@@ -1,0 +1,30 @@
+# Lingo Planet · notifications Mr. Diaa writes in the dashboard (📢 ابعت notification).
+# Every few minutes this checks Firestore for new messages and sends them to the students' phones.
+# Needs the same secret as the daily reminders: FIREBASE_SERVICE_ACCOUNT. Without it, it just says so and stops.
+# GitHub runs scheduled jobs every 5 minutes at best, often a few minutes late, so a message arrives in about 5–15 minutes.
+name: Dashboard notifications
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: announcements
+  cancel-in-progress: false
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools/reminders
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Send new messages
+        run: node tools/reminders/broadcast.mjs
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          ADMIN_EMAIL: diaamagdy4112000@gmail.com

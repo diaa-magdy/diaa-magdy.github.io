@@ -458,6 +458,7 @@ async function vAdmin(fresh){
   $('.adm').innerHTML=`<div class="hero" style="min-height:0;padding:22px"><div class="tx" style="max-width:70%"><span class="lv">${owner?'Teacher & CEO · Diaa Magdy':'Admin · '+esc(USER.email)}</span><h1 style="font-size:30px">Students</h1><p class="ar">دوّر بالجيميل أو الاسم، واضغط على الليفل اللي الطالب دفعه عشان يتفتحله ✅ — ودوس تاني عشان تقفله.</p>
     <div class="stats3"><div class="stat"><b>${S.length}</b><small>All</small></div><div class="stat"><b>${S.filter(s=>admGrp(s)==='active').length}</b><small>Subscribed</small></div><div class="stat"><b>${S.filter(s=>admGrp(s)==='pending').length}</b><small>New</small></div></div></div><img class="ch" src="img/chatty.png" alt="" style="width:150px"></div>
    <a class="btn b-lime dgo" href="#tracking">📊 متابعة الطلاب: التقدم والدرجات والاستخدام</a>
+   ${owner&&ONLINE&&window.ANN?ANN.adminCard():''}
    <div class="admbar"><div class="admsearch"><input class="inp" id="admq" autocomplete="off" placeholder="🔎 ابحث بالجيميل أو الاسم…" value="${esc(admQ)}"><button class="mini" id="admx" title="امسح" style="${admQ?'':'display:none'}">✖</button></div>
      <select class="inp" id="admlv" title="فلتر بالليفل"><option value="">📚 كل الليفلز</option>${LEVELS.map(l=>`<option value="${l.id}" ${admLv===l.id?'selected':''}>${l.code}</option>`).join('')}</select>
      <button class="btn b-soft" id="admre" title="هات آخر البيانات" style="padding:8px 12px">🔄</button></div>
@@ -501,7 +502,7 @@ async function vAdmin(fresh){
     if(b.dataset.st){b.disabled=true;const st=b.dataset.st,uid=b.dataset.uid;
       try{await API.setStatus(uid,st);admPatch(uid,x=>{x.status=st;});toast(st==='approved'?'↩ اترجع':'⛔ اتوقف');}catch(e){b.disabled=false;toast('⚠️ '+e.message);}}
   };
-  if(owner){ownersBind();
+  if(owner){ownersBind();if(ONLINE&&window.ANN)ANN.adminBind();
     const save=async m=>{try{await API.saveSettings();toast(m);}catch(e){toast('⚠️ '+e.message);}vAdmin();};
     $('#phadd').onclick=()=>{const n=$('#phn').value.trim(),ph=$('#php').value.replace(/\D/g,'').replace(/^00/,'');if(!n||ph.length<9){toast('اكتب الاسم والرقم بكود الدولة');return;}SET.phones.push({name:n,phone:ph});save('✅ اتضاف الرقم');};
     $$('[data-delph]').forEach(b=>b.onclick=()=>{SET.phones.splice(+b.dataset.delph,1);save('اتشال الرقم');});
