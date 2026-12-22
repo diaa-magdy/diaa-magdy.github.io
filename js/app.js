@@ -176,17 +176,17 @@ const API={
   async setStatus(uid,st){ if(ONLINE) await fdb.collection('students').doc(uid).set({status:st},{merge:true}); else {L.students[uid].status=st;lsave();} },
   async loadSettings(){
     SET={phones:[],admins:[],teachers:[]};STAFF=false;OWNERX=false;OWNERS=null;TEACH=false;
-    if(!ONLINE){SET={phones:(L.cfg.phones||[]).slice(),admins:(L.cfg.admins||[]).slice(),teachers:(L.cfg.teachers||[]).slice()};const me=USER?(USER.email||'').toLowerCase():'';STAFF=!!USER&&SET.admins.includes(me);TEACH=!!USER&&SET.teachers.includes(me);return;}
+    if(!ONLINE){SET={reelsOn:!!L.cfg.reelsOn,phones:(L.cfg.phones||[]).slice(),admins:(L.cfg.admins||[]).slice(),teachers:(L.cfg.teachers||[]).slice()};const me=USER?(USER.email||'').toLowerCase():'';STAFF=!!USER&&SET.admins.includes(me);TEACH=!!USER&&SET.teachers.includes(me);return;}
     if(!USER)return;
     try{const d=await fdb.collection('config').doc('owners').get();OWNERS=d.exists?d.data():{uids:[],meta:{}};OWNERX=(OWNERS.uids||[]).includes(USER.uid);}catch(e){/* not owner */}
-    try{const d=await fdb.collection('config').doc('public').get();if(d.exists)SET.phones=d.data().phones||[];}catch(e){console.warn(e);}
+    try{const d=await fdb.collection('config').doc('public').get();if(d.exists){SET.phones=d.data().phones||[];SET.reelsOn=!!d.data().reelsOn;}}catch(e){console.warn(e);}
     try{const d=await fdb.collection('config').doc('staff').get();if(d.exists){SET.admins=d.data().admins||[];STAFF=SET.admins.includes((USER.email||'').toLowerCase());}}catch(e){/* not staff */}
     if(isOwner()){try{const q=await fdb.collection('teachers').get();SET.teachers=q.docs.map(d=>d.id);}catch(e){console.warn(e);}}
     else if(!STAFF&&USER.email&&USER.emailVerified){try{const d=await fdb.collection('teachers').doc(USER.email.toLowerCase()).get();TEACH=d.exists;}catch(e){/* not a teacher */}}
   },
   async saveSettings(){
-    if(ONLINE){await fdb.collection('config').doc('public').set({phones:SET.phones});await fdb.collection('config').doc('staff').set({admins:SET.admins});}
-    else{L.cfg={phones:SET.phones.slice(),admins:SET.admins.slice(),teachers:(SET.teachers||[]).slice()};lsave();}
+    if(ONLINE){await fdb.collection('config').doc('public').set({phones:SET.phones,reelsOn:!!SET.reelsOn});await fdb.collection('config').doc('staff').set({admins:SET.admins});}
+    else{L.cfg={reelsOn:!!SET.reelsOn,phones:SET.phones.slice(),admins:SET.admins.slice(),teachers:(SET.teachers||[]).slice()};lsave();}
   },
   async setTeacher(email,on){ /* owner only: the rules refuse anyone else */
     if(ONLINE){const ref=fdb.collection('teachers').doc(email);if(on)await ref.set({email,by:USER.email,at:Date.now()});else await ref['delete']();}
@@ -273,6 +273,7 @@ function render(){
   if(rest==='final') return vFinal();
   if(rest==='certificate') return vCert();
   if(rest==='talk'&&window.TALK&&TALK.has(LVL)) return TALK.view();
+  if(v==='reels'&&window.REELS) return REELS.view();
   if(v==='champions'&&((PROFILE.status==='approved'&&!isTeacher())||isAdmin())) return vChampions();
   return vLevels();
 }
@@ -410,6 +411,7 @@ function vLevels(){
      <div class="stats3"><div class="stat"><b>${open}</b><small>Open levels</small></div><div class="stat"><b>${LVLS().length}</b><small>All levels</small></div><div class="stat"><b data-progt="all">0%</b><small>Pre A1</small></div></div></div>
     <div class="bubble">From <b>zero</b> to <b>C1</b> 🦜<br>Step by step!</div>
     <img class="ch" src="img/chatty.png" alt="Chatty"></section>
+   ${window.REELS?REELS.card():''}
    <h2 class="fred" style="color:var(--g7);margin:26px 0 4px">🗺️ Levels <span class="ar" style="font-size:15px;color:var(--mut)">· المستويات</span></h2>
    <div class="lgrid">${LVLS().map((l,i)=>{const st=canAll()?{on:true}:lvState(PROFILE,l.id);const on=st.on;
      const badge=on?(l.ready?`<span class="lb ok">✅ Open</span>`:`<span class="lb soon">⏳ Coming soon</span>`):(st.expired?`<span class="lb lock">⌛ Expired · Renew</span>`:`<span class="lb lock">🔒 Subscribe</span>`);
@@ -459,6 +461,8 @@ async function vAdmin(fresh){
     <div class="stats3"><div class="stat"><b>${S.length}</b><small>All</small></div><div class="stat"><b>${S.filter(s=>admGrp(s)==='active').length}</b><small>Subscribed</small></div><div class="stat"><b>${S.filter(s=>admGrp(s)==='pending').length}</b><small>New</small></div></div></div><img class="ch" src="img/chatty.png" alt="" style="width:150px"></div>
    <a class="btn b-lime dgo" href="#tracking">📊 متابعة الطلاب: التقدم والدرجات والاستخدام</a>
    ${owner&&ONLINE&&window.ANN?ANN.adminCard():''}
+   ${owner&&window.REELS?`<div class="card pad" style="margin-top:16px"><div class="sub">🎬 الريلز <small>${SET.reelsOn?'✅ منشورة: كل الطلاب شايفين صفحة الريلز':'👁️ معاينة: إنت والأدمنز بس اللي شايفينها'}</small></div>
+     <div class="row" style="gap:8px;flex-wrap:wrap"><a class="btn b-g" href="#reels">▶ افتح الريلز</a><button class="btn ${SET.reelsOn?'b-soft':'b-or'}" id="rlPub">${SET.reelsOn?'⏸ وقّف الريلز عن الطلاب':'🚀 انشر الريلز للطلاب'}</button></div></div>`:''}
    <div class="admbar"><div class="admsearch"><input class="inp" id="admq" autocomplete="off" placeholder="🔎 ابحث بالجيميل أو الاسم…" value="${esc(admQ)}"><button class="mini" id="admx" title="امسح" style="${admQ?'':'display:none'}">✖</button></div>
      <select class="inp" id="admlv" title="فلتر بالليفل"><option value="">📚 كل الليفلز</option>${LEVELS.map(l=>`<option value="${l.id}" ${admLv===l.id?'selected':''}>${l.code}</option>`).join('')}</select>
      <button class="btn b-soft" id="admre" title="هات آخر البيانات" style="padding:8px 12px">🔄</button></div>
@@ -504,6 +508,7 @@ async function vAdmin(fresh){
   };
   if(owner){ownersBind();if(ONLINE&&window.ANN)ANN.adminBind();
     const save=async m=>{try{await API.saveSettings();toast(m);}catch(e){toast('⚠️ '+e.message);}vAdmin();};
+    if($('#rlPub'))$('#rlPub').onclick=()=>{const on=!SET.reelsOn;if(on&&!confirm('تنشر الريلز لكل الطلاب؟'))return;SET.reelsOn=on;save(on?'🚀 الريلز اتنشرت للطلاب':'⏸ الريلز بقت معاينة ليك بس');};
     $('#phadd').onclick=()=>{const n=$('#phn').value.trim(),ph=$('#php').value.replace(/\D/g,'').replace(/^00/,'');if(!n||ph.length<9){toast('اكتب الاسم والرقم بكود الدولة');return;}SET.phones.push({name:n,phone:ph});save('✅ اتضاف الرقم');};
     $$('[data-delph]').forEach(b=>b.onclick=()=>{SET.phones.splice(+b.dataset.delph,1);save('اتشال الرقم');});
     $('#adadd').onclick=()=>{const e=$('#ade').value.trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[a-z]+$/.test(e)){toast('اكتب جيميل صحيح');return;}if(e===ADMIN||SET.admins.includes(e))return;SET.admins.push(e);save('✅ اتضاف الأدمن');};

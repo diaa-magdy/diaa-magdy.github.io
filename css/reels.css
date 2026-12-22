@@ -1,0 +1,75 @@
+/* ===== Lingo Planet · Reels (js/reels/engine.js) ===== */
+body.rl-on{overflow:hidden;background:#000}
+body.rl-on .p-arbtn,body.rl-on #toTop{display:none!important}
+.rl-wrap{position:fixed;inset:0;background:#000;z-index:50;color:#fff;font-family:Nunito,Cairo,sans-serif}
+.rl-top{position:absolute;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;gap:10px;padding:10px 14px;background:linear-gradient(#000a,#0000)}
+.rl-top b{font-family:Fredoka,Nunito,sans-serif;font-size:20px;flex:1}
+.rl-back,.rl-snd{color:#fff;text-decoration:none;font-size:22px;background:#ffffff22;border:0;border-radius:99px;width:38px;height:38px;display:grid;place-items:center;cursor:pointer}
+.rl-cnt{font-weight:800;font-size:14px;background:#ffffff22;border-radius:99px;padding:4px 10px}
+.rl-prev{position:absolute;top:58px;left:50%;transform:translateX(-50%);z-index:5;background:#ffb300;color:#3a2a00;font-weight:800;font-size:12.5px;border-radius:99px;padding:4px 12px;white-space:nowrap}
+.rl-feed{height:100%;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none}
+.rl-feed::-webkit-scrollbar{display:none}
+.rl-card{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.rl-vid{position:relative;height:100%;aspect-ratio:9/16;max-width:100%;background:#111}
+.rl-yt,.rl-yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.rl-thumb{position:absolute;inset:0;background-size:cover;background-position:center;filter:brightness(.75)}
+.rl-card.playing .rl-thumb{display:none}
+.rl-tap{position:absolute;inset:0;z-index:2;cursor:pointer;display:grid;place-items:center;-webkit-tap-highlight-color:transparent}
+.rl-play{font-size:58px;opacity:0;transition:opacity .2s;text-shadow:0 4px 18px #0008}
+.rl-card:not(.playing) .rl-play,.rl-card.paused .rl-play{opacity:.9}
+.rl-gone{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;font-weight:800;font-size:17px;color:#ddd}
+.rl-side{position:absolute;right:10px;bottom:150px;z-index:3;display:flex;flex-direction:column;gap:14px}
+.rl-side button{background:#0006;border:0;color:#fff;border-radius:18px;width:58px;padding:8px 0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font-family:inherit}
+.rl-side span{font-size:24px}
+.rl-side small{font-size:11px;font-weight:800}
+.rl-info{position:absolute;left:0;right:76px;bottom:0;z-index:3;padding:14px 14px 22px;background:linear-gradient(#0000,#000c)}
+.rl-t{font-weight:900;font-size:16px;margin-bottom:8px;text-shadow:0 2px 6px #000}
+.rl-t em{font-style:normal;color:#9be15d}
+.rl-ph{display:inline-flex;flex-wrap:wrap;gap:4px;align-items:center;text-align:start;background:#ffffffee;color:#123;border:0;border-radius:14px;padding:8px 12px;font:inherit;font-size:15px;cursor:pointer;max-width:100%}
+.rl-ph b{color:#1a7f37}
+.rl-ph .rla{display:inline!important;font-family:Cairo,sans-serif;font-size:13.5px;color:#456}
+/* bottom sheets (say it · quiz · report) */
+.rl-sheet{position:absolute;left:0;right:0;bottom:0;z-index:6;max-height:78%;overflow-y:auto;background:#fff;color:#123;border-radius:22px 22px 0 0;padding:18px 16px 26px;transform:translateY(105%);transition:transform .25s}
+.rl-sheet.on{transform:none}
+.rl-sheet h3{margin:0 0 10px;font-family:Fredoka,Nunito,sans-serif;font-size:21px;color:#1a7f37}
+.rl-x{position:absolute;top:12px;right:12px;border:0;background:#eef3ee;border-radius:99px;width:32px;height:32px;cursor:pointer;font-size:15px}
+.rl-line{font-size:19px;font-weight:900;background:#f1f9ec;border-radius:14px;padding:12px}
+.rl-sub{font-family:Cairo,sans-serif;font-size:13.5px;color:#567;margin:8px 0;display:block!important}
+.rl-sheet .rla{display:block!important}
+.rl-row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.rl-row .btn{flex:1;min-width:120px}
+.rl-mine audio{width:100%}
+.rl-q{margin:12px 0}
+.rl-q b{display:block;font-size:15.5px;margin-bottom:8px}
+.rl-opts{display:grid;gap:8px}
+.rl-opts button{border:2px solid #dfe8df;background:#fff;border-radius:14px;padding:11px 12px;font:inherit;font-weight:800;font-size:15px;text-align:start;cursor:pointer;color:#123}
+.rl-opts button.ok{border-color:#2fa84f;background:#e7f8ea}
+.rl-opts button.no{border-color:#e0384b;background:#fde9ec}
+.rl-score{text-align:center;font-weight:800;font-size:17px;margin-top:10px}
+.rl-rep .btn{min-width:45%}
+/* ads */
+.rl-ad{background:radial-gradient(circle at 30% 20%,color-mix(in srgb,var(--adc) 70%,#fff),var(--adc) 55%,#111 140%)}
+.rl-adin{max-width:420px;padding:30px 24px;text-align:center;direction:rtl}
+.rl-adtag{display:inline-block;background:#ffffff33;border-radius:99px;padding:4px 12px;font-weight:900;font-size:13px;direction:ltr}
+.rl-ade{font-size:92px;margin:14px 0 6px;filter:drop-shadow(0 8px 18px #0005)}
+.rl-adin h2{font-family:Cairo,sans-serif;font-size:27px;margin:6px 0;display:block!important}
+.rl-adin p{font-family:Cairo,sans-serif;font-size:16px;opacity:.95;line-height:1.7;display:block!important}
+.rl-adin .rla{display:block!important}
+.rl-wa{background:#25d366!important;color:#fff!important;font-size:17px;margin-top:14px;font-family:Cairo,sans-serif}
+.rl-swipe{margin-top:28px;font-size:13px;opacity:.85;font-family:Cairo,sans-serif}
+.rl-end{background:linear-gradient(160deg,#1a7f37,#0d3b1c)}
+.rl-endin{text-align:center;padding:24px}
+.rl-endin h2{font-size:28px;margin:8px 0}
+.rl-endin .rla{display:block!important;font-family:Cairo,sans-serif;font-size:16px}
+/* entry card on the levels page */
+.rl-entry{position:relative;display:flex;align-items:center;gap:14px;margin:18px 0 0;padding:14px 16px;border-radius:20px;text-decoration:none;color:#fff;background:linear-gradient(120deg,#ff3d6e,#ff8a3d 55%,#ffc53d);box-shadow:0 10px 24px #ff5a4f44}
+.rl-entry b{font-family:Fredoka,Nunito,sans-serif;font-size:22px}
+.rl-entry .rla{display:inline!important;font-family:Cairo,sans-serif;font-size:13.5px}
+.rl-entry div .rla:last-child{display:block;margin-top:2px}
+.rl-ee{font-size:40px}
+.rl-entry div{flex:1}
+.rl-go{width:42px;height:42px;border-radius:99px;background:#fff;color:#ff5a4f;display:grid;place-items:center;font-size:18px}
+.rl-entry em{position:absolute;top:-9px;left:14px;font-style:normal;background:#ffb300;color:#3a2a00;font-weight:800;font-size:11.5px;border-radius:99px;padding:2px 10px}
+.rla{font-family:Cairo,sans-serif;direction:rtl;unicode-bidi:isolate}
+.rl-ph .rla{direction:rtl}
+.rl-entry div .rla{display:block}
