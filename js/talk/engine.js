@@ -22,11 +22,12 @@ const mine=()=>{const t=(PROFILE&&PROFILE.talk)||{};return (t[LVL]&&t[LVL].d)||{
 const doneAt=d=>mine()[d]||0;
 const doneCount=()=>Object.keys(mine()).filter(k=>+k>=1&&+k<=DAYS().length).length;
 const sameDay=(a,b)=>new Date(a).toDateString()===new Date(b).toDateString();
-/* the first day not finished yet, and whether it is open today */
+/* the first day not finished yet. All 30 days are open from the start (Dec 2026): the student can do any day,
+   several days in one day, and repeat a day; every report is kept (REPS). Only limit: reports per day (talkTriesPerDay). */
 function nextDay(){const N=DAYS().length;let d=1;while(d<=N&&doneAt(d))d++;
   if(d>N)return {d:0,open:false,all:true};
-  const open=d===1||canAll()||!sameDay(doneAt(d-1),Date.now());return {d,open,all:false};}
-const isOpen=d=>canAll()||!!doneAt(d)||(nextDay().d===d&&nextDay().open);
+  return {d,open:true,all:false};}
+const isOpen=d=>d>=1&&d<=DAYS().length;
 const doneToday=()=>{const m=mine();return Object.values(m).some(t=>sameDay(t,Date.now()));};
 const tryKey=()=>'lp_talk_'+(USER&&USER.uid||'x')+'_'+new Date().toDateString();
 const triesToday=()=>{try{return +localStorage.getItem(tryKey())||0;}catch(e){return 0;}};
@@ -60,7 +61,7 @@ async function restore(own){const d=own.d;const a=await loadRecs(d);const st=get
 
 /* ---------- card on the level home (next to the units) ---------- */
 function card(){const N=DAYS().length,c=doneCount(),nx=nextDay();
-  const sub=nx.all?'🏆 خلّصت الـ'+N+' يوم!':doneToday()?'✅ خلّصت تمرين النهارده':'▶ Day '+nx.d+' · '+esc(DAYS()[nx.d-1].t);
+  const sub=nx.all?'🏆 خلّصت الـ'+N+' يوم!':(doneToday()?'✅ خلّصت النهارده · كمّل ':'▶ ')+'Day '+nx.d+' · '+esc(DAYS()[nx.d-1].t);
   return `<a class="ucard open tk-card" href="${H('talk')}">
     <div class="ucov tk-cov"><span>💬</span><em>${N} days</em></div>
     <div class="num">DAILY CHALLENGE</div><h3>Let's Talk</h3><div class="ar">كل يوم ${DAYS()[0].qs.length} أسئلة سبيكنج</div>
@@ -75,7 +76,7 @@ function view(){stopRec(true);ST=null;const N=DAYS().length,c=doneCount(),nx=nex
     <img class="ch" src="${PK().ch}" alt="" data-say="Let's talk! Speak English every day."></section>
    <div class="tk-days">${DAYS().map((D,i)=>{const d=i+1,dn=!!doneAt(d),op=isOpen(d),cur=!dn&&op;
      return `<button class="tk-day ${dn?'done':cur?'cur':'lock'}" ${op?`data-day="${d}"`:''} title="${esc(D.t)}"><b>${dn?'✅':op?'Day':'🔒'}</b><span>${d}</span><small>${esc(D.t)}</small></button>`;}).join('')}</div>
-   ${!nx.all&&!nx.open?`<div class="ar tk-note">🌙 خلّصت تمرين النهارده — يوم ${nx.d} هيفتح بكرة. تقدر تعيد أي يوم خلّصته.</div>`:''}
+   <div class="ar tk-note">🔓 كل الأيام مفتوحة: اختار أي يوم، واعمل أكتر من يوم في اليوم الواحد لو حابب، وكل تقرير بيتحفظ لك.</div>
    <div id="tkArea"></div><div class="foot">Lingo Planet · Diaa Magdy — Speak more · Learn better · Grow further</div></main>`;
   $$('[data-day]').forEach(b=>b.onclick=()=>start(+b.dataset.day));
   if(!nx.all&&nx.open)start(nx.d,true);}
@@ -191,8 +192,8 @@ function report(R,first,quiet){const d=ST.d,N=DAYS().length,res=$('#tkRes');cons
       ${!a.grammar.length&&!a.pron.length&&a.relevant&&a.transcript?`<div class="fix hl">✔ Great answer! · إجابة ممتازة</div>`:''}
       ${a.better?`<div class="better">✨ <b>Better:</b> ${esc(a.better)} <button class="mini" data-say="${esc(a.better)}">🔊</button></div>`:''}</div>`).join('')}</div>
     ${R.tips.length?`<div class="fb"><h4>💡 For tomorrow · لبكرة</h4>${R.tips.map(t=>`<div class="spk-li"><b>${esc(t.en||'')}</b><div class="ar">${esc(t.ar||'')}</div></div>`).join('')}</div>`:''}
-    <div class="ar tk-note" style="text-align:center">${nx.all?'🏆 خلّصت كل أيام Let\'s Talk في الليفل ده!':first&&d<N?`🌙 يوم ${d+1} هيفتح بكرة — نتكلم تاني بكرة!`:''}</div>
-    <div class="row" style="justify-content:center;margin-top:14px">${left()?`<button class="btn b-soft" onclick="TALK.start(${d},false,true)">↻ Try again</button>`:''}<button class="btn b-g" onclick="TALK.view()">📅 All days · كل الأيام</button></div><div id="tkHist"></div></div></div>`;
+    <div class="ar tk-note" style="text-align:center">${nx.all?'🏆 خلّصت كل أيام Let\'s Talk في الليفل ده!':''}</div>
+    <div class="row" style="justify-content:center;margin-top:14px">${!nx.all&&nx.d!==d?`<button class="btn b-or" onclick="TALK.start(${nx.d})">▶ Day ${nx.d} <span class="ar">· اليوم اللي بعده</span></button>`:''}${left()?`<button class="btn b-soft" onclick="TALK.start(${d},false,true)">↻ Try again</button>`:''}<button class="btn b-g" onclick="TALK.view()">📅 All days · كل الأيام</button></div><div id="tkHist"></div></div></div>`;
   REPS.hist($('#tkHist'),RK(d),R._id,x=>{ST.R=x;report(x,false,true);$('#tkRes').scrollIntoView({behavior:'smooth'});},x=>x.fixes?x.fixes+' 🛠️':'🌟');
   if(quiet)return;$$('.tk-day').forEach(b=>{if(+b.dataset.day===d){b.classList.remove('cur','lock');b.classList.add('done');const x=b.querySelector('b');if(x)x.textContent='✅';}});
   res.scrollIntoView({behavior:'smooth'});speakNow(R.fixes<=2?'Great talking! See you tomorrow!':'Good job! Keep talking every day.');ui('win',.7);}

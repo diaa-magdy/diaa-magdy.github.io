@@ -4,6 +4,7 @@ window.LP_CONFIG = {
   lockUnits: true,                            // next unit opens after passing the previous unit test
   whatsapp: '',                               // academy WhatsApp number (e.g. 2010xxxxxxxx) for sending results
   speakModels: ['gemini-4-hydrogen','gemini-3.5-flash-lite','gemini-3.8-flash'], // speaking test marker (free Gemini models, tried in this order; gemini-3.8-flash hung on Dec 17, so it is last)
+  talkTriesPerDay: 10,                        // Let's Talk: reports a student can get per calendar day (all 30 days are open)
   speakHedgeSec: 30,                          // speaking: if a model hasn't answered after this many seconds, the next model starts too (first answer wins)
   speakTriesPerDay: 3,                        // speaking test: marked tries per unit per student per day (saves the free daily limit)
   appCheck: { provider: 'recaptcha-enterprise', siteKey: '6LfYv0kuAAAAANR5y2jbiktIxttmS8lVHXMA0kiY' }, // speaking test: App Check is enforced on Firebase AI Logic; this is the public reCAPTCHA (Fraud Defense) SITE key, never the secret
