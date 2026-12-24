@@ -98,7 +98,8 @@ function vStudent(s){
       <div class="dtest"><div><small>📝 اختبار اليونت</small>${u.t?`<b class="${u.ok?'g':'r'}">${u.t.best}%</b><em>آخر مرة ${u.t.last}% · ${fmtD(u.t.date)} · النجاح ${u.pass}%</em>`:'<b class="n">لسه</b>'}</div>
        <div><small>🎙️ اختبار السبيكنج</small>${u.sp?`<b>${spkTxt(u.sp)}</b><em>آخر مرة ${Math.round(u.sp.last*10)/10} · ${esc(u.sp.level||'')} · ${u.sp.tries||1} محاولة · ${fmtD(u.sp.date)}</em>${u.sp.ratings?`<em>${Object.keys(u.sp.ratings).map(k=>esc(RT[k]||k)+' '+esc(u.sp.ratings[k])).join(' · ')}</em>`:''}`:`<b class="n">${u.spk?'لسه':'مش متاح لسه'}</b>`}</div></div>
       <div class="dsecs">${secs.map(x=>`<span class="${x.done===x.total?'ok':x.done?'mid':''}" title="${x.en}">${x.ic} ${x.ar} <small>${x.done}/${x.total}</small></span>`).join('')}</div></div>`;}).join('')}</div>
-    ${lvState(s,'grammar').on&&window.GRAMMAR?`<div class="card pad"><div class="sub">📘 كورس الجرامر</div>${GRAMMAR.adminRow(s)}</div>`:''}`;});
+    ${lvState(s,'grammar').on&&window.GRAMMAR?`<div class="card pad"><div class="sub">📘 كورس الجرامر</div>${GRAMMAR.adminRow(s)}</div>`:''}
+    ${lvState(s,'accent').on&&window.ACCENT?`<div class="card pad"><div class="sub">🎙️ كورس الأكسنت</div>${ACCENT.adminRow(s)}</div>`:''}`;});
   $('.dsh').innerHTML=`<div class="card pad dhead"><span class="avatar">${esc((s.name||'?').trim().charAt(0).toUpperCase())}</span><div style="flex:1;min-width:0"><h2 class="fred" style="margin:0">${esc(s.name||'(بدون اسم)')}</h2><small dir="ltr">${esc(s.email||'')}${s.gmail&&s.gmail!==s.email?' · '+esc(s.gmail):''}</small>
       <div class="ar" style="font-size:13px;color:var(--mut)">اتسجل ${s.created?fmtD(s.created):'—'}${s.status==='rejected'?' · ⛔ موقوف':''}</div></div><button class="btn b-soft" onclick="go('tracking')">← رجوع</button></div>
     <div class="card pad"><div class="sub">📱 استخدام التطبيق</div>

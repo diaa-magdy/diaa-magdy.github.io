@@ -2,6 +2,7 @@
 window.LP_CONFIG = {
   adminEmail: 'diaamagdy4112000@gmail.com',   // teacher account: approves students + sees the dashboard
   lockUnits: true,                            // next unit opens after passing the previous unit test
+  accentLive: false,                          // American Accent course: false = students see "Coming soon"; true = they can subscribe. The admin can open it for any student either way
   whatsapp: '',                               // academy WhatsApp number (e.g. 2010xxxxxxxx) for sending results
   speakModels: ['gemini-4-hydrogen','gemini-3.5-flash-lite','gemini-3.8-flash'], // speaking test marker (free Gemini models, tried in this order; gemini-3.8-flash hung on Dec 17, so it is last)
   talkTriesPerDay: 10,                        // Let's Talk: reports a student can get per calendar day (all 30 days are open)

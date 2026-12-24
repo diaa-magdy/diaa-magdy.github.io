@@ -15,7 +15,10 @@ const LEVELS=[
  {id:'b2',ch:'img/char-wisy.png',chn:'Wisy',fam:'wisy',code:'B2',en:'Upper-Intermediate',ar:'فوق المتوسط',ic:'🏅'},
  {id:'b2p',ch:'img/char-wisy.png',chn:'Wisy',fam:'wisy',code:'B2+',en:'Upper-Intermediate Plus',ar:'فوق المتوسط المتقدم',ic:'🌟'},
  {id:'c1',ch:'img/char-wisy.png',chn:'Wisy',fam:'wisy',code:'C1',en:'Advanced',ar:'المتقدم',ic:'👑'},
- {id:'grammar',course:true,ch:'img/chatty.png',chn:'Chatty',fam:'chatty',code:'Grammar',en:'Intensive Grammar Course',ar:'كورس الجرامر المكثف',ic:'📘',ready:true}];
+ {id:'grammar',course:true,ch:'img/chatty.png',chn:'Chatty',fam:'chatty',code:'Grammar',en:'Intensive Grammar Course',ar:'كورس الجرامر المكثف',ic:'📘',ready:true},
+ {id:'accent',course:true,soon:true,ch:'img/chatty.png',chn:'Chatty',fam:'chatty',code:'Accent',en:'American Accent Course',ar:'كورس الأمريكان أكسنت المكثف',ic:'🎙️',ready:true}];
+/* courses that can't be chosen yet (accent: until config accentLive) */
+const SELL=()=>LEVELS.filter(l=>!l.soon||CFG.accentLive);
 const LVLS=()=>LEVELS.filter(l=>!l.course);
 const LV=id=>LEVELS.find(l=>l.id===id);
 /* ---- level packs: Pre A1 is the built-in UNITS/FINAL; other levels register in window.LEVEL_PACKS ---- */
@@ -260,6 +263,8 @@ function render(){
   setTimeout(introMaybe,500);
   const gm=v.match(/^grammar(?:\/(.*))?$/);
   if(gm&&window.GRAMMAR){if(!hasLevel('grammar')){vLevels();return subscribe('grammar');}return GRAMMAR.view(gm[1]||'');}
+  const am=v.match(/^accent(?:\/(.*))?$/);
+  if(am&&window.ACCENT){if(!hasLevel('accent')){vLevels();return ACCENT.locked();}return ACCENT.view(am[1]||'');}
   const lm=v.match(/^level-(\w+)$/);
   if(lm&&LV(lm[1])){const L1=LV(lm[1]);
     if(!hasLevel(L1.id)){vLevels();return subscribe(L1.id);}
@@ -312,7 +317,7 @@ function vLogin(){
     if(name.length<2){$('#rerr').textContent='اكتب اسمك';return;} if(!/^[^\s@]+@gmail\.com$/.test(email)){$('#rerr').textContent='لازم إيميل Gmail صحيح';return;}
     await API.register(name,email);render();};
 }
-const lvOpts=sel=>`<option value="" disabled ${sel?'':'selected'}>— اختار مستواك · Choose your level —</option>`+LEVELS.map(l=>`<option value="${l.id}" ${sel===l.id?'selected':''}>${l.code} · ${l.en} · ${l.ar}</option>`).join('');
+const lvOpts=sel=>`<option value="" disabled ${sel?'':'selected'}>— اختار مستواك · Choose your level —</option>`+SELL().map(l=>`<option value="${l.id}" ${sel===l.id?'selected':''}>${l.code} · ${l.en} · ${l.ar}</option>`).join('');
 function ownerLogin(){
   openModal(`<h2 class="fred" style="color:var(--g7);margin:0 0 6px">🔑 Admin login</h2>
    <form id="olf"><label class="fld"><span>Email</span><input id="ole" type="email" dir="ltr" autocomplete="username" required></label>
@@ -418,9 +423,10 @@ function vLevels(){
      return `<a class="lcard ${on?'on':'off'} f-${l.fam}" href="#level-${l.id}"><img class="lav" src="${l.ch}" alt="${l.chn}"><span class="lchn">${l.chn}</span><div class="lcode">${l.code}</div><div class="len">${l.en}</div><div class="lar ar">${l.ar}</div>${badge}${on&&st.until?`<div class="lexp">لحد ${fmtD(st.until)}</div>`:''}${l.id==='preA1'&&on?`<div class="bar"><i data-prog="all" style="width:0"></i></div>`:''}</a>`;}).join('')}</div>
    <h2 class="fred" style="color:var(--g7);margin:26px 0 4px">📘 Courses <span class="ar" style="font-size:15px;color:var(--mut)">· الكورسات</span></h2>
    ${(()=>{const st=canAll()?{on:true}:lvState(PROFILE,'grammar');return `<a class="gr-course" href="#grammar"><img src="img/chatty.png" alt=""><div><h3>Grammar Made Fun!</h3><p class="ar">كورس الجرامر المكثف — من التأسيس للاحتراف · ٨ وحدات و٣٩ درس</p><span class="gr-cbadge ${st.on?'on':''}">${st.on?'Open · Start the course':(st.expired?'Expired · Renew':'Subscribe to open')}</span></div></a>`;})()}
+   ${window.ACCENT?ACCENT.card():''}
    <div class="bigcards">
     ${(PROFILE.status==='approved'&&!isTeacher())||isAdmin()?`<div class="bc bc-game"><h3>🏆 Champions</h3><p class="ar">أبطال التحديات — مين جايب أعلى سكور.</p><a class="btn b-lime" href="#champions">See the champions</a><div class="em">🎮</div></div>`:''}
-    <div class="bc bc-me"><h3>💬 Subscribe <span class="ar">· اشترك</span></h3><p class="ar">عايز تفتح ليفل جديد؟ كلّم الأدمن على الواتساب وابعت سكرين الدفع.</p><button class="btn b-lime" onclick="subscribe('${(LEVELS.find(l=>!hasLevel(l.id))||LEVELS[0]).id}')">Contact the admin</button><div class="em">📲</div></div>
+    <div class="bc bc-me"><h3>💬 Subscribe <span class="ar">· اشترك</span></h3><p class="ar">عايز تفتح ليفل جديد؟ كلّم الأدمن على الواتساب وابعت سكرين الدفع.</p><button class="btn b-lime" onclick="subscribe('${(SELL().find(l=>!hasLevel(l.id))||LEVELS[0]).id}')">Contact the admin</button><div class="em">📲</div></div>
    </div><div class="foot">Lingo Planet · Diaa Magdy — Speak more · Learn better · Grow further</div></main>`;
   updateProg();
 }

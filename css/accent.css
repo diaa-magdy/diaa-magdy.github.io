@@ -1,0 +1,19 @@
+/* American Accent course */
+#acFrame{position:fixed;inset:0;width:100%;height:100%;height:100dvh;border:0;background:#F3F6F2;z-index:60}
+body.ac-open{overflow:hidden}
+.ac-card{background:radial-gradient(120% 140% at 100% 0%,#2f9a5d,#1F7A43 58%,#155a30);box-shadow:0 14px 30px rgba(31,122,67,.25);margin-top:14px}
+.ac-card p{color:#dff2d0}
+.ac-hero{display:flex;align-items:center;gap:14px;background:radial-gradient(120% 140% at 100% 0%,#2f9a5d,#1F7A43 58%,#155a30);color:#fff;border-radius:28px;padding:24px 22px;margin-top:14px}
+.ac-hero>div{flex:1;min-width:0}.ac-hero img{width:112px;flex:none}
+.ac-hero h1{font:700 34px/1.1 Fredoka,Nunito,sans-serif;color:#fff;margin:4px 0 6px}.ac-hero p{color:#dff2d0;font-weight:700;margin:0 0 14px}
+.ac-k{font:600 17px Fredoka,sans-serif;color:#c6f432}
+.ac-lev h2{font:700 25px Fredoka,Nunito,sans-serif;color:var(--g7);margin:26px 0 0}.ac-lev h2 span{color:var(--mut);font-weight:600}
+.ac-lev>p{margin:2px 0 10px;color:var(--mut);font-weight:700}
+.ac-list{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.ac-l{display:flex;align-items:center;gap:14px;background:#fff;border-radius:20px;padding:14px 16px;text-decoration:none;color:inherit;box-shadow:0 2px 0 #dfe8e1;min-height:76px}
+.ac-l>b{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--g7);color:#fff;font:700 20px Fredoka,sans-serif}
+.ac-l>div{flex:1;min-width:0}.ac-l strong{display:block;font:600 20px/1.2 Fredoka,Nunito,sans-serif;color:#173F27}.ac-l .ar{display:block;color:var(--mut);font-weight:700;font-size:15px}
+.ac-l em{font:600 14px Fredoka,sans-serif;color:var(--g7);white-space:nowrap}
+.ac-l.off{background:#eef2ee;box-shadow:none}.ac-l.off>b{background:#cfdad2;color:#4b6355}.ac-l.off strong,.ac-l.off em{color:#5d6c62}
+.ac-bar{display:block;height:7px;border-radius:7px;background:#e3ece5;margin-top:8px;overflow:hidden}.ac-bar i{display:block;height:100%;background:#3A9A5B;border-radius:7px}
+.ac-l:focus-visible{outline:3px solid #F0A43C;outline-offset:2px}

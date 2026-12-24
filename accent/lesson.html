@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>American Accent · Lingo Planet</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--g9:#173F27;--g7:#1F7A43;--g5:#3A9A5B;--mint:#EAF5EC;--or:#F0A43C;--ord:#a35a00;--or2:#FDF1DE;--ink:#1E2B23;--mut:#5d6c62;--line:#dfe8e1;--bg:#F3F6F2}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:700 16px/1.55 Nunito,Cairo,sans-serif;overflow-x:clip}
+h1,h2,button,b.f{font-family:Fredoka,Cairo,sans-serif}
+h1,h2{color:var(--g9);line-height:1.12;margin:0}
+h2{font-size:29px;font-weight:700}
+.ar{font-family:Cairo,sans-serif;direction:rtl;text-align:right;color:var(--mut);font-weight:700;margin:6px 0 0}
+body.noar .ar{display:none}
+.wrap{max-width:600px;margin:auto;padding:0 16px}
+button{font-weight:600;font-size:17px;border:0;border-radius:18px;min-height:48px;padding:10px 16px;cursor:pointer;color:var(--g9);background:#fff;display:inline-flex;align-items:center;justify-content:center;gap:9px}
+button img{width:26px;height:26px;flex:none}
+button:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.go{background:var(--g7);color:#fff;box-shadow:0 3px 0 #155a30;width:100%}
+.alt{background:var(--or);color:#3a2100;box-shadow:0 3px 0 #c9852a}
+.soft{background:var(--mint);color:var(--g7)}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}
+.card{background:#fff;border-radius:22px;padding:16px;margin-top:14px;box-shadow:0 2px 0 var(--line)}
+.on{box-shadow:0 0 0 3px var(--g5)!important}
+em{font-style:normal;color:#c05a00}u{text-decoration:none;color:#1d5fa8}i.c{font-style:normal;color:#7a35a8}i.d{font-style:normal;color:#0b7a66}
+.v3{display:block;width:100%;border-radius:26px;background:#bfe3f3;touch-action:pan-y}
+button:disabled{opacity:.45;cursor:default}
+section{display:none;padding:20px 0 120px}section.show{display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<script>
+const LID=(location.search.match(/[?&]l=(l\d-\d\d)\b/)||[])[1]||'l1-01',LV=(location.search.match(/[?&]v=([\w-]+)/)||[])[1]||'1';
+if(top===self)location.replace('../#accent/'+LID);
+document.write('<script src="data/'+LID+'.js?v='+LV+'"><\/script>');
+</script>
+<style>
+header{background:var(--g7);color:#fff;padding:14px 0 12px}
+header .t{display:flex;align-items:center;gap:12px}
+header .t img{width:48px;height:48px;border-radius:13px}
+header h1{color:#fff;font-size:22px;font-weight:700}
+header small{display:block;font:600 14px Nunito,sans-serif;color:#dff2d0}
+#bkc{min-width:48px;padding:0;font:700 24px Fredoka,sans-serif;background:rgba(255,255,255,.16);color:#fff}#arb{margin-left:auto;min-width:48px;font:800 20px Cairo;background:#fff;color:var(--g7)}
+body.noar #arb{background:#155a30;color:#fff}
+nav{display:flex;gap:8px;overflow-x:auto;padding:12px 16px 2px;max-width:600px;margin:auto;scrollbar-width:none}
+nav a{flex:none;display:flex;flex-direction:column;align-items:center;gap:2px;width:72px;text-decoration:none;color:#dff2d0;font:600 13px Fredoka,sans-serif;border-radius:16px;padding:8px 2px;min-height:44px}
+nav a img{width:34px;height:34px}
+nav a[aria-current]{background:#fff;color:var(--g9)}
+</style>
+<header>
+<div class="wrap t"><button id="bkc" aria-label="Back to the course">←</button><div><h1 id="lt"></h1><small id="ln"></small></div><button id="arb" aria-label="Show or hide Arabic">ع</button></div>
+<nav id="nav" aria-label="Lesson steps"></nav>
+</header>
+<main class="wrap">
+
+<style>
+.pl{margin-top:14px;border-radius:26px;overflow:hidden;background:#072417;box-shadow:0 8px 26px rgba(10,50,30,.22)}.stg{position:relative}.stg video{display:block;width:100%;aspect-ratio:4/5;background:#0f3d25}
+.sub{color:#fff;padding:14px 16px 6px;min-height:104px;text-align:center;font:600 22px/1.3 Fredoka,sans-serif;display:flex;flex-direction:column;justify-content:center}.sub em{color:#ffc66b}.sub u{color:#9fd2ff}.sub .ar{color:#d6ead9;text-align:center;font-size:17px;margin:3px 0 0}
+.ply{position:absolute;inset:0;margin:auto;width:92px;height:92px;border-radius:50%;background:rgba(255,255,255,.95);box-shadow:0 6px 24px rgba(0,0,0,.35);padding:0}.ply::after{content:"";border:solid transparent;border-width:17px 0 17px 28px;border-left-color:var(--g7);margin-left:7px}
+.bar{display:flex;gap:4px;padding:4px 14px 16px}.bar button{flex:1;min-height:30px;padding:0;background:none;border-radius:4px}.bar button::before{content:"";height:7px;flex:1;border-radius:7px;background:#2f5f47}.bar button.d::before{background:#c6f432}
+.wy b{font:700 23px/1.2 Fredoka,sans-serif;color:var(--g9)}.wh{display:flex;align-items:center;gap:14px}.wh>div{flex:1}.wh small{display:block;font:700 14px Nunito,sans-serif;color:var(--mut)}.sy{font:700 34px/1 'Noto Sans','DejaVu Sans',Arial,sans-serif;min-width:74px;text-align:center;padding:14px 6px;border-radius:18px;background:var(--or2);color:#a35a00}.sB .sy{background:#e6eefb;color:#1d5fa8}.sC .sy{background:#f3e8fb;color:#7a35a8}.sD .sy{background:#e0f5ef;color:#0b7a66}.pw{min-width:52px;padding:0}.wy .ex{font:700 28px Fredoka,sans-serif;color:var(--g9);margin-top:10px}.wy .ar .arn{font:800 16px Cairo,sans-serif;color:var(--g7)}.wy p{margin:4px 0 0}
+.pr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto;gap:8px;margin-top:9px}.pr button{font-size:24px;min-height:58px;font-weight:700}.pr .bt{width:56px;padding:0;background:var(--or2)}
+h3{font:600 22px Fredoka,sans-serif;color:var(--g7);margin:26px 0 4px}
+</style>
+<section id="story">
+<h2 id="sh"></h2><p class="ar" id="sha"></p>
+<div class="pl"><div class="stg"><video id="cs" playsinline preload="metadata" controlslist="nodownload" aria-label="Lesson video"></video><button class="ply" id="stp" aria-label="Play the video"></button></div></div>
+<h3>The sounds and their names</h3><p class="ar" style="margin:0">الاسم العلمي لكل صوت في الـ Phonetics.</p><div id="wy"></div>
+<h3>Tap and compare</h3><p class="ar" style="margin:0">دوس على الكلمة، أو زرار الإعادة عشان تسمع الاتنين ورا بعض.</p><div id="wl"></div>
+</section>
+
+<style>
+.ch{display:flex;gap:10px;align-items:flex-end;margin-top:14px}.ch img{width:72px;height:72px;flex:none}.ch.r{flex-direction:row-reverse}
+.ch button{flex:0 1 auto;max-width:86%;display:block;text-align:left;border-radius:22px;padding:13px 16px;font:600 22px/1.32 Fredoka,sans-serif;box-shadow:0 2px 0 var(--line)}.ch button small{display:block;font:700 14px Nunito,sans-serif;color:var(--mut)}.ch.r button{background:#e3f3e6}.ch button .ar{display:block;font-size:16px}
+</style>
+<section id="secret">
+<h2>A short conversation</h2><p class="ar" id="lg"></p>
+<div id="cl0"></div><p><button class="go" id="cp"><img src="../img/3d/speaker_high_volume.webp" alt="">Play the conversation</button></p>
+</section>
+
+
+
+
+
+<style>
+.tw{font:700 26px/1.35 Fredoka,sans-serif;color:var(--g9)}
+.sp3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.sp3 button{flex-direction:column;gap:2px;font-size:15px;background:var(--mint);color:var(--g7);padding:8px 2px}.sp3 img{width:38px;height:38px}
+.cnt{display:flex;align-items:center;gap:8px;margin-top:12px}.cnt button{width:48px;height:48px;padding:0;border-radius:50%;background:#e9efe9;font-size:18px}.cnt button.d{background:var(--g7);color:#fff}
+</style>
+<section id="twist">
+<h2>Tongue twisters</h2>
+<p class="ar">ابدأ بالسلحفاة. ما تنقلش للأسرع غير لما تقولها 3 مرات من غير غلط. النطق الصح أهم من السرعة.</p>
+<div id="tl"></div>
+</section>
+
+<style>
+.psg span{font:600 21px/1.65 Fredoka,sans-serif;color:var(--g9);border-radius:8px;padding:2px 3px;box-decoration-break:clone;-webkit-box-decoration-break:clone;transition:background .15s}
+.psg span.now{background:#dff0c4}
+.turn{min-height:58px;margin-top:12px;border-radius:16px;background:var(--mint);color:var(--g7);display:flex;align-items:center;justify-content:center;text-align:center;font:600 18px Fredoka,sans-serif;padding:8px;position:relative;overflow:hidden}
+.turn i{position:absolute;left:0;top:0;bottom:0;width:0;background:#f7d59b}.turn span{position:relative}
+</style>
+<section id="shadow">
+<h2>Shadow the stories</h2>
+<p class="ar">قطعتين كلهم أصوات الدرس. اختار قطعة وامشي بالترتيب: اسمع، بعدين ردد، بعدين اتكلم مع الصوت في نفس اللحظة.</p>
+<style>.tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}.tabs button{display:block;min-height:62px;font-size:17px;line-height:1.2;background:#fff;box-shadow:0 2px 0 var(--line);padding:8px}.tabs small{display:block;font:700 13px Nunito,sans-serif;opacity:.75}.tabs button[aria-pressed=true]{background:var(--g7);color:#fff}</style><div class="tabs" role="group" aria-label="Choose a story"></div><div class="card psg" id="pg"></div>
+<div class="turn" role="status"><i id="tb"></i><span id="tt">Choose a mode</span></div>
+<div class="sp3"><button id="m1"><img src="../img/3d/headphone.webp" alt="">1. Listen</button><button id="m2"><img src="../img/3d/repeat_button.webp" alt="">2. Repeat</button><button id="m3"><img src="../img/3d/speaking_head.webp" alt="">3. Shadow</button></div>
+<p><button class="go" id="torec"><img src="../img/3d/studio_microphone.webp" alt="">Now record yourself</button></p>
+</section>
+
+<style>
+.big{font:700 28px/1.35 Fredoka,sans-serif;color:var(--g9);min-height:84px;display:flex;align-items:center}
+.big>span{display:block}
+.live{display:flex;align-items:center;gap:10px;color:#b3261e;font:600 16px Fredoka,sans-serif}.live i{width:13px;height:13px;border-radius:50%;background:#d6332a;animation:bl 1s infinite alternate}@keyframes bl{to{opacity:.25}}
+.mtr{height:12px;border-radius:12px;background:#e5ece6;overflow:hidden;margin-top:10px}.mtr i{display:block;height:100%;width:0;background:var(--g5);transition:width .08s}
+.cmp{display:grid;gap:10px;margin-top:14px}
+.cmp button{justify-content:flex-start;min-height:62px;font-size:19px}.cmp .us{background:var(--mint);color:var(--g7)}.cmp .me{background:var(--or2);color:var(--ord)}
+.cmp canvas{flex:1;height:36px;width:80px}
+.warn{background:var(--or2);color:#5b3600;border-radius:18px;padding:14px;margin-top:14px}
+[hidden]{display:none!important}
+</style>
+<section id="record">
+<div id="r0"><h2>Record the story</h2>
+<p class="ar">هتقرا القطعة جملة ورا جملة. خلص الجملة ودوس Next. بعدها هنقارن نطقك بالنطق الأمريكي.</p>
+<div class="tabs" role="group" aria-label="Choose a story"></div><div class="card psg" id="pg2"></div>
+<p><button class="go" id="rs"><img src="../img/3d/studio_microphone.webp" alt="">Start recording</button></p>
+<div class="warn" id="rw" hidden role="alert"></div>
+<p style="color:var(--mut);font-size:14px">Your voice stays on this phone and is gone when you close the page.</p><p class="ar" style="font-size:14px">صوتك بيفضل على موبايلك بس، وبيتمسح لما تقفل الصفحة.</p></div>
+<div id="r1" hidden><div class="live"><i></i>Recording <span id="rn" style="margin-left:auto;color:var(--mut)"></span></div>
+<div class="card"><div class="big"><span id="rt"></span></div><div class="mtr"><i id="rm"></i></div></div>
+<p><button class="go" id="rx">Next sentence</button></p><p><button class="soft" id="rc" style="width:100%">Cancel</button></p></div>
+<div id="r2" hidden><h2>Let’s compare your accent</h2>
+<p class="ar" style="font-size:19px;color:var(--g7)">يلا نقارن نطقك بالنطق الأمريكي!</p>
+<div class="dots" id="cd"></div>
+<div class="card"><div class="big"><span id="ct"></span></div>
+<div class="cmp"><button class="us" id="cu"><img src="../img/3d/speaker_high_volume.webp" alt="">American<canvas id="wu"></canvas></button><button class="me" id="cm"><img src="../img/3d/headphone.webp" alt="">You<canvas id="wm"></canvas></button><button class="alt" id="cb" style="justify-content:center">Play both, one after the other</button></div>
+<p style="margin:14px 0 0" id="ch"></p><p class="ar" id="cha"></p></div>
+<div class="live" id="cl" hidden style="margin-top:12px"><i></i>Recording this sentence</div>
+<div class="row" style="margin-top:14px"><button class="soft" id="ca"><img src="../img/3d/repeat_button.webp" alt="">Try again</button><button class="go" id="cn" style="width:auto">Sounds close, next</button></div>
+<div class="warn" id="cw" hidden role="alert"></div></div>
+<div id="r3" hidden><div style="text-align:center"><img src="../img/chatty.png" alt="Chatty" style="height:210px;margin-top:8px"></div>
+<h2 style="text-align:center">You did it!</h2><p class="ar" style="text-align:center" id="fs"></p>
+<div class="card"><div class="cmp" style="margin:0"><button class="us" id="f1"><img src="../img/3d/speaker_high_volume.webp" alt="">American story</button><button class="me" id="f2"><img src="../img/3d/headphone.webp" alt="">My first try</button><button class="me" id="f3"><img src="../img/3d/star.webp" alt="">My latest try</button></div></div>
+<p><button class="go" id="other">Try the other story</button></p>
+<div class="card"><b class="f" style="font-size:20px;color:var(--g9)">Your task today</b><p style="margin:6px 0 0" id="tk1"></p><p class="ar" id="tk2"></p></div>
+<p><button class="soft" id="fr" style="width:100%"><img src="../img/3d/repeat_button.webp" alt="">Record again</button></p></div>
+</section>
+<style>
+.q{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}.q button{min-height:66px;font-size:20px;background:var(--mint)}.q button.ok{background:#cdebd6;box-shadow:0 0 0 3px var(--g7)}.q button.no{background:#fbe0dc}
+.dots{display:flex;gap:6px;margin-top:14px}.dots i{flex:1;height:8px;border-radius:8px;background:#dbe6dd}.dots i.d{background:var(--g5)}
+.fl{width:34px;height:23px;border-radius:5px;flex:none;box-shadow:0 0 0 1px rgba(0,0,0,.12)}.uk b{font:700 24px Fredoka,sans-serif;color:var(--g9)}.uk .row{margin:9px 0 6px}.uk p{margin:0}
+</style>
+<section id="ear">
+<h2>British or American?</h2><p class="ar">اسمع الكلمة وقول: دي اتنطقت بريتش ولا أمريكان؟</p>
+<div class="dots" id="ed"></div>
+<div class="card"><b class="f" style="font-size:34px;color:var(--g9)" id="ew"></b><button class="go" id="ea" style="min-height:66px;font-size:20px;margin-top:8px"><img src="../img/3d/speaker_high_volume.webp" alt="" style="width:34px;height:34px"><span id="eal">Play the word</span></button>
+<div class="q" id="eq"></div><p id="em" role="status" style="margin:12px 0 0;min-height:50px"></p></div>
+<h3>Hear the difference</h3><p class="ar" style="margin:0">قارن بين النطقين، كلمة كلمة.</p><div id="ul"></div>
+</section>
+</main>
+
+<style>
+footer{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 0 max(10px,env(safe-area-inset-bottom))}
+footer .wrap{display:flex;gap:10px}footer button{flex:1}
+</style>
+<footer id="ft"><div class="wrap"><button class="soft" id="bk">Back</button><button class="go" id="nx" style="flex:2">Next</button></div></footer>
+<script>
+{
+const NI={"clapper_board": "../img/3d/clapper_board.webp", "speech_balloon": "../img/3d/speech_balloon.webp", "turtle": "../img/3d/turtle.webp", "headphone": "../img/3d/headphone.webp", "studio_microphone": "../img/3d/studio_microphone.webp", "ear": "../img/3d/ear.webp"};
+const AV=L=>L,src=n=>`../audio/accent/${LS.id}/${n}.mp3?v=${LS.v}`;
+const $=i=>document.getElementById(i),fmt=t=>t.replace(/\[(.+?)\]/g,'<em>$1</em>').replace(/\{(.+?)\}/g,'<u>$1</u>').replace(/‹(.+?)›/g,'<i class="c">$1</i>').replace(/«(.+?)»/g,'<i class="d">$1</i>'),wait=m=>new Promise(r=>setTimeout(r,m));
+const STEPS=[['story','clapper_board','Sound'],['secret','speech_balloon','Talk'],['twist','turtle','Twisters'],['shadow','headphone','Shadow'],['record','studio_microphone','Compare'],['ear','ear','UK or US']];
+const L=LS,PS=L.ps;let X="p",{pas:P,off:OFF,hint:HINT}=PS[0];
+
+/* audio */
+let cur=null,tok=0;
+const stop=()=>{tok++;if(cur){cur.pause();cur.onended=null;cur=null}document.querySelectorAll('.on').forEach(e=>e.classList.remove('on'));document.querySelectorAll('.now').forEach(e=>e.classList.remove('now'))};
+const raw=(u,el,rate=1)=>new Promise(res=>{const a=new Audio(u);cur=a;a.playbackRate=rate;if(el)el.classList.add('on');const end=()=>{if(el)el.classList.remove('on');res()};a.onended=end;a.onerror=end;a.play().catch(end)});
+const play=(n,el,rate)=>{stop();return raw(src(n),el,rate)};
+
+/* navigation */
+let si=0;
+$('nav').innerHTML=STEPS.map(s=>`<a href="#${s[0]}"><img src="${NI[s[1]]}" alt="">${s[2]}</a>`).join('');
+const show=()=>{stop();mark(STEPS[Math.max(0,STEPS.findIndex(s=>'#'+s[0]===location.hash))][0]);if(mic.on)cancel();const i=STEPS.findIndex(s=>'#'+s[0]===location.hash);si=i<0?0:i;STEPS.forEach((s,k)=>{$(s[0]).classList.toggle('show',k===si);const a=$('nav').children[k];k===si?a.setAttribute('aria-current','step'):a.removeAttribute('aria-current')});const a=$('nav').children[si];$('nav').scrollLeft=a.offsetLeft-$('nav').offsetLeft-120;scrollTo(0,0);setTimeout(()=>scrollTo(0,0),60);$('bk').disabled=si===0;$('nx').hidden=si===STEPS.length-1;vd.pause()};
+const mark=k=>{try{parent.ACCENT.mark(LS.id,k)}catch(e){}};$('bkc').onclick=()=>{try{parent.go('accent')}catch(e){}};
+const go=i=>{location.hash=STEPS[Math.max(0,Math.min(STEPS.length-1,i))][0]};
+$('bk').onclick=()=>go(si-1);$('nx').onclick=()=>go(si+1);$('torec').onclick=()=>go(4);
+let ar=true;try{const q=localStorage.getItem('aa_ar');ar=q!==null?q!=='0':true}catch(e){}
+const setAr=()=>document.body.classList.toggle('noar',!ar);setAr();
+$('arb').onclick=()=>{ar=!ar;setAr();try{localStorage.setItem('aa_ar',ar?'1':'0')}catch(e){}};
+
+/* the lesson video */
+const vd=$('cs');vd.poster=`../img/accent-${LS.id}.jpg?v=${LS.v}`;vd.src=`../video/accent/${LS.id}.mp4?v=${LS.v}`;
+$('stp').onclick=()=>{stop();vd.play()};vd.onplay=()=>{stop();vd.controls=true;$('stp').hidden=true};vd.onended=()=>{mark('video');vd.controls=false;$('stp').hidden=false};
+$('wy').innerHTML=L.s.map(s=>`<div class="card wy s${s.k}"><div class="wh"><span class="sy">${s.sym}</span><div><b>${s.name}</b><small>${s.sci}</small></div><button class="soft pw" data-p="s${s.k}" aria-label="Play ${s.w}"><img src="../img/3d/speaker_high_volume.webp" alt=""></button></div><p class="ex">${fmt(s.hl)}</p><p>${s.tip}</p><p class="ar"><b class="arn">${s.nar}.</b> ${s.tipar}. بيتكتب غالبًا: ${s.spell}.</p></div>`).join('')+`<div class="card wy"><b>${L.why3.b}</b><p>${L.why3.t}</p><p class="ar">${L.why3.ar}</p></div>`;
+$('lt').textContent=L.title;$('ln').textContent='American Accent · Lesson '+L.n;$('sh').textContent=L.h;$('sha').textContent=L.har;$('lg').textContent=L.legend;$('tk1').textContent=L.task;$('tk2').textContent=L.taskar;
+/* conversation */
+$('cl0').innerHTML=L.chat.map((c,i)=>`<div class="ch ${c.w==='man'?'':'r'}"><button data-p="c${i}"><small>${c.n}</small>${fmt(c.t)}<span class="ar">${c.ar}</span></button></div>`).join('');
+$('cp').onclick=async()=>{stop();const t=tok;for(let i=0;i<L.chat.length;i++){await raw(src('c'+i),$('cl0').children[i].querySelector('button'));if(t!==tok)return;await wait(350);if(t!==tok)return}};
+/* British or American */
+const FL=['<svg class="fl" viewBox="0 0 34 23" aria-hidden="true"><path fill="#fff" d="M0 0h34v23H0z"/><path stroke="#c8102e" stroke-width="1.8" d="M0 1h34M0 4.5h34M0 8h34M0 11.5h34M0 15h34M0 18.5h34M0 22h34"/><path fill="#1f3f86" d="M0 0h15v12.4H0z"/></svg>American','<svg class="fl" viewBox="0 0 34 23" aria-hidden="true"><path fill="#1f3f86" d="M0 0h34v23H0z"/><path stroke="#fff" stroke-width="4.6" d="m0 0 34 23M34 0 0 23"/><path stroke="#c8102e" stroke-width="1.6" d="m0 0 34 23M34 0 0 23"/><path stroke="#fff" stroke-width="7.4" d="M17 0v23M0 11.5h34"/><path stroke="#c8102e" stroke-width="4.2" d="M17 0v23M0 11.5h34"/></svg>British'];
+let ei=0,eok=0,lock=false;const drawE=()=>{lock=false;const end=ei>=L.quiz.length;$('ed').innerHTML=L.quiz.map((_,k)=>`<i class="${k<ei?'d':''}"></i>`).join('');$('eal').textContent=end?'Start again':'Play the word';$('eq').innerHTML='';if(end){$('ew').textContent=eok+' of '+L.quiz.length;$('em').textContent=eok===L.quiz.length?'Perfect ear!':'Good work. Compare the words below, then try again.';return}const[u,a]=L.quiz[ei];$('ew').textContent=L.uk[u][0];$('em').textContent='';FL.forEach((f,k)=>{const b=document.createElement('button');b.innerHTML=f;b.onclick=async()=>{if(lock)return;lock=true;const ok=k===a;if(ok)eok++;b.classList.add(ok?'ok':'no');$('eq').children[a].classList.add('ok');$('em').textContent=(ok?'Yes! ':'Not this time. ')+L.uk[u][3];await wait(ok?1500:2600);ei++;drawE()};$('eq').append(b)})};
+$('ea').onclick=()=>{if(ei>=L.quiz.length){ei=0;eok=0;drawE()}else play('u'+L.quiz[ei][0]+'ab'[L.quiz[ei][1]],$('ea'))};drawE();
+$('ul').innerHTML=L.uk.map((u,i)=>`<div class="card uk"><b>${u[0]}</b><div class="row"><button class="soft" data-p="u${i}a">${FL[0]}</button><button style="background:#e6eefb" data-p="u${i}b">${FL[1]}</button></div><p>${u[3]}</p><p class="ar">${u[4]}</p></div>`).join('');
+
+/* words */
+$('wl').innerHTML=L.pairs.map((p,i)=>`<div class="pr"><button data-p="w${i}a"><span>${fmt(p[0])}</span></button><button data-p="w${i}b"><span>${fmt(p[1])}</span></button><button class="bt" data-b="${i}" aria-label="Play both"><img src="../img/3d/repeat_button.webp" alt=""></button></div>`).join('');
+$('wl').addEventListener('click',async e=>{const b=e.target.closest('[data-b]');if(!b)return;stop();const t=tok,r=b.parentNode.children;await raw(src('w'+b.dataset.b+'a'),r[0]);await wait(200);if(t===tok)await raw(src('w'+b.dataset.b+'b'),r[1])});
+
+/* twisters */
+$('tl').innerHTML=L.tw.map((t,i)=>`<div class="card"><div class="tw">${fmt(t)}</div><div class="sp3"><button data-p="t${i}a"><img src="../img/3d/turtle.webp" alt="">Slow</button><button data-p="t${i}b"><img src="../img/3d/person_walking.webp" alt="">Normal</button><button data-p="t${i}c"><img src="../img/3d/rocket.webp" alt="">Fast</button></div><div class="cnt">I said it:${[1,2,3].map(n=>`<button class="ct" aria-pressed="false" aria-label="Time ${n}">${n}</button>`).join('')}</div></div>`).join('');
+document.addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)play(b.dataset.p,b);const c=e.target.closest('.ct');if(c)c.setAttribute('aria-pressed',c.classList.toggle('d'))});
+
+/* shadow */
+const psg=()=>{const pas=P.map((t,i)=>`<span data-s="${i}">${fmt(t)}</span>`).join(' ');$('pg').innerHTML=pas;$('pg2').innerHTML=pas};psg();
+const say=t=>$('tt').textContent=t,lit=i=>[...$('pg').children].forEach((s,k)=>s.classList.toggle('now',k===i));
+const whole=async(rate,b,msg)=>{stop();const t=tok;say(msg);const a=new Audio(src(X+'all'));cur=a;a.playbackRate=rate;b.classList.add('on');a.ontimeupdate=()=>{const n=a.currentTime;let k=OFF.findIndex(o=>n<o[1]+.12);lit(k)};await new Promise(r=>{a.onended=r;a.onerror=r;a.play().catch(r)});if(t===tok){lit(-1);b.classList.remove('on');say('Done. Try the next mode.')}};
+$('m1').onclick=()=>whole(1,$('m1'),'Just listen');
+$('m3').onclick=async()=>{stop();const t=tok;$('m3').classList.add('on');for(const n of['3','2','1']){say('Speak with the voice in '+n);await wait(700);if(t!==tok)return}whole(.9,$('m3'),'Speak at the same time!')};
+$('m2').onclick=async()=>{stop();const t=tok,b=$('m2');for(let i=0;i<5;i++){if(t!==tok)return;b.classList.add('on');lit(i);say('Listen');await raw(src(X+i));if(t!==tok)return;b.classList.add('on');say('Your turn!');const d=(OFF[i][1]-OFF[i][0])*1500+900,bar=$('tb');bar.style.transition='none';bar.style.width='0';bar.offsetWidth;bar.style.transition=`width ${d}ms linear`;bar.style.width='100%';await wait(d);bar.style.transition='none';bar.style.width='0'}if(t===tok){lit(-1);b.classList.remove('on');say('Great! Now try Shadow.')}};
+
+/* microphone: raw sound, cut per sentence */
+const mic={on:false,b:[],async start(meter){const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:true,autoGainControl:true}});this.s=s;const C=self.AudioContext||self.webkitAudioContext;this.c=new C();await this.c.resume();this.r=this.c.sampleRate;this.b=[];const src=this.c.createMediaStreamSource(s),p=this.c.createScriptProcessor(4096,1,1);this.p=p;p.onaudioprocess=e=>{const d=e.inputBuffer.getChannelData(0);this.b.push(new Float32Array(d));let m=0;for(const v of d)m=Math.max(m,Math.abs(v));meter.style.width=Math.min(100,m*160)+'%'};src.connect(p);p.connect(this.c.destination);this.on=true},cut(){const n=this.b.reduce((a,x)=>a+x.length,0),o=new Float32Array(n);let k=0;for(const x of this.b){o.set(x,k);k+=x.length}this.b=[];return clean(o,this.r)},stop(){this.on=false;if(this.p)this.p.onaudioprocess=null;this.s?.getTracks().forEach(t=>t.stop());this.c?.close().catch(()=>{})}};
+const clean=(a,r)=>{let pk=0;for(const v of a)pk=Math.max(pk,Math.abs(v));const th=Math.max(pk*.07,.004);let i=0,j=a.length-1;while(i<j&&Math.abs(a[i])<th)i++;while(j>i&&Math.abs(a[j])<th)j--;const pad=r*.12|0,o=a.slice(Math.max(0,i-pad),Math.min(a.length,j+pad));const g=pk>.01?Math.min(8,.85/pk):1;for(let k=0;k<o.length;k++)o[k]*=g;return{d:o,r,ok:pk>.02&&o.length>r*.35,u:wav([o],r)}};
+const wav=(parts,r)=>{const n=parts.reduce((a,x)=>a+x.length,0),b=new DataView(new ArrayBuffer(44+n*2)),w=(o,s)=>[...s].forEach((c,i)=>b.setUint8(o+i,c.charCodeAt(0)));w(0,'RIFF');b.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');b.setUint32(16,16,true);b.setUint16(20,1,true);b.setUint16(22,1,true);b.setUint32(24,r,true);b.setUint32(28,r*2,true);b.setUint16(32,2,true);b.setUint16(34,16,true);w(36,'data');b.setUint32(40,n*2,true);let o=44;for(const x of parts)for(const v of x){b.setInt16(o,Math.max(-1,Math.min(1,v))*32767,true);o+=2}return URL.createObjectURL(new Blob([b.buffer],{type:'audio/wav'}))};
+
+/* record and compare */
+let first=[],best=[],ri=0,ci=0,tries=0;
+const view=n=>{for(let k=0;k<4;k++)$('r'+k).hidden=k!==n;$('ft').hidden=n===1;scrollTo(0,0)};
+const micErr=(e,box)=>{box.hidden=false;box.innerHTML=(e&&e.name==='NotFoundError')?'No microphone was found on this device.':'The microphone is not available here. Open this lesson in Chrome and allow the microphone.<p class="ar" style="color:#5b3600">المايك مش شغال هنا. افتح لينك الدرس من متصفح Chrome، ووافق على استخدام المايك.</p>'};
+const cancel=()=>{mic.stop();$('cl').hidden=true;$('ca').lastChild.textContent='Try again';if(!$('r1').hidden)view(0)};
+const drawR=()=>{$('rt').innerHTML=fmt(P[ri]);$('rn').textContent=`${ri+1} of 5`;$('rx').textContent=ri<4?'Next sentence':'Finish'};
+$('rs').onclick=async()=>{stop();$('rw').hidden=true;$('rs').disabled=true;try{await mic.start($('rm'));ri=0;first=[];tries=0;drawR();view(1)}catch(e){micErr(e,$('rw'))}$('rs').disabled=false};
+$('rc').onclick=cancel;
+$('rx').onclick=async()=>{$('rx').disabled=true;await wait(220);const c=mic.cut();$('rx').disabled=false;if(!c.ok){$('rt').innerHTML=fmt(P[ri])+'<br><small style="font:700 16px Nunito;color:#b3261e">We could not hear you. Say it again, a bit louder.</small>';return}first[ri]=c;if(++ri<5)drawR();else{mic.stop();best=[...first];ci=0;view(2);drawC()}};
+const wave=(cv,d,col)=>{const w=cv.width=cv.clientWidth*2||160,h=cv.height=72,x=cv.getContext('2d'),n=Math.floor(w/9);let mx=0;const v=[];for(let i=0;i<n;i++){let m=0;const a=Math.floor(i*d.length/n),b=Math.floor((i+1)*d.length/n);for(let k=a;k<b;k+=4)m=Math.max(m,Math.abs(d[k]));v.push(m);mx=Math.max(mx,m)}x.fillStyle=col;v.forEach((m,i)=>{const q=Math.max(4,m/(mx||1)*h);x.fillRect(i*9,(h-q)/2,5,q)})};
+const dec={};const model=async i=>{const z=X+i;if(!dec[z]){const C=self.OfflineAudioContext||self.webkitOfflineAudioContext,b=await(await fetch(src(X+i))).arrayBuffer();dec[z]=(await new C(1,24000,24000).decodeAudioData(b)).getChannelData(0)}return dec[z]};
+const drawC=async()=>{const i=ci;$('cw').hidden=true;$('cd').innerHTML=P.map((_,k)=>`<i class="${k<=ci?'d':''}"></i>`).join('');$('ct').innerHTML=fmt(P[i]);$('ch').textContent=HINT[i][0];$('cha').textContent=HINT[i][1];$('cn').textContent=i<4?'Sounds close, next':'Sounds close, finish';wave($('wm'),best[i].d,'#d98718');try{const m=await model(i);if(i===ci)wave($('wu'),m,'#3A9A5B')}catch(e){}};
+$('cu').onclick=()=>play(X+ci,$('cu'));$('cm').onclick=()=>{stop();raw(best[ci].u,$('cm'))};
+$('cb').onclick=async()=>{stop();const t=tok;await raw(src(X+ci),$('cu'));await wait(250);if(t===tok)await raw(best[ci].u,$('cm'))};
+$('ca').onclick=async()=>{const lab=x=>$('ca').lastChild.textContent=x;if(mic.on){await wait(200);const c=mic.cut();mic.stop();$('cl').hidden=true;lab('Try again');if(!c.ok){$('cw').hidden=false;$('cw').textContent='We could not hear you. Try once more, a bit louder.';return}best[ci]=c;tries++;await drawC();$('cb').click();return}stop();$('cw').hidden=true;try{await mic.start($('rm'));$('cl').hidden=false;lab('Stop')}catch(e){micErr(e,$('cw'))}};
+$('cn').onclick=()=>{stop();if(mic.on)$('ca').click();else if(ci<4){ci++;drawC()}else{mark('done');view(3);$('fs').textContent=tries?`قارنت 5 جمل وعدت ${tries} مرة. اسمع الفرق بين أول تسجيل وآخر تسجيل!`:'قارنت الـ 5 جمل. اسمع القصة كلها بصوتك!'}};
+const joined=l=>{const r=l[0].r,g=new Float32Array(r*.25|0);return wav(l.flatMap(c=>[c.d,g]),r)};
+$('f1').onclick=()=>play(X+'all',$('f1'));$('f2').onclick=()=>{stop();raw(joined(first),$('f2'))};$('f3').onclick=()=>{stop();raw(joined(best),$('f3'))};$('fr').onclick=()=>{stop();view(0)};
+const pick=k=>{stop();if(mic.on)cancel();X='pq'[k];({pas:P,off:OFF,hint:HINT}=PS[k]);psg();say('Choose a mode');for(const b of['m1','m2','m3'])$(b).classList.remove('on');first=[];best=[];ri=ci=tries=0;view(0);$('ft').hidden=false;document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.k===k))};
+document.querySelectorAll('.tabs').forEach(t=>t.innerHTML=PS.map((p,k)=>`<button data-k="${k}" aria-pressed="${!k}"><small>Story ${k+1}</small>${p.n}</button>`).join(''));
+document.addEventListener('click',e=>{const b=e.target.closest('.tabs button');if(b)pick(+b.dataset.k)});
+$('other').onclick=()=>{pick(X==='p'?1:0);go(3)};
+addEventListener('hashchange',show);show();
+}
+</script>
+</body>
+</html>
