@@ -53,13 +53,13 @@ const clip=(l,f)=>`../audio/accent/${l}/${f}.mp3?v=${T.v}`;
 /* bank: pairs {l,n,a:[word,ipa,file],b:[...]}, sounds {l,sym,name,yes,no:[2]}, uk {l,w,us,gb,i} */
 const make=()=>{const by={};T.pairs.forEach(p=>(by[p.l]=by[p.l]||[]).push(p));const q=[],used=new Set();
  Object.values(by).forEach(ps=>{const p=pick(ps,1)[0];used.add(p);const o=[p.a,p.b],k=Math.random()<.5?0:1;q.push({t:'hear',l:p.l,o,k,f:o[k][2]})});
- pick(T.pairs.filter(p=>!used.has(p)),5).forEach(p=>{const o=[p.a,p.b],k=Math.random()<.5?0:1;q.push({t:'read',l:p.l,o,k,f:o[k][2]})});
+ pick(T.pairs.filter(p=>!used.has(p)&&p.a[1]!==p.b[1]),5).forEach(p=>{const o=[p.a,p.b],k=Math.random()<.5?0:1;q.push({t:'read',l:p.l,o,k,f:o[k][2]})});
  pick(T.sounds,3).forEach(s=>{const o=sh([s.yes,...s.no]);q.push({t:'sound',l:s.l,s,o,k:o.indexOf(s.yes),f:s.yes[2]})});
  pick(T.uk,3).forEach(u=>{const k=Math.random()<.5?0:1;q.push({t:'uk',l:u.l,u,o:[['American',''],['British','']],k,f:'u'+u.i+'ab'[k]})});return sh(q)};
 const show=()=>{stop();const q=Q[i];$('pb').style.width=i/Q.length*100+'%';$('fb').hidden=$('nx').hidden=true;$('fb').className='';
- $('qt').textContent={hear:'Which word do you hear?',read:'Read it. Which word is it?',sound:`Which word has the ${q.s?q.s.name:''} sound?`,uk:q.u?`“${q.u.w}”: British or American?`:''}[q.t];
- $('qa').textContent={hear:'اسمع الكلمة، واختار اللي سمعته.',read:'اقرا الترانسكريبشن، واختار الكلمة.',sound:'اختار الكلمة اللي فيها الصوت ده.',uk:'اسمع الكلمة. اتنطقت بريتش ولا أمريكان؟'}[q.t];
- $('qs').hidden=q.t!=='read'&&q.t!=='sound';$('qs').textContent=q.t==='read'?`/${q.o[q.k][1]}/`:q.s?q.s.sym:'';$('pl').hidden=q.t==='read'||q.t==='sound';
+ $('qt').textContent={hear:T.ph?'Which one do you hear?':'Which word do you hear?',read:T.ph?'Read it. Which one is it?':'Read it. Which word is it?',sound:T.ph?`Which one has ${q.s?q.s.name:''}?`:`Which word has the ${q.s?q.s.name:''} sound?`,uk:q.u?`“${q.u.w}”: British or American?`:''}[q.t];
+ $('qa').textContent={hear:'اسمع الكلمة، واختار اللي سمعته.',read:'اقرا الترانسكريبشن، واختار الكلمة.',sound:T.ph?'اختار الجملة اللي بيحصل فيها ده.':'اختار الكلمة اللي فيها الصوت ده.',uk:'اسمع الكلمة. اتنطقت بريتش ولا أمريكان؟'}[q.t];
+ $('qs').hidden=q.t!=='read'&&!(q.t==='sound'&&q.s.sym);$('qs').textContent=q.t==='read'?`/${q.o[q.k][1]}/`:q.s?q.s.sym:'';$('pl').hidden=q.t==='read'||q.t==='sound';
  $('op').innerHTML='';q.o.forEach((o,k)=>{const b=document.createElement('button');b.innerHTML=`<span>${o[0]}</span>${q.t==='hear'?`<span class="ipa">/${o[1]}/</span>`:''}`;b.onclick=()=>ans(k);$('op').append(b)});scrollTo(0,0);if(!$('pl').hidden)raw(clip(q.l,q.f),$('pl'))};
 $('pl').onclick=()=>{stop();raw(clip(Q[i].l,Q[i].f),$('pl'))};
 const ans=async k=>{const q=Q[i];if(!$('nx').hidden)return;const g=k===q.k;stop();if(g)ok++;else miss.push(q);const B=$('op').children;B[k].className=g?'ok':'no';B[q.k].className='ok';[...B].forEach(b=>b.disabled=true);

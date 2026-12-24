@@ -30,7 +30,17 @@ const LEV=[
   {id:'l2-08',t:'Consonant Clusters',ph:'/sp/ /str/ /sk/',w:'speak, street, school',ic:'speaking_head',c:'te',v:'fd781d10'},
   {id:'l2-09',t:'Word Stress',ph:'●○ ○●',w:'REcord, reCORD',ic:'studio_microphone',c:'or',v:'35393e5b'},
   {id:'l2-10',t:'Level 2 Test',ph:'',w:'20 questions on the whole level',ic:'trophy',c:'bl',test:1,v:'a6bac0e8'}]},
- {n:3,en:'Flow',ar:'الكلام المتوصل والريتم',soon:'gonna, wanna, linking…'},
+ {n:3,en:'Flow',ar:'الكلام المتوصل والريتم',ls:[
+  {id:'l3-01',t:'Consonant Linking',ph:'/n‿æ/ /ɾ‿ʌ/ /t‿t/',w:'an apple, get up, hot tea',ic:'red_apple',c:'or',v:'d8a132d2'},
+  {id:'l3-02',t:'Linking Y and Linking W',ph:'/ʲ/ /ʷ/',w:'see it, go out',ic:'eyes',c:'bl',v:'6447a811'},
+  {id:'l3-03',t:'Gonna, Wanna and Gotta',ph:'/ˈɡʌnə/ /ˈwɑnə/ /ˈɡɑɾə/',w:'going to, want to, got to',ic:'rocket',c:'pu',v:'7879c755'},
+  {id:'l3-04',t:'Weak Forms',ph:'/tə/ /fɚ/ /ən/ /əv/',w:'to, for, and, of',ic:'hamburger',c:'te',v:'c23e84fc'},
+  {id:'l3-05',t:'Can and Can’t',ph:'/kən/ /kænt̚/',w:'I can go, I can’t go',ic:'thumbs_up',c:'or',v:'f59e43a9'},
+  {id:'l3-06',t:'Yod Coalescence',ph:'/dʒ/ /tʃ/ /ʃ/',w:'did you, don’t you, miss you',ic:'thinking_face',c:'bl',v:'5ef97fc2'},
+  {id:'l3-07',t:'H-Dropping',ph:'/ɪm/ /h/',w:'tell him, go home',ic:'speaking_head',c:'pu',v:'1dfc5973'},
+  {id:'l3-08',t:'Sentence Stress',ph:'● ⬤  ⬤ •',w:'call Sam, call him',ic:'telephone_receiver',c:'te',v:'431facd8'},
+  {id:'l3-09',t:'Falling and Rising Intonation',ph:'↘ ↗',w:'It’s ready. It’s ready?',ic:'chart_increasing',c:'or',v:'da861c45'},
+  {id:'l3-10',t:'Level 3 Test',ph:'',w:'20 questions on the whole level',ic:'trophy',c:'bl',test:1,v:'223e0f01'}]},
  {n:4,en:'Hero',ar:'مواقف حقيقية بأكسنت كامل',soon:'interviews, travel, stories…'}];
 const STEPS=['story','secret','twist','shadow','record','ear'];
 const ALL=()=>LEV.flatMap(v=>(v.ls||[]).filter(l=>l.v)),find=id=>ALL().findIndex(l=>l.id===id);
