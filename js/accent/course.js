@@ -41,7 +41,17 @@ const LEV=[
   {id:'l3-08',t:'Sentence Stress',ph:'● ⬤  ⬤ •',w:'call Sam, call him',ic:'telephone_receiver',c:'te',v:'431facd8'},
   {id:'l3-09',t:'Falling and Rising Intonation',ph:'↘ ↗',w:'It’s ready. It’s ready?',ic:'chart_increasing',c:'or',v:'da861c45'},
   {id:'l3-10',t:'Level 3 Test',ph:'',w:'20 questions on the whole level',ic:'trophy',c:'bl',test:1,v:'223e0f01'}]},
- {n:4,en:'Hero',ar:'مواقف حقيقية بأكسنت كامل',soon:'interviews, travel, stories…'}];
+ {n:4,en:'Hero',ar:'مواقف حقيقية بأكسنت كامل',ls:[
+  {id:'l4-01',t:'Contractions',ph:'/aɪl/ /aɪd/ /aɪv/',w:'At a restaurant: I’ll, I’d, I’ve',ic:'credit_card',c:'or',v:'cd5865c8'},
+  {id:'l4-02',t:'Modal Reductions',ph:'/ˈʃʊdəv/ /ˈʃʊdəntəv/',w:'Telling a story: should’ve',ic:'bus',c:'bl',v:'c63ff4d2'},
+  {id:'l4-03',t:'Question Reductions',ph:'/ˈwʌɾəjə/ /ˈwʌtʃə/',w:'Small talk: whaddaya, whatcha',ic:'waving_hand',c:'pu',v:'f3588343'},
+  {id:'l4-04',t:'Nasal Assimilation',ph:'/m/ /ŋ/',w:'A job interview: in Paris, in Canada',ic:'briefcase',c:'te',v:'0b18eafa'},
+  {id:'l4-05',t:'Number Stress',ph:'○● ●○',w:'At the airport: thirteen, thirty',ic:'airplane',c:'or',v:'fcf2a2b0'},
+  {id:'l4-06',t:'Compound Stress',ph:'●○ ○●',w:'In the city: greenhouse, green house',ic:'house',c:'bl',v:'68743349'},
+  {id:'l4-07',t:'Contrastive Stress',ph:'• ⬤  ⬤ •',w:'Shopping: I want TEA',ic:'shopping_bags',c:'pu',v:'5e7ee3ce'},
+  {id:'l4-08',t:'Thought Groups',ph:'⬤⬤ | ⬤',w:'On the phone: where to pause',ic:'mobile_phone',c:'te',v:'f8098d11'},
+  {id:'l4-09',t:'Tag Questions',ph:'↘ ↗',w:'Real talk: It’s good, isn’t it?',ic:'speech_balloon',c:'or',v:'bb1a5a97'},
+  {id:'l4-10',t:'Level 4 Test',ph:'',w:'20 questions on the whole level',ic:'trophy',c:'bl',test:1,v:'31441c89'}]}];
 const STEPS=['story','secret','twist','shadow','record','ear'];
 const ALL=()=>LEV.flatMap(v=>(v.ls||[]).filter(l=>l.v)),find=id=>ALL().findIndex(l=>l.id===id);
 const lvN=id=>+id[1],has=n=>(LEV[n-1].ls||[]).some(l=>l.v),isOpen=n=>hasLevel('accent'+n);
