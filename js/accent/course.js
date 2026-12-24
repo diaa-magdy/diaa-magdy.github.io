@@ -19,7 +19,17 @@ const LEV=[
   {id:'l1-08',t:'Diphthongs',ph:'/oʊ/ /eɪ/ /aɪ/ /aʊ/ /ɔɪ/',w:'go, day, my, now, boy',ic:'boy',c:'te',v:'56258f83'},
   {id:'l1-09',t:'Fricatives, Affricates and Nasal NG',ph:'/ʃ/ /tʃ/ /dʒ/ /ŋ/',w:'she, chair, job, sing',ic:'chair',c:'or',v:'5571940b'},
   {id:'l1-10',t:'Level 1 Test',ph:'',w:'20 questions on all the sounds',ic:'trophy',c:'bl',test:1,v:'eff7fd03'}]},
- {n:2,en:'Builder',ar:'نطق الكلمات الأمريكي',soon:'red, car, water, city…'},
+ {n:2,en:'Builder',ar:'نطق الكلمات الأمريكي',ls:[
+  {id:'l2-01',t:'The American R',ph:'/r/ /ɝ/ /ɚ/',w:'red, bird, teacher',ic:'red_heart',c:'or',v:'4d533a42'},
+  {id:'l2-02',t:'R-colored Vowels',ph:'/ɑr/ /ɔr/ /ɛr/ /ɪr/',w:'car, four, chair, ear',ic:'automobile',c:'bl',v:'f2d76261'},
+  {id:'l2-03',t:'Flap T and True T',ph:'/ɾ/ /t/',w:'water, city, ten',ic:'droplet',c:'pu',v:'e40d95ac'},
+  {id:'l2-04',t:'Held T, Glottal T and Silent T',ph:'/t̚/ /ʔ/ /n/',w:'hot, button, twenty',ic:'fire',c:'te',v:'67d8b8c9'},
+  {id:'l2-05',t:'Light L and Dark L',ph:'/l/ /ɫ/',w:'light, ball',ic:'light_bulb',c:'or',v:'3bec21d3'},
+  {id:'l2-06',t:'The -ED Endings',ph:'/t/ /d/ /ɪd/',w:'worked, played, wanted',ic:'laptop',c:'bl',v:'7c73333b'},
+  {id:'l2-07',t:'The -S Endings',ph:'/s/ /z/ /ɪz/',w:'cats, dogs, buses',ic:'cat',c:'pu',v:'4ef45704'},
+  {id:'l2-08',t:'Consonant Clusters',ph:'/sp/ /str/ /sk/',w:'speak, street, school',ic:'speaking_head',c:'te',v:'fd781d10'},
+  {id:'l2-09',t:'Word Stress',ph:'●○ ○●',w:'REcord, reCORD',ic:'studio_microphone',c:'or',v:'35393e5b'},
+  {id:'l2-10',t:'Level 2 Test',ph:'',w:'20 questions on the whole level',ic:'trophy',c:'bl',test:1,v:'a6bac0e8'}]},
  {n:3,en:'Flow',ar:'الكلام المتوصل والريتم',soon:'gonna, wanna, linking…'},
  {n:4,en:'Hero',ar:'مواقف حقيقية بأكسنت كامل',soon:'interviews, travel, stories…'}];
 const STEPS=['story','secret','twist','shadow','record','ear'];
@@ -43,12 +53,12 @@ function course(){const ready=ALL().filter(l=>isOpen(lvN(l.id))),nx=ready.find(l
    <section class="ac-hero"><div><span class="ac-k">American Accent</span><h1>From zero to hero</h1><p class="ar">كورس الأمريكان أكسنت المكثف: اتفرج، اسمع، قلّد، وقارن نطقك بالنطق الأمريكي.</p>
      ${nx?`<a class="btn b-lime" href="#accent/${nx.id}">${pctL(nx.id)?'Continue':'Start'} Lesson ${+nx.id.slice(3)}</a>`:''}</div><img src="img/3d/studio_microphone.webp" alt=""></section>
    ${LEV.map(v=>`<section class="ac-lev"><h2><span>Level ${v.n}</span> ${v.en}</h2><p class="ar">${v.ar}</p>
-     ${!isOpen(v.n)?`<button class="ac-l off ac-lock" onclick="ACCENT.locked(${v.n})"><b>🔒</b><div><strong>${v.soon||'10 lessons'}</strong><span class="ar">المستوى ده باشتراك</span></div><em>${has(v.n)?(live()?'Subscribe':'Locked'):'Soon'}</em></button>`:v.ls?`<div class="ac-list">${v.ls.map((l,i)=>{const p=l.v?pctL(l.id):0,in_=`<span class="ac-ic ${l.c}"><img src="img/3d/${l.ic}.webp" alt=""><b>${i+1}</b></span><div><strong>${l.t}</strong>${l.ph?`<span class="ac-ph">${l.ph}</span>`:''}<span class="ac-w">${l.w}</span>${l.v?`<i class="ac-bar"><i style="width:${p}%"></i></i>`:''}</div><em>${!l.v?'Soon':p>=100?'Done':p?p+'%':'Open'}</em>`;return l.v?`<a class="ac-l" href="#accent/${l.id}">${in_}</a>`:`<div class="ac-l off">${in_}</div>`;}).join('')}</div>`:`<div class="ac-l off"><b>10</b><div><strong>${v.soon}</strong><span class="ar">10 دروس جايين قريب</span></div><em>Soon</em></div>`}</section>`).join('')}
+     ${!isOpen(v.n)&&has(v.n)?`<div class="ac-list">${v.ls.map((l,i)=>`<button class="ac-l off ac-lock" onclick="ACCENT.locked(${v.n})"><span class="ac-ic ${l.c}"><img src="img/3d/${l.ic}.webp" alt=""><b>${i+1}</b></span><div><strong>${l.t}</strong>${l.ph?`<span class="ac-ph">${l.ph}</span>`:''}<span class="ac-w">${l.w}</span></div><em aria-label="Locked">🔒</em></button>`).join('')}</div>`:!isOpen(v.n)?`<button class="ac-l off ac-lock" onclick="ACCENT.locked(${v.n})"><b>🔒</b><div><strong>${v.soon||'10 lessons'}</strong><span class="ar">المستوى ده باشتراك</span></div><em>${has(v.n)?(live()?'Subscribe':'Locked'):'Soon'}</em></button>`:v.ls?`<div class="ac-list">${v.ls.map((l,i)=>{const p=l.v?pctL(l.id):0,in_=`<span class="ac-ic ${l.c}"><img src="img/3d/${l.ic}.webp" alt=""><b>${i+1}</b></span><div><strong>${l.t}</strong>${l.ph?`<span class="ac-ph">${l.ph}</span>`:''}<span class="ac-w">${l.w}</span>${l.v?`<i class="ac-bar"><i style="width:${p}%"></i></i>`:''}</div><em>${!l.v?'Soon':p>=100?'Done':p?p+'%':'Open'}</em>`;return l.v?`<a class="ac-l" href="#accent/${l.id}">${in_}</a>`:`<div class="ac-l off">${in_}</div>`;}).join('')}</div>`:`<div class="ac-l off"><b>10</b><div><strong>${v.soon}</strong><span class="ar">10 دروس جايين قريب</span></div><em>Soon</em></div>`}</section>`).join('')}
    <div class="foot">Lingo Planet · Diaa Magdy — Speak more · Learn better · Grow further</div></main>`;updateProg();scrollTo(0,0);}
 /* card on the home page */
 function card(){const st=any()?{on:true}:{expired:LEV.some(v=>lvState(PROFILE,'accent'+v.n).expired)},t=st.on?'Open · Start the course':st.expired?'Expired · Renew':live()?'Subscribe to open':'Coming soon · قريبًا';
   return `<a class="gr-course ac-card" href="#accent"><img src="img/3d/studio_microphone.webp" alt=""><div><h3>American Accent</h3><p class="ar">كورس الأمريكان أكسنت المكثف — From zero to hero</p><span class="gr-cbadge ${st.on?'on':''}">${t}</span></div></a>`;}
 function locked(n=1){if(live()&&has(n))return subscribe('accent'+n);toast(!any()?'🎙️ كورس الأمريكان أكسنت نازل قريب جدًا':has(n)?'🔒 المستوى ده باشتراك. كلّم الأدمن':'🎙️ المستوى ده نازل قريب، وهيبقى باشتراك');}
 function adminRow(s){const g=((s||{}).prog||{}).accent||{};return `<div class="mini-prog">${ALL().filter(l=>lvState(s,'accent'+lvN(l.id)).on).map(l=>`<span>Accent ${lvN(l.id)} · L${+l.id.slice(3)} ${Math.round(STEPS.filter(k=>(g[l.id]||{})[k]).length/STEPS.length*100)}%</span>`).join('')}</div>`;}
-window.ACCENT={any,has,view,card,mark,locked,live,adminRow};
+window.ACCENT={next:n=>LEV[n]&&has(n+1)?{n:n+1,open:isOpen(n+1),en:LEV[n].en,ar:LEV[n].ar,ls:LEV[n].ls.filter(l=>!l.test).slice(0,4).map(l=>l.t)}:null,any,has,view,card,mark,locked,live,adminRow};
 })();
