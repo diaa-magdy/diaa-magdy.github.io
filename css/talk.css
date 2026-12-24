@@ -17,3 +17,14 @@
 .tk-head .num{font-family:Fredoka,sans-serif;font-weight:700;color:var(--g5);font-size:14px;letter-spacing:1px}
 .tk-head h2{margin:0;color:var(--g9);font-size:26px}
 .tk-head .ar{color:var(--mut);font-weight:700}
+
+/* challenge board: all 30 days fit in one phone screenshot, a big tick on each finished day */
+.tk-board{background:#fff;border:2px solid var(--line);border-radius:22px;padding:14px;margin:18px 0}
+.tk-bh{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.tk-bh>div{min-width:0}.tk-bh>div b{display:block;font:700 20px/1.2 Fredoka,Cairo,sans-serif;color:var(--g9);overflow-wrap:anywhere}.tk-bh small{color:var(--mut);font-weight:700;font-size:13px}
+.tk-cnt{flex:none;font:700 20px Fredoka,sans-serif;color:var(--g7);background:#eaf5ec;border-radius:14px;padding:6px 14px}.tk-cnt b{font-size:28px}
+.tk-board .tk-days{margin:0}.tk-day{position:relative}
+.tk-day.done{background:#dff3e4;border-color:var(--g7)}
+.tk-ok{position:absolute;right:-7px;top:-8px;width:32px;height:32px;border-radius:50%;background:var(--g7);border:3px solid #fff;display:grid;place-items:center;box-shadow:0 2px 6px rgba(12,60,30,.3)}
+.tk-ok svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:600px){.tk-board .tk-days{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px 9px}.tk-board .tk-day{min-height:62px;padding:5px 2px;border-radius:15px;justify-content:center}.tk-board .tk-day small{display:none}}
+@media(max-width:600px){.tk-board .tk-day.done b{visibility:hidden}}

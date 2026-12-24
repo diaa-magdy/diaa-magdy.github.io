@@ -67,15 +67,18 @@ function card(){const N=DAYS().length,c=doneCount(),nx=nextDay();
     <div class="num">DAILY CHALLENGE</div><h3>Let's Talk</h3><div class="ar">كل يوم ${DAYS()[0].qs.length} أسئلة سبيكنج</div>
     <div class="bar"><i style="width:${Math.round(c/N*100)}%"></i></div><div class="pc">${c} / ${N} days · ${sub}</div></a>`;}
 
-/* ---------- the 30-day page ---------- */
+/* ---------- the 30-day page ----------
+   The tick on a finished day only marks it. Nothing is opened by itself: the teacher checks the student's screenshot and opens a level from the dashboard. */
+const TICK='<i class="tk-ok" role="img" aria-label="Done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.6 4.6L19 7.6"/></svg></i>';
 function view(){stopRec(true);ST=null;const N=DAYS().length,c=doneCount(),nx=nextDay();
   app.innerHTML=topBar(true)+`<main class="wrapc">
    <section class="hero tk-hero"><div class="tx"><span class="lv">${LV(LVL).code} · Let's Talk</span><h1>Let's <span>Talk!</span> 💬</h1>
      <p class="ar">تحدّي ${N} يوم: كل يوم ${DAYS()[0].qs.length} أسئلة، تسجّل إجابتك بصوتك وتاخد تقرير بأخطاءك وتصحيحها.</p>
      <div class="stats3"><div class="stat"><b>${c} / ${N}</b><small>Days done</small></div><div class="stat"><b>${nx.all?'🏆':'Day '+nx.d}</b><small>${nx.all?'Finished':'Next'}</small></div><div class="stat"><b>${isAdmin()?'∞':left()}</b><small>Reports left today</small></div></div></div>
     <img class="ch" src="${PK().ch}" alt="" data-say="Let's talk! Speak English every day."></section>
+   <section class="tk-board"><div class="tk-bh"><div><b dir="auto">${esc(PROFILE&&PROFILE.name||'')}</b><small>${LV(LVL).code} · Let's Talk challenge</small></div><span class="tk-cnt"><b id="tkDone">${c}</b> / ${N}</span></div>
    <div class="tk-days">${DAYS().map((D,i)=>{const d=i+1,dn=!!doneAt(d),op=isOpen(d),cur=!dn&&op;
-     return `<button class="tk-day ${dn?'done':cur?'cur':'lock'}" ${op?`data-day="${d}"`:''} title="${esc(D.t)}"><b>${dn?'✅':op?'Day':'🔒'}</b><span>${d}</span><small>${esc(D.t)}</small></button>`;}).join('')}</div>
+     return `<button class="tk-day ${dn?'done':cur?'cur':'lock'}" ${op?`data-day="${d}"`:''} title="${esc(D.t)}"><b>${op?'Day':'🔒'}</b><span>${d}</span><small>${esc(D.t)}</small>${dn?TICK:''}</button>`;}).join('')}</div></section>
    <div class="ar tk-note">🔓 كل الأيام مفتوحة: اختار أي يوم، واعمل أكتر من يوم في اليوم الواحد لو حابب، وكل تقرير بيتحفظ لك.</div>
    <div id="tkArea"></div><div class="foot">Lingo Planet · Diaa Magdy — Speak more · Learn better · Grow further</div></main>`;
   $$('[data-day]').forEach(b=>b.onclick=()=>start(+b.dataset.day));
@@ -195,7 +198,7 @@ function report(R,first,quiet){const d=ST.d,N=DAYS().length,res=$('#tkRes');cons
     <div class="ar tk-note" style="text-align:center">${nx.all?'🏆 خلّصت كل أيام Let\'s Talk في الليفل ده!':''}</div>
     <div class="row" style="justify-content:center;margin-top:14px">${!nx.all&&nx.d!==d?`<button class="btn b-or" onclick="TALK.start(${nx.d})">▶ Day ${nx.d} <span class="ar">· اليوم اللي بعده</span></button>`:''}${left()?`<button class="btn b-soft" onclick="TALK.start(${d},false,true)">↻ Try again</button>`:''}<button class="btn b-g" onclick="TALK.view()">📅 All days · كل الأيام</button></div><div id="tkHist"></div></div></div>`;
   REPS.hist($('#tkHist'),RK(d),R._id,x=>{ST.R=x;report(x,false,true);$('#tkRes').scrollIntoView({behavior:'smooth'});},x=>x.fixes?x.fixes+' 🛠️':'🌟');
-  if(quiet)return;$$('.tk-day').forEach(b=>{if(+b.dataset.day===d){b.classList.remove('cur','lock');b.classList.add('done');const x=b.querySelector('b');if(x)x.textContent='✅';}});
+  if(quiet)return;$$('.tk-day').forEach(b=>{if(+b.dataset.day===d){b.classList.remove('cur','lock');b.classList.add('done');if(!b.querySelector('.tk-ok'))b.insertAdjacentHTML('beforeend',TICK);}});const cn=$('#tkDone');if(cn)cn.textContent=doneCount();
   res.scrollIntoView({behavior:'smooth'});speakNow(R.fixes<=2?'Great talking! See you tomorrow!':'Good job! Keep talking every day.');ui('win',.7);}
 
 addEventListener('hashchange',()=>{if(ST&&ST.rec)stopRec(true);});
