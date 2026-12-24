@@ -38,3 +38,13 @@
 .dsecs span{font-size:12px;font-weight:700;border-radius:8px;padding:2px 7px;background:#f1f3ef;color:#8a948d}.dsecs span.ok{background:var(--okbg);color:var(--ok)}.dsecs span.mid{background:var(--or2);color:#9a6400}
 @media (max-width:640px){.dkpi{grid-template-columns:repeat(3,1fr)}.dbar{margin-right:40px}.dstrip{gap:2px}.dunitc{grid-template-columns:1fr}}
 @media (max-width:640px){.top .p-trk .tx{display:none}.dsh .hero .ch{display:none}.dsh .hero .tx{max-width:100%!important}.dunits{gap:3px}.du{min-width:39px;padding:3px 3px;font-size:11px}.du small{font-size:10px}}
+
+/* what a student has + the "open for him" sheet (js/app.js lvPills, lvSheet) */
+.dhit{display:block;width:100%;text-align:left;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer}
+.lvp{display:flex;align-items:center;gap:10px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}.lvpl{flex:1;display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.lvpill{background:var(--okbg);color:var(--g7);border-radius:99px;padding:4px 10px;font-weight:800;font-size:13px}.lvpill.exp{background:var(--or2);color:#8a5600}.lvpill.no{background:#eef2ee;color:#5d6c62}.lvpill small{font-weight:700}
+.lvop{flex:none;padding:10px 14px;min-height:44px}
+.lvh{font:700 18px Fredoka,Nunito,sans-serif;color:var(--g7);margin:18px 0 8px}
+.lvgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.lvbtn{border:2px solid var(--line);background:#fff;border-radius:16px;padding:10px 6px;min-height:60px;cursor:pointer;color:#33473b;font:inherit}.lvbtn b{display:block;font-size:15px}.lvbtn small{font-size:12px;font-weight:700;color:#5d6c62}
+.lvbtn.on{background:var(--okbg);border-color:var(--g7);color:var(--g7)}.lvbtn.on small{color:var(--g7)}.lvbtn.exp{background:var(--or2);color:#8a5600}.lvbtn:focus-visible,.dhit:focus-visible{outline:3px solid #F0A43C;outline-offset:2px}

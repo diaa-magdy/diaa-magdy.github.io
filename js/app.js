@@ -16,9 +16,10 @@ const LEVELS=[
  {id:'b2p',ch:'img/char-wisy.png',chn:'Wisy',fam:'wisy',code:'B2+',en:'Upper-Intermediate Plus',ar:'فوق المتوسط المتقدم',ic:'🌟'},
  {id:'c1',ch:'img/char-wisy.png',chn:'Wisy',fam:'wisy',code:'C1',en:'Advanced',ar:'المتقدم',ic:'👑'},
  {id:'grammar',course:true,ch:'img/chatty.png',chn:'Chatty',fam:'chatty',code:'Grammar',en:'Intensive Grammar Course',ar:'كورس الجرامر المكثف',ic:'📘',ready:true},
- {id:'accent',course:true,soon:true,ch:'img/chatty.png',chn:'Chatty',fam:'chatty',code:'Accent',en:'American Accent Course',ar:'كورس الأمريكان أكسنت المكثف',ic:'🎙️',ready:true}];
-/* courses that can't be chosen yet (accent: until config accentLive) */
-const SELL=()=>LEVELS.filter(l=>!l.soon||CFG.accentLive);
+ /* American Accent: four levels, each opened on its own from the dashboard */
+ ...['Zero','Builder','Flow','Hero'].map((n,i)=>({id:'accent'+(i+1),accent:i+1,course:true,ch:'img/chatty.png',chn:'Chatty',fam:'chatty',code:'Accent '+(i+1),en:'American Accent · Level '+(i+1)+' '+n,ar:'كورس الأمريكان أكسنت · المستوى '+['الأول','التاني','التالت','الرابع'][i],ic:'🎙️',ready:true}))];
+/* what students can choose: an accent level only when config accentLive is true and it has lessons */
+const SELL=()=>LEVELS.filter(l=>!l.accent||(CFG.accentLive&&window.ACCENT&&ACCENT.has(l.accent)));
 const LVLS=()=>LEVELS.filter(l=>!l.course);
 const LV=id=>LEVELS.find(l=>l.id===id);
 /* ---- level packs: Pre A1 is the built-in UNITS/FINAL; other levels register in window.LEVEL_PACKS ---- */
@@ -216,7 +217,7 @@ const isAdmin=()=>isOwner()||STAFF;
 const isTeacher=()=>!!USER&&TEACH&&!isAdmin(); /* sees every level, unit and test, but no students */
 const canAll=()=>isAdmin()||isTeacher();
 function lvState(prof,id){ /* returns {on, until, legacy} */
-  const e=((prof||{}).levels||{})[id];
+  const Ls=(prof||{}).levels||{},e=Ls[id]||(id==='accent1'?Ls.accent:null); /* 'accent' = the course before it was split into levels */
   if(e) return {on:!!e.on&&(!e.until||e.until>Date.now()),until:e.until||null,expired:!!(e.on&&e.until&&e.until<=Date.now())};
   if(id==='preA1'&&prof&&prof.status==='approved'&&(prof.created||0)<LEGACY_BEFORE) return {on:true,until:null,legacy:true};
   return {on:false,until:null};
@@ -264,7 +265,7 @@ function render(){
   const gm=v.match(/^grammar(?:\/(.*))?$/);
   if(gm&&window.GRAMMAR){if(!hasLevel('grammar')){vLevels();return subscribe('grammar');}return GRAMMAR.view(gm[1]||'');}
   const am=v.match(/^accent(?:\/(.*))?$/);
-  if(am&&window.ACCENT){if(!hasLevel('accent')){vLevels();return ACCENT.locked();}return ACCENT.view(am[1]||'');}
+  if(am&&window.ACCENT){if(!ACCENT.any()){vLevels();return ACCENT.locked(1);}return ACCENT.view(am[1]||'');}
   const lm=v.match(/^level-(\w+)$/);
   if(lm&&LV(lm[1])){const L1=LV(lm[1]);
     if(!hasLevel(L1.id)){vLevels();return subscribe(L1.id);}
@@ -435,8 +436,32 @@ function vLevels(){
 let admTab='pending',admQ='',admLv='',admN=30,ADMS=null,ADMT=0;
 const admNorm=t=>String(t||'').toLowerCase().replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ').trim();
 const admGrp=s=>s.status==='rejected'?'blocked':(LEVELS.some(l=>lvState(s,l.id).on)?'active':(LEVELS.some(l=>lvState(s,l.id).expired)?'expired':'pending'));
+/* what a student has, and the sheet that opens / closes any level or course (used by #admin and #tracking) */
+const LVG=[['📗','General English','الجنرال',()=>LVLS()],['🎙️','American Accent','الأمريكان أكسنت',()=>LEVELS.filter(l=>l.accent)],['📘','Grammar','الجرامر',()=>LEVELS.filter(l=>l.id==='grammar')]];
+function lvPills(s){const on=LEVELS.map(l=>[l,lvState(s,l.id)]).filter(x=>x[1].on||x[1].expired);
+  return `<div class="lvp"><div class="lvpl">${on.length?on.map(([l,st])=>`<span class="lvpill ${st.on?'':'exp'}">${st.on?l.ic:'⌛'} ${l.code}${st.until?` <small>${fmtD(st.until)}</small>`:''}</span>`).join(''):'<span class="lvpill no">🔒 مفيش حاجة مفتوحة</span>'}</div><button class="btn b-g lvop" data-op="${esc(s.uid)}">➕ افتح له</button></div>`;}
+function lvSheet(s,done,changed){
+  const soon=l=>l.accent&&window.ACCENT&&!ACCENT.has(l.accent);
+  openModal(`<h2 class="fred" style="color:var(--g7);margin:0 40px 0 0" dir="auto">${esc(s.name||'(بدون اسم)')}</h2><small dir="ltr" style="color:var(--mut);font-weight:700;overflow-wrap:anywhere">${esc(s.email||'')}</small>
+   ${s.wantLevel?`<div class="ar" style="font-weight:800;color:#b34700;font-size:14px">📚 طالب مستوى: ${(LV(s.wantLevel)||{}).code||esc(s.wantLevel)}</div>`:''}
+   <div class="ar" style="color:var(--mut);font-size:14px;margin-top:6px">دوس على المقفول عشان تفتحه، وعلى المفتوح عشان تقفله.</div>
+   ${LVG.map(g=>`<h3 class="lvh">${g[0]} ${g[1]} <span class="ar">· ${g[2]}</span></h3><div class="lvgrid">${g[3]().map(l=>{const st=lvState(s,l.id);return `<button class="lvbtn ${st.on?'on':st.expired?'exp':''}" data-lv="${l.id}"><b>${st.on?'✅':st.expired?'⌛':'🔒'} ${l.code}</b><small>${st.on?(st.until?'لحد '+fmtD(st.until):'مفتوح'):st.expired?'خلص '+fmtD(st.until):soon(l)?'دروسه لسه بتنزل':'مقفول'}</small></button>`;}).join('')}</div>`).join('')}`,()=>{if(changed&&done)done();});
+  $$('#mbody [data-lv]').forEach(b=>b.onclick=()=>lvToggle(s,b.dataset.lv,c=>lvSheet(s,done,changed||c)));}
+async function lvSave(s,id,val){await API.setLevel(s.uid,id,val);
+  new Set([s,(ADMS||[]).find(x=>x.uid===s.uid),window.dashStu&&dashStu(s.uid)]).forEach(x=>{if(x){x.levels=x.levels||{};x.levels[id]=val;x.status='approved';}});}
+async function lvToggle(s,id,back){const L1=LV(id),st=lvState(s,id);
+  if(st.on){if(!confirm(`قفل ${L1.code} عن ${s.name||s.email}؟`))return;
+    try{await lvSave(s,id,{on:false,by:USER.email,at:Date.now()});toast('🔒 اتقفل '+L1.code);back(true);}catch(e){toast('⚠️ '+e.message);}return;}
+  let ok=false;
+  openModal(`<h2 class="fred" style="color:var(--g7);margin:0 40px 6px 0">${L1.ic} ${L1.code}</h2><div class="ar" style="font-weight:700;color:var(--mut)">${L1.ar}</div><div class="ar" style="font-weight:700">للطالب: <b>${esc(s.name||s.email||'')}</b></div>
+    <div class="ar" style="font-weight:800;margin-top:12px">مدة الاشتراك</div><div class="row" style="gap:6px;margin-top:6px">${[[1,'شهر'],[2,'شهرين'],[3,'٣ شهور'],[0,'مفتوح على طول']].map(([m,t])=>`<button class="lchip" data-mon="${m}">${t}</button>`).join('')}</div>
+    <label class="fld" style="margin-top:10px"><span>أو اختار يوم الانتهاء</span><input type="date" id="lvu"></label><div class="ar" style="color:var(--mut);font-size:13px">سيبه فاضي = مفتوح على طول.</div>
+    <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn b-w" onclick="closeModal()">← رجوع</button><button class="btn b-g" id="lvok">✅ افتح</button></div>`,()=>back(ok));
+  $$('#mbody [data-mon]').forEach(m=>m.onclick=()=>{$$('#mbody [data-mon]').forEach(x=>x.classList.remove('on'));m.classList.add('on');const n=+m.dataset.mon;if(!n){$('#lvu').value='';return;}const d=new Date();d.setMonth(d.getMonth()+n);$('#lvu').value=d.toISOString().slice(0,10);});
+  $('#lvok').onclick=async()=>{const d=$('#lvu').value,until=d?new Date(d+'T23:59:59').getTime():null;$('#lvok').disabled=true;
+    try{await lvSave(s,id,{on:true,until,by:USER.email,at:Date.now()});ok=true;toast('✅ اتفتح '+L1.code);closeModal();}catch(e){const k=$('#lvok');if(k)k.disabled=false;toast('⚠️ '+e.message);}};}
 function admStuHTML(s,owner){const me=(s.email||'').toLowerCase()===ADMIN;return `<div class="stu" style="flex-wrap:wrap" data-row="${esc(s.uid)}"><span class="avatar">${esc((s.name||'?').charAt(0).toUpperCase())}</span><div style="flex:1;min-width:180px"><b>${esc(s.name||'')}</b><small>${esc(s.email||'')}${s.gmail&&s.gmail!==s.email?' · 📧 '+esc(s.gmail):''}${s.created?' · '+fmtD(s.created):''}</small>${s.wantLevel?`<div style="font-weight:800;color:#e65100;font-size:13px">📚 طالب مستوى: ${(LV(s.wantLevel)||{}).code||esc(s.wantLevel)}</div>`:''}
-      <div class="lchips">${LEVELS.map(l=>{const st=lvState(s,l.id);return `<button class="lchip ${st.on?'on':st.expired?'exp':''}" data-lv="${l.id}" data-uid="${esc(s.uid)}" data-name="${esc(s.name||'')}" title="${st.until?'لحد '+fmtD(st.until):''}">${st.on?'✅':st.expired?'⌛':'🔒'} ${l.code}${st.until?` <small>${fmtD(st.until)}</small>`:''}</button>`;}).join('')}</div>
+      ${lvPills(s)}
       ${Object.keys(PACKS).filter(id=>lvState(s,id).on).map(id=>withLevel(id,()=>{const f=getFinal(s);return `<div class="mini-prog"><span style="background:var(--g7);color:#fff">${LV(id).code}</span>${UNIT_LIST.map(n=>{const p=pctOf(s,n),t=testBest(n,s);return `<span title="Unit ${n}">U${n} ${p}%${t!==null?' · 📝'+t+'%':''}</span>`;}).join('')}${f?`<span>🎓 ${f.best}%</span>`:''}</div>`;})).join('')}${lvState(s,'grammar').on&&window.GRAMMAR?GRAMMAR.adminRow(s):''}</div>
       ${me?'':(s.status==='rejected'?`<button class="btn b-g" style="padding:8px 14px" data-st="approved" data-uid="${esc(s.uid)}">↩ Unblock</button>`:`<button class="btn b-red" style="padding:8px 14px" data-st="rejected" data-uid="${esc(s.uid)}">⛔ Block</button>`)}
       ${owner&&!me?`<button class="btn b-w" style="padding:8px 12px" title="Delete" data-del="${esc(s.uid)}" data-name="${esc(s.name||'')}">🗑</button>`:''}</div>`;}
@@ -463,7 +488,7 @@ async function vAdmin(fresh){
     ADMS.sort((a,b)=>(b.created||0)-(a.created||0));}
   else app.innerHTML=topBar('home')+`<main class="adm"></main>`;
   const S=ADMS;
-  $('.adm').innerHTML=`<div class="hero" style="min-height:0;padding:22px"><div class="tx" style="max-width:70%"><span class="lv">${owner?'Teacher & CEO · Diaa Magdy':'Admin · '+esc(USER.email)}</span><h1 style="font-size:30px">Students</h1><p class="ar">دوّر بالجيميل أو الاسم، واضغط على الليفل اللي الطالب دفعه عشان يتفتحله ✅ — ودوس تاني عشان تقفله.</p>
+  $('.adm').innerHTML=`<div class="hero" style="min-height:0;padding:22px"><div class="tx" style="max-width:70%"><span class="lv">${owner?'Teacher & CEO · Diaa Magdy':'Admin · '+esc(USER.email)}</span><h1 style="font-size:30px">Students</h1><p class="ar">دوّر بالجيميل أو الاسم، ودوس «افتح له» عشان تفتح أي ليفل أو كورس للطالب ✅ — أو تقفله.</p>
     <div class="stats3"><div class="stat"><b>${S.length}</b><small>All</small></div><div class="stat"><b>${S.filter(s=>admGrp(s)==='active').length}</b><small>Subscribed</small></div><div class="stat"><b>${S.filter(s=>admGrp(s)==='pending').length}</b><small>New</small></div></div></div><img class="ch" src="img/chatty.png" alt="" style="width:150px"></div>
    <a class="btn b-lime dgo" href="#tracking">📊 متابعة الطلاب: التقدم والدرجات والاستخدام</a>
    ${owner&&ONLINE&&window.ANN?ANN.adminCard():''}
@@ -496,17 +521,7 @@ async function vAdmin(fresh){
   $$('.tabsx button').forEach(b=>b.onclick=()=>{admTab=b.dataset.tab;admN=30;if(admQ){admQ='';qi.value='';qx.style.display='none';}admList();});
   /* one listener for the whole list, so it keeps working after the list is re-drawn */
   $('#admlist').onclick=async ev=>{const b=ev.target.closest('button');if(!b)return;
-    if(b.dataset.lv){const id=b.dataset.lv,uid=b.dataset.uid,L1=LV(id),s=S.find(x=>x.uid===uid),st=lvState(s,id);
-      if(st.on){if(!confirm(`قفل ليفل ${L1.code} عن ${b.dataset.name}؟`))return;const val={on:false,by:USER.email,at:Date.now()};b.disabled=true;
-        try{await API.setLevel(uid,id,val);admPatch(uid,x=>{x.levels=x.levels||{};x.levels[id]=val;x.status='approved';});toast('🔒 اتقفل');}catch(e){b.disabled=false;toast('⚠️ '+e.message);}return;}
-      openModal(`<h2 class="fred" style="color:var(--g7);margin:0 0 6px">✅ فتح ${L1.code} · ${L1.ar}</h2><div class="ar" style="font-weight:700">للطالب: <b>${esc(b.dataset.name)}</b></div>
-        <div class="ar" style="font-weight:800;margin-top:12px">مدة الاشتراك</div><div class="row" style="gap:6px;margin-top:6px">${[[1,'شهر'],[2,'شهرين'],[3,'٣ شهور'],[0,'مفتوح على طول']].map(([m,t])=>`<button class="lchip" data-mon="${m}">${t}</button>`).join('')}</div>
-        <label class="fld" style="margin-top:10px"><span>أو اختار يوم الانتهاء</span><input type="date" id="lvu"></label><div class="ar" style="color:var(--mut);font-size:13px">سيبه فاضي = مفتوح على طول.</div>
-        <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn b-w" onclick="closeModal()">إلغاء</button><button class="btn b-g" id="lvok">✅ افتح الليفل</button></div>`);
-      $$('[data-mon]').forEach(m=>m.onclick=()=>{$$('[data-mon]').forEach(x=>x.classList.remove('on'));m.classList.add('on');const n=+m.dataset.mon;if(!n){$('#lvu').value='';return;}const d=new Date();d.setMonth(d.getMonth()+n);$('#lvu').value=d.toISOString().slice(0,10);});
-      $('#lvok').onclick=async()=>{const d=$('#lvu').value;const until=d?new Date(d+'T23:59:59').getTime():null;$('#lvok').disabled=true;const val={on:true,until,by:USER.email,at:Date.now()};
-        try{await API.setLevel(uid,id,val);closeModal();admPatch(uid,x=>{x.levels=x.levels||{};x.levels[id]=val;x.status='approved';});toast('✅ اتفتح ليفل '+L1.code);}catch(e){$('#lvok').disabled=false;toast('⚠️ '+e.message);}};
-      return;}
+    if(b.dataset.op){const s=S.find(x=>x.uid===b.dataset.op);if(s)lvSheet(s,admList);return;}
     if(b.dataset.del){if(!confirm('حذف الطالب "'+b.dataset.name+'" نهائيًا؟ لو حاول يدخل تاني هيرجع كطالب جديد.'))return;b.disabled=true;
       try{await API.remove(b.dataset.del);ADMS=ADMS.filter(x=>x.uid!==b.dataset.del);admList();toast('🗑 تم حذف الطالب');}catch(e){b.disabled=false;toast('⚠️ '+e.message);}return;}
     if(b.dataset.st){b.disabled=true;const st=b.dataset.st,uid=b.dataset.uid;

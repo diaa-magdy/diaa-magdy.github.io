@@ -41,8 +41,8 @@ document.write('<script src="data/'+LID+'.js?v='+LV+'"><\/script>');
 header{background:var(--g7);color:#fff;padding:14px 0 12px}
 header .t{display:flex;align-items:center;gap:12px}
 header .t img{width:48px;height:48px;border-radius:13px}
-header h1{color:#fff;font-size:22px;font-weight:700}
-header small{display:block;font:600 14px Nunito,sans-serif;color:#dff2d0}
+header h1{color:#fff;font-size:21px;line-height:1.15;font-weight:700}
+header small{display:block;margin-top:3px;font:700 15px 'Noto Sans','DejaVu Sans',Arial,sans-serif;color:#dff2d0}
 #bkc{min-width:48px;padding:0;font:700 24px Fredoka,sans-serif;background:rgba(255,255,255,.16);color:#fff}#arb{margin-left:auto;min-width:48px;font:800 20px Cairo;background:#fff;color:var(--g7)}
 body.noar #arb{background:#155a30;color:#fff}
 nav{display:flex;gap:8px;overflow-x:auto;padding:12px 16px 2px;max-width:600px;margin:auto;scrollbar-width:none}
@@ -197,7 +197,7 @@ $('arb').onclick=()=>{ar=!ar;setAr();try{localStorage.setItem('aa_ar',ar?'1':'0'
 const vd=$('cs');vd.poster=`../img/accent-${LS.id}.jpg?v=${LS.v}`;vd.src=`../video/accent/${LS.id}.mp4?v=${LS.v}`;
 $('stp').onclick=()=>{stop();vd.play()};vd.onplay=()=>{stop();vd.controls=true;$('stp').hidden=true};vd.onended=()=>{mark('video');vd.controls=false;$('stp').hidden=false};
 $('wy').innerHTML=L.s.map(s=>`<div class="card wy s${s.k}"><div class="wh"><span class="sy">${s.sym}</span><div><b>${s.name}</b><small>${s.sci}</small></div><button class="soft pw" data-p="s${s.k}" aria-label="Play ${s.w}"><img src="../img/3d/speaker_high_volume.webp" alt=""></button></div><p class="ex">${fmt(s.hl)}</p><p>${s.tip}</p><p class="ar"><b class="arn">${s.nar}.</b> ${s.tipar}. بيتكتب غالبًا: ${s.spell}.</p></div>`).join('')+`<div class="card wy"><b>${L.why3.b}</b><p>${L.why3.t}</p><p class="ar">${L.why3.ar}</p></div>`;
-$('lt').textContent=L.title;$('ln').textContent='American Accent · Lesson '+L.n;$('sh').textContent=L.h;$('sha').textContent=L.har;$('lg').textContent=L.legend;$('tk1').textContent=L.task;$('tk2').textContent=L.taskar;
+$('lt').textContent=L.title;$('ln').textContent='Lesson '+L.n+' · '+L.s.map(x=>x.sym).join('  ');$('sh').textContent=L.h;$('sha').textContent=L.har;$('lg').textContent=L.legend;$('tk1').textContent=L.task;$('tk2').textContent=L.taskar;
 /* conversation */
 $('cl0').innerHTML=L.chat.map((c,i)=>`<div class="ch ${c.w==='man'?'':'r'}"><button data-p="c${i}"><small>${c.n}</small>${fmt(c.t)}<span class="ar">${c.ar}</span></button></div>`).join('');
 $('cp').onclick=async()=>{stop();const t=tok;for(let i=0;i<L.chat.length;i++){await raw(src('c'+i),$('cl0').children[i].querySelector('button'));if(t!==tok)return;await wait(350);if(t!==tok)return}};

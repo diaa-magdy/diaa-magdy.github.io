@@ -61,12 +61,12 @@ async function vDash(sub){
    <div class="drow"><input class="inp" id="dq" placeholder="🔎 ابحث بالاسم أو الجيميل…" value="${esc(D.q)}">
      <select class="inp" id="dsort">${[['last','آخر دخول'],['lazy','الأقل دخول'],['prog','الأعلى تقدم'],['time','الأكتر وقت (30 يوم)'],['name','الاسم']].map(o=>`<option value="${o[0]}" ${D.sort===o[0]?'selected':''}>ترتيب: ${o[1]}</option>`).join('')}</select></div>
    <div class="tabsx dfl">${[['all','الكل',all],['today','دخلوا النهارده',today],['week','الأسبوع ده',week],['away','غايبين 3+ أيام',away],['never','لسه مدخلوش',never],['exp','اشتراك منتهي',per(D.lv).filter(s=>lvState(s,D.lv).expired).length]].map(t=>`<button class="${D.f===t[0]?'on':''}" data-df="${t[0]}">${t[1]} (${t[2]})</button>`).join('')}</div>
-   <div class="dlist">${rows.length?rows.map(r=>{const s=r.s;return `<button class="dstu card" data-dst="${esc(s.uid)}">
+   <div class="dlist">${rows.length?rows.map(r=>{const s=r.s;return `<div class="dstu card"><button class="dhit" data-dst="${esc(s.uid)}">
       <div class="dtop"><span class="avatar">${esc((s.name||'?').trim().charAt(0).toUpperCase())}</span><div class="dnm"><b>${esc(s.name||'(بدون اسم)')}</b><small dir="ltr">${esc(s.email||'')}</small></div>
        <span class="dlast ${r.away<1?'g':r.away<3?'':r.away<9999?'r':'n'}">🕒 ${ago(lastSeen(s))}</span></div>
       <div class="dbar"><i style="width:${r.all}%"></i><b>${r.all}%</b></div>
       <div class="dunits">${r.units.map(u=>`<span class="du ${unitCls(u)}" title="Unit ${u.n}: ${u.pct}%">U${u.n}<small>${u.t?u.t.best+'%':u.pct+'%'}</small>${u.sp?'<em>🎙️'+spkTxt(u.sp)+'</em>':''}</span>`).join('')}</div>
-      <div class="dmeta ar"><span>✅ ${r.passed}/${r.units.length} يونت</span><span>🎙️ ${r.spkDone}${r.spkAll?'/'+r.spkAll:''} سبيكنج</span><span>📅 ${r.d30}/30 يوم</span><span>⏱️ ${fmtMin(r.m30)} (30 يوم)</span>${r.talk!=null?`<span>🗣️ Let's Talk ${r.talk}/30</span>`:''}${r.fin?`<span>🎓 ${r.fin.best}%</span>`:''}${r.exp?'<span class="r">⌛ الاشتراك خلص</span>':''}</div></button>`;}).join('')
+      <div class="dmeta ar"><span>✅ ${r.passed}/${r.units.length} يونت</span><span>🎙️ ${r.spkDone}${r.spkAll?'/'+r.spkAll:''} سبيكنج</span><span>📅 ${r.d30}/30 يوم</span><span>⏱️ ${fmtMin(r.m30)} (30 يوم)</span>${r.talk!=null?`<span>🗣️ Let's Talk ${r.talk}/30</span>`:''}${r.fin?`<span>🎓 ${r.fin.best}%</span>`:''}${r.exp?'<span class="r">⌛ الاشتراك خلص</span>':''}</div></button>${lvPills(s)}</div>`;}).join('')
      :`<div class="card pad ar" style="color:var(--mut);text-align:center">مفيش طلاب هنا.</div>`}</div>
    <div class="row" style="justify-content:center;margin:16px 0;gap:8px;flex-wrap:wrap"><button class="btn b-soft" id="dre">🔄 تحديث</button><button class="btn b-soft" id="dcsv">⬇️ Excel (CSV)</button><a class="btn b-soft" href="#admin">👨‍🏫 الطلاب والاشتراكات</a></div>
    <div class="ar dnote">الألوان: <span class="du ok">U</span> نجح في اختبار اليونت · <span class="du bad">U</span> امتحن ومنجحش · <span class="du mid">U</span> شغال فيها · <span class="du">U</span> لسه مبدأش. الوقت بيتحسب بس وهو فاتح التطبيق وبيستخدمه.</div>`;
@@ -81,6 +81,7 @@ async function vDash(sub){
   $('#dsort').onchange=e=>{D.sort=e.target.value;vDash();};
   const qi=$('#dq');qi.oninput=()=>{D.q=qi.value;clearTimeout(qi._t);qi._t=setTimeout(()=>{const pos=qi.selectionStart;vDash().then(()=>{const n=$('#dq');if(n){n.focus();n.setSelectionRange(pos,pos);}});},300);};
   $$('[data-dst]').forEach(b=>b.onclick=()=>go('tracking/'+b.dataset.dst));
+  $$('[data-op]').forEach(b=>b.onclick=()=>{const s=S.find(x=>x.uid===b.dataset.op);if(s)lvSheet(s,async()=>{const y=scrollY;await vDash();scrollTo(0,y);});});
   $('#dre').onclick=()=>vDash('fresh');
 }
 
@@ -99,16 +100,18 @@ function vStudent(s){
        <div><small>🎙️ اختبار السبيكنج</small>${u.sp?`<b>${spkTxt(u.sp)}</b><em>آخر مرة ${Math.round(u.sp.last*10)/10} · ${esc(u.sp.level||'')} · ${u.sp.tries||1} محاولة · ${fmtD(u.sp.date)}</em>${u.sp.ratings?`<em>${Object.keys(u.sp.ratings).map(k=>esc(RT[k]||k)+' '+esc(u.sp.ratings[k])).join(' · ')}</em>`:''}`:`<b class="n">${u.spk?'لسه':'مش متاح لسه'}</b>`}</div></div>
       <div class="dsecs">${secs.map(x=>`<span class="${x.done===x.total?'ok':x.done?'mid':''}" title="${x.en}">${x.ic} ${x.ar} <small>${x.done}/${x.total}</small></span>`).join('')}</div></div>`;}).join('')}</div>
     ${lvState(s,'grammar').on&&window.GRAMMAR?`<div class="card pad"><div class="sub">📘 كورس الجرامر</div>${GRAMMAR.adminRow(s)}</div>`:''}
-    ${lvState(s,'accent').on&&window.ACCENT?`<div class="card pad"><div class="sub">🎙️ كورس الأكسنت</div>${ACCENT.adminRow(s)}</div>`:''}`;});
+    ${window.ACCENT&&ACCENT.any(s)?`<div class="card pad"><div class="sub">🎙️ كورس الأكسنت</div>${ACCENT.adminRow(s)}</div>`:''}`;});
   $('.dsh').innerHTML=`<div class="card pad dhead"><span class="avatar">${esc((s.name||'?').trim().charAt(0).toUpperCase())}</span><div style="flex:1;min-width:0"><h2 class="fred" style="margin:0">${esc(s.name||'(بدون اسم)')}</h2><small dir="ltr">${esc(s.email||'')}${s.gmail&&s.gmail!==s.email?' · '+esc(s.gmail):''}</small>
       <div class="ar" style="font-size:13px;color:var(--mut)">اتسجل ${s.created?fmtD(s.created):'—'}${s.status==='rejected'?' · ⛔ موقوف':''}</div></div><button class="btn b-soft" onclick="go('tracking')">← رجوع</button></div>
+    <div class="card pad"><div class="sub">🔑 الليفلز والكورسات المفتوحة له</div>${lvPills(s)}</div>
     <div class="card pad"><div class="sub">📱 استخدام التطبيق</div>
      <div class="dkpi"><div><b>${ago(t)}</b><small>آخر دخول</small></div><div><b>${daysIn(s,7)}/7</b><small>أيام الأسبوع ده</small></div><div><b>${daysIn(s,30)}/30</b><small>أيام آخر شهر</small></div><div><b>${fmtMin(minsIn(s,7))}</b><small>وقت آخر 7 أيام</small></div><div><b>${fmtMin(Math.round((a.sec||0)/60))}</b><small>الوقت كله</small></div><div><b>${a.n||0}</b><small>مرات الدخول</small></div></div>
      <div class="ar" style="font-size:13px;color:var(--mut);margin:8px 0 4px">آخر 30 يوم (كل مربع يوم، الأغمق = وقت أكتر):</div>${strip(s,30)}
      ${a.first?`<div class="ar" style="font-size:13px;color:var(--mut);margin-top:6px">أول مرة اتحسب فيها دخوله: ${fmtD(a.first)}${a.lvl&&LV(a.lvl)?' · آخر حاجة كان فيها: '+LV(a.lvl).code+(a.u?' Unit '+a.u:''):''}</div>`:`<div class="ar" style="font-size:13px;color:var(--mut);margin-top:6px">لسه مفيش استخدام متسجل. حساب وقت الاستخدام بدأ يوم 17/12/2026، فاللي قبل كده مش محسوب.</div>`}</div>
     ${ids.length?body:'<div class="card pad ar" style="color:var(--mut)">الطالب ده مفيش له ليفل مفتوح.</div>'}`;
+  $('.dsh [data-op]').onclick=()=>lvSheet(s,()=>vStudent(s));
   $$('[data-slv]').forEach(b=>b.onclick=()=>{D.lv=b.dataset.slv;vStudent(s);});
   scrollTo(0,0);
 }
-window.vDash=vDash;
+window.vDash=vDash;window.dashStu=uid=>(DS||[]).find(x=>x.uid===uid);
 })();

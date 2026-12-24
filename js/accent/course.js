@@ -1,7 +1,7 @@
 /* ================= AMERICAN ACCENT COURSE · Lingo Planet =================
    Course page (#accent) and lessons (#accent/l1-02). Each lesson is accent/lesson.html in a frame, with its words in accent/data/<id>.js,
    clips in audio/accent/<id>/ and its video in video/accent/<id>.mp4.
-   Locked like the grammar course: LEVELS id 'accent' (opened per student from the dashboard).
+   Locked like the grammar course: LEVELS ids 'accent1'…'accent4', each level opened per student from the dashboard (level 1 is the gift, 2-4 are paid).
    CFG.accentLive=false: students who don't have it see "Coming soon" and can't choose it yet. Set true to start selling it.
    To add a lesson: put its files in place, then give it a version (v) below.
    Progress: PROFILE.prog.accent[<id>] = {story,secret,twist,shadow,record,ear,video,done: 1} */
@@ -9,21 +9,23 @@
 const C=()=>window.LP_CONFIG||{};
 const LEV=[
  {n:1,en:'Zero',ar:'الأصوات من الصفر',ls:[
-  {id:'l1-01',t:'tea, hot, food, banana',ar:'4 أشكال للبق والـ schwa',v:'6e1576d6'},
-  {id:'l1-02',t:'sheep, ship',ar:'Long E و Short I',v:'84be3e5d'},
-  {id:'l1-03',t:'bed, bad',ar:'Short E و Short A',v:'fd350dd0'},
-  {t:'cut, cot, caught',ar:'3 أصوات بنكتبهم كلهم "كت"'},
-  {t:'full, fool',ar:'الفرق بين الـ oo القصيرة والطويلة'},
-  {t:'pen, Ben · fan, van',ar:'P و B و F و V'},
-  {t:'think, this',ar:'الـ TH بنوعيها'},
-  {t:'go, day, my, now, boy',ar:'الأصوات المركبة'},
-  {t:'she, chair, job, sing',ar:'SH و CH و J و NG'},
-  {t:'Level 1 test',ar:'مراجعة واختبار المستوى'}]},
+  {id:'l1-01',t:'Long E, Short O, Long U and Schwa',ph:'/iː/ /ɑ/ /uː/ /ə/',w:'tea, hot, food, banana',ic:'hot_beverage',c:'or',v:'3c0fa860'},
+  {id:'l1-02',t:'Long E and Short I',ph:'/iː/ /ɪ/',w:'sheep, ship',ic:'ewe',c:'bl',v:'9ba05d5f'},
+  {id:'l1-03',t:'Short E and Short A',ph:'/ɛ/ /æ/',w:'bed, bad',ic:'bed',c:'pu',v:'87756cda'},
+  {t:'Short U, Short O and Open O',ph:'/ʌ/ /ɑ/ /ɔ/',w:'cut, cot, caught',ic:'scissors',c:'te'},
+  {t:'Short OO and Long U',ph:'/ʊ/ /uː/',w:'full, fool',ic:'glass_of_milk',c:'or'},
+  {t:'Stops and Fricatives',ph:'/p/ /b/ /f/ /v/',w:'pen, Ben, fan, van',ic:'pen',c:'bl'},
+  {t:'Voiceless TH and Voiced TH',ph:'/θ/ /ð/',w:'think, this',ic:'thinking_face',c:'pu'},
+  {t:'Diphthongs',ph:'/oʊ/ /eɪ/ /aɪ/ /aʊ/ /ɔɪ/',w:'go, day, my, now, boy',ic:'boy',c:'te'},
+  {t:'Fricatives, Affricates and Nasal NG',ph:'/ʃ/ /tʃ/ /dʒ/ /ŋ/',w:'she, chair, job, sing',ic:'chair',c:'or'},
+  {t:'Level 1 Test',ph:'',w:'All the sounds',ic:'trophy',c:'bl'}]},
  {n:2,en:'Builder',ar:'نطق الكلمات الأمريكي',soon:'red, car, water, city…'},
  {n:3,en:'Flow',ar:'الكلام المتوصل والريتم',soon:'gonna, wanna, linking…'},
  {n:4,en:'Hero',ar:'مواقف حقيقية بأكسنت كامل',soon:'interviews, travel, stories…'}];
 const STEPS=['story','secret','twist','shadow','record','ear'];
-const find=id=>LEV[0].ls.findIndex(l=>l.id===id);
+const ALL=()=>LEV.flatMap(v=>(v.ls||[]).filter(l=>l.v)),find=id=>ALL().findIndex(l=>l.id===id);
+const lvN=id=>+id[1],has=n=>(LEV[n-1].ls||[]).some(l=>l.v),isOpen=n=>hasLevel('accent'+n);
+const any=s=>LEV.some(v=>s?lvState(s,'accent'+v.n).on:isOpen(v.n));
 const mine=()=>{PROFILE.prog=PROFILE.prog||{};return PROFILE.prog.accent=PROFILE.prog.accent||{};};
 const pctL=id=>{const p=mine()[id]||{};return Math.round(STEPS.filter(s=>p[s]).length/STEPS.length*100);};
 function mark(id,k){if(!PROFILE||find(id)<0)return;const m=mine();m[id]=m[id]||{};if(m[id][k])return;m[id][k]=1;API.saveProg();}
@@ -32,21 +34,21 @@ function close(){const f=document.getElementById('acFrame');if(f)f.remove();docu
 addEventListener('hashchange',()=>{if(!/^#accent\/l/.test(location.hash))close();});
 function view(rest){
   const i=find(rest);
-  if(i>=0&&LEV[0].ls[i].v)return lesson(LEV[0].ls[i]);
+  if(i>=0){const l=ALL()[i];if(isOpen(lvN(l.id)))return lesson(l);close();course();return locked(lvN(l.id));}
   close();course();}
 function lesson(l){close();app.innerHTML='';document.body.classList.add('ac-open');
   const f=document.createElement('iframe');f.id='acFrame';f.title='American Accent · '+l.t;f.allow='microphone; autoplay';f.src='accent/lesson.html?l='+l.id+'&v='+l.v+'#story';document.body.appendChild(f);}
-function course(){const L1=LEV[0].ls,ready=L1.filter(l=>l.v),nx=ready.find(l=>pctL(l.id)<100)||ready[0];
+function course(){const ready=ALL().filter(l=>isOpen(lvN(l.id))),nx=ready.find(l=>pctL(l.id)<100)||ready[0];
   app.innerHTML=topBar('home')+`<main class="wrapc ac">
    <section class="ac-hero"><div><span class="ac-k">American Accent</span><h1>From zero to hero</h1><p class="ar">كورس الأمريكان أكسنت المكثف: اتفرج، اسمع، قلّد، وقارن نطقك بالنطق الأمريكي.</p>
-     <a class="btn b-lime" href="#accent/${nx.id}">${pctL(nx.id)?'Continue':'Start'} Lesson ${find(nx.id)+1}</a></div><img src="img/3d/studio_microphone.webp" alt=""></section>
+     ${nx?`<a class="btn b-lime" href="#accent/${nx.id}">${pctL(nx.id)?'Continue':'Start'} Lesson ${+nx.id.slice(3)}</a>`:''}</div><img src="img/3d/studio_microphone.webp" alt=""></section>
    ${LEV.map(v=>`<section class="ac-lev"><h2><span>Level ${v.n}</span> ${v.en}</h2><p class="ar">${v.ar}</p>
-     ${v.ls?`<div class="ac-list">${v.ls.map((l,i)=>l.v?`<a class="ac-l" href="#accent/${l.id}"><b>${i+1}</b><div><strong>${l.t}</strong><span class="ar">${l.ar}</span><i class="ac-bar"><i style="width:${pctL(l.id)}%"></i></i></div><em>${pctL(l.id)>=100?'Done':pctL(l.id)?pctL(l.id)+'%':'Open'}</em></a>`:`<div class="ac-l off"><b>${i+1}</b><div><strong>${l.t}</strong><span class="ar">${l.ar}</span></div><em>Soon</em></div>`).join('')}</div>`:`<div class="ac-l off"><b>10</b><div><strong>${v.soon}</strong><span class="ar">10 دروس جايين قريب</span></div><em>Soon</em></div>`}</section>`).join('')}
+     ${!isOpen(v.n)?`<button class="ac-l off ac-lock" onclick="ACCENT.locked(${v.n})"><b>🔒</b><div><strong>${v.soon||'10 lessons'}</strong><span class="ar">المستوى ده باشتراك</span></div><em>${has(v.n)?(live()?'Subscribe':'Locked'):'Soon'}</em></button>`:v.ls?`<div class="ac-list">${v.ls.map((l,i)=>{const p=l.v?pctL(l.id):0,in_=`<span class="ac-ic ${l.c}"><img src="img/3d/${l.ic}.webp" alt=""><b>${i+1}</b></span><div><strong>${l.t}</strong>${l.ph?`<span class="ac-ph">${l.ph}</span>`:''}<span class="ac-w">${l.w}</span>${l.v?`<i class="ac-bar"><i style="width:${p}%"></i></i>`:''}</div><em>${!l.v?'Soon':p>=100?'Done':p?p+'%':'Open'}</em>`;return l.v?`<a class="ac-l" href="#accent/${l.id}">${in_}</a>`:`<div class="ac-l off">${in_}</div>`;}).join('')}</div>`:`<div class="ac-l off"><b>10</b><div><strong>${v.soon}</strong><span class="ar">10 دروس جايين قريب</span></div><em>Soon</em></div>`}</section>`).join('')}
    <div class="foot">Lingo Planet · Diaa Magdy — Speak more · Learn better · Grow further</div></main>`;updateProg();scrollTo(0,0);}
 /* card on the home page */
-function card(){const st=canAll()?{on:true}:lvState(PROFILE,'accent'),t=st.on?'Open · Start the course':st.expired?'Expired · Renew':live()?'Subscribe to open':'Coming soon · قريبًا';
+function card(){const st=any()?{on:true}:{expired:LEV.some(v=>lvState(PROFILE,'accent'+v.n).expired)},t=st.on?'Open · Start the course':st.expired?'Expired · Renew':live()?'Subscribe to open':'Coming soon · قريبًا';
   return `<a class="gr-course ac-card" href="#accent"><img src="img/3d/studio_microphone.webp" alt=""><div><h3>American Accent</h3><p class="ar">كورس الأمريكان أكسنت المكثف — From zero to hero</p><span class="gr-cbadge ${st.on?'on':''}">${t}</span></div></a>`;}
-function locked(){if(live())return subscribe('accent');toast('🎙️ كورس الأمريكان أكسنت نازل قريب جدًا');}
-function adminRow(s){const g=((s||{}).prog||{}).accent||{};return `<div class="mini-prog">${LEV[0].ls.filter(l=>l.v).map(l=>`<span>L${l.id.slice(-1)} ${Math.round(STEPS.filter(k=>(g[l.id]||{})[k]).length/STEPS.length*100)}%</span>`).join('')}</div>`;}
-window.ACCENT={view,card,mark,locked,live,adminRow};
+function locked(n=1){if(live()&&has(n))return subscribe('accent'+n);toast(!any()?'🎙️ كورس الأمريكان أكسنت نازل قريب جدًا':has(n)?'🔒 المستوى ده باشتراك. كلّم الأدمن':'🎙️ المستوى ده نازل قريب، وهيبقى باشتراك');}
+function adminRow(s){const g=((s||{}).prog||{}).accent||{};return `<div class="mini-prog">${ALL().filter(l=>lvState(s,'accent'+lvN(l.id)).on).map(l=>`<span>Accent ${lvN(l.id)} · L${+l.id.slice(3)} ${Math.round(STEPS.filter(k=>(g[l.id]||{})[k]).length/STEPS.length*100)}%</span>`).join('')}</div>`;}
+window.ACCENT={any,has,view,card,mark,locked,live,adminRow};
 })();
