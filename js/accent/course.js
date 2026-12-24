@@ -9,16 +9,16 @@
 const C=()=>window.LP_CONFIG||{};
 const LEV=[
  {n:1,en:'Zero',ar:'الأصوات من الصفر',ls:[
-  {id:'l1-01',t:'Long E, Short O, Long U and Schwa',ph:'/iː/ /ɑ/ /uː/ /ə/',w:'tea, hot, food, banana',ic:'hot_beverage',c:'or',v:'3c0fa860'},
-  {id:'l1-02',t:'Long E and Short I',ph:'/iː/ /ɪ/',w:'sheep, ship',ic:'ewe',c:'bl',v:'9ba05d5f'},
-  {id:'l1-03',t:'Short E and Short A',ph:'/ɛ/ /æ/',w:'bed, bad',ic:'bed',c:'pu',v:'87756cda'},
-  {id:'l1-04',t:'Short U, Short O and Open O',ph:'/ʌ/ /ɑ/ /ɔ/',w:'cut, cot, caught',ic:'scissors',c:'te',v:'db1d691b'},
-  {id:'l1-05',t:'Short OO and Long U',ph:'/ʊ/ /uː/',w:'full, fool',ic:'glass_of_milk',c:'or',v:'78a7984a'},
-  {t:'Stops and Fricatives',ph:'/p/ /b/ /f/ /v/',w:'pen, Ben, fan, van',ic:'pen',c:'bl'},
-  {t:'Voiceless TH and Voiced TH',ph:'/θ/ /ð/',w:'think, this',ic:'thinking_face',c:'pu'},
-  {t:'Diphthongs',ph:'/oʊ/ /eɪ/ /aɪ/ /aʊ/ /ɔɪ/',w:'go, day, my, now, boy',ic:'boy',c:'te'},
-  {t:'Fricatives, Affricates and Nasal NG',ph:'/ʃ/ /tʃ/ /dʒ/ /ŋ/',w:'she, chair, job, sing',ic:'chair',c:'or'},
-  {t:'Level 1 Test',ph:'',w:'All the sounds',ic:'trophy',c:'bl'}]},
+  {id:'l1-01',t:'Long E, Short O, Long U and Schwa',ph:'/iː/ /ɑ/ /uː/ /ə/',w:'tea, hot, food, banana',ic:'hot_beverage',c:'or',v:'1d8828b0'},
+  {id:'l1-02',t:'Long E and Short I',ph:'/iː/ /ɪ/',w:'sheep, ship',ic:'ewe',c:'bl',v:'7e956ee4'},
+  {id:'l1-03',t:'Short E and Short A',ph:'/ɛ/ /æ/',w:'bed, bad',ic:'bed',c:'pu',v:'ca26c832'},
+  {id:'l1-04',t:'Short U, Short O and Open O',ph:'/ʌ/ /ɑ/ /ɔ/',w:'cut, cot, caught',ic:'scissors',c:'te',v:'6073c998'},
+  {id:'l1-05',t:'Short OO and Long U',ph:'/ʊ/ /uː/',w:'full, fool',ic:'glass_of_milk',c:'or',v:'3e91ef30'},
+  {id:'l1-06',t:'Stops and Fricatives',ph:'/p/ /b/ /f/ /v/',w:'pen, Ben, fan, van',ic:'pen',c:'bl',v:'b19fed2b'},
+  {id:'l1-07',t:'Voiceless TH and Voiced TH',ph:'/θ/ /ð/',w:'think, this',ic:'thinking_face',c:'pu',v:'0979d7a5'},
+  {id:'l1-08',t:'Diphthongs',ph:'/oʊ/ /eɪ/ /aɪ/ /aʊ/ /ɔɪ/',w:'go, day, my, now, boy',ic:'boy',c:'te',v:'56258f83'},
+  {id:'l1-09',t:'Fricatives, Affricates and Nasal NG',ph:'/ʃ/ /tʃ/ /dʒ/ /ŋ/',w:'she, chair, job, sing',ic:'chair',c:'or',v:'5571940b'},
+  {id:'l1-10',t:'Level 1 Test',ph:'',w:'20 questions on all the sounds',ic:'trophy',c:'bl',test:1,v:'eff7fd03'}]},
  {n:2,en:'Builder',ar:'نطق الكلمات الأمريكي',soon:'red, car, water, city…'},
  {n:3,en:'Flow',ar:'الكلام المتوصل والريتم',soon:'gonna, wanna, linking…'},
  {n:4,en:'Hero',ar:'مواقف حقيقية بأكسنت كامل',soon:'interviews, travel, stories…'}];
@@ -37,7 +37,7 @@ function view(rest){
   if(i>=0){const l=ALL()[i];if(isOpen(lvN(l.id)))return lesson(l);close();course();return locked(lvN(l.id));}
   close();course();}
 function lesson(l){close();app.innerHTML='';document.body.classList.add('ac-open');
-  const f=document.createElement('iframe');f.id='acFrame';f.title='American Accent · '+l.t;f.allow='microphone; autoplay';f.src='accent/lesson.html?l='+l.id+'&v='+l.v+'#story';document.body.appendChild(f);}
+  const f=document.createElement('iframe');f.id='acFrame';f.title='American Accent · '+l.t;f.allow='microphone; autoplay';f.src='accent/'+(l.test?'test':'lesson')+'.html?l='+l.id+'&v='+l.v+'#story';document.body.appendChild(f);}
 function course(){const ready=ALL().filter(l=>isOpen(lvN(l.id))),nx=ready.find(l=>pctL(l.id)<100)||ready[0];
   app.innerHTML=topBar('home')+`<main class="wrapc ac">
    <section class="ac-hero"><div><span class="ac-k">American Accent</span><h1>From zero to hero</h1><p class="ar">كورس الأمريكان أكسنت المكثف: اتفرج، اسمع، قلّد، وقارن نطقك بالنطق الأمريكي.</p>

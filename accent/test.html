@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Level test · American Accent</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--g9:#173F27;--g7:#1F7A43;--g5:#3A9A5B;--mint:#EAF5EC;--or:#F0A43C;--ord:#a35a00;--ink:#1E2B23;--mut:#5d6c62;--line:#dfe8e1;--bg:#F3F6F2}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:700 16px/1.55 Nunito,Cairo,sans-serif}
+h1,h2,button,b{font-family:Fredoka,Cairo,sans-serif}h2{font-size:29px;line-height:1.12;color:var(--g9);margin:0}
+.ar{font-family:Cairo,sans-serif;direction:rtl;text-align:right;color:var(--mut);margin:6px 0 0;display:block}
+.wrap{max-width:600px;margin:auto;padding:0 16px}
+header{background:var(--g7);color:#fff;padding:14px 0}header .wrap{display:flex;align-items:center;gap:12px}header h1{font-size:21px;margin:0;line-height:1.15}header small{color:#dff2d0;font-size:14px}
+button{font-weight:600;font-size:18px;border:0;border-radius:18px;min-height:52px;padding:10px 16px;cursor:pointer;color:var(--g9);background:#fff;display:inline-flex;align-items:center;justify-content:center;gap:9px}
+button:focus-visible,a:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+#bk{min-width:48px;font-size:24px;padding:0;background:rgba(255,255,255,.16);color:#fff}
+.go{background:var(--g7);color:#fff;box-shadow:0 3px 0 #155a30;width:100%}.go img{width:32px;height:32px}.on{box-shadow:0 0 0 3px var(--g5)!important}
+.card{background:#fff;border-radius:22px;padding:18px;margin-top:16px;box-shadow:0 2px 0 var(--line)}
+.bar{height:10px;border-radius:10px;background:#dbe6dd;margin-top:16px;overflow:hidden}.bar i{display:block;height:100%;background:var(--g5);border-radius:10px;transition:width .3s}
+.ipa{font:600 16px/1.35 'Noto Sans','DejaVu Sans',Arial,sans-serif;display:block}.big{font:700 40px/1.2 'Noto Sans','DejaVu Sans',Arial,sans-serif;text-align:center;color:var(--g9);margin:14px 0 4px}
+.q{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:16px}.q button{flex-direction:column;gap:0;min-height:78px;font-size:25px;background:var(--mint)}.q .ipa{opacity:.75}
+.q .ok{background:#cdebd6;box-shadow:0 0 0 3px var(--g7)}.q .no{background:#fbe0dc}
+#fb{border-radius:18px;padding:12px 14px;margin-top:14px;animation:pop .35s cubic-bezier(.2,1.6,.4,1)}#fb b{font-size:25px}#fb.ok{background:#dcf3e2}#fb.ok b{color:var(--g7)}#fb.no{background:#fdf0dc}#fb.no b{color:var(--ord)}#fb .ar{margin:0}
+@keyframes pop{from{transform:scale(.85);opacity:.2}}
+#end{text-align:center}#sc{font:700 64px/1 Fredoka,sans-serif;color:var(--g7)}#ms a{display:flex;justify-content:space-between;gap:10px;align-items:center;text-decoration:none;color:var(--g9);background:var(--mint);border-radius:16px;padding:12px 14px;margin-top:8px;text-align:left;min-height:52px}
+main{padding:20px 0 60px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<script>
+const LID=(location.search.match(/[?&]l=(l\d-\d\d)\b/)||[])[1]||'l1-10',LV=(location.search.match(/[?&]v=([\w-]+)/)||[])[1]||'1';
+if(top===self)location.replace('../#accent/'+LID);
+document.write('<script src="data/'+LID+'.js?v='+LV+'"><\/script>');
+</script>
+<header><div class="wrap"><button id="bk" aria-label="Back to the course">←</button><div><h1 id="tt"></h1><small>20 questions</small></div></div></header>
+<main class="wrap">
+<div id="st"><h2>Ready for the test?</h2><p class="ar">20 سؤال على كل أصوات المستوى: هتسمع كلمات، وتقرا الترانسكريبشن، وتفرق بين الأمريكان والبريتش. محتاج 14 صح عشان تنجح، وتقدر تعيد براحتك.</p>
+<div class="card" style="text-align:center"><img src="../img/chatty.png" alt="Chatty" style="height:190px"></div><p><button class="go" id="go">Start the test</button></p></div>
+<div id="qq" hidden><div class="bar"><i id="pb" style="width:0"></i></div><div class="card"><h2 id="qt" style="font-size:24px"></h2><p class="ar" id="qa"></p><div class="big" id="qs" hidden></div><button class="go" id="pl" style="margin-top:14px"><img src="../img/3d/speaker_high_volume.webp" alt="">Play</button><div class="q" id="op"></div><div id="fb" hidden role="status"></div></div><p><button class="go" id="nx" hidden>Next</button></p></div>
+<div id="end" hidden><img id="ei" src="../img/3d/trophy.webp" alt="" style="height:150px"><div id="sc"></div><h2 id="eh" style="margin-top:8px"></h2><p class="ar" id="ea" style="text-align:center"></p><div class="card" id="ms" hidden></div><p><button class="go" id="again">Try again</button></p></div>
+</main>
+<script>
+{const $=i=>document.getElementById(i),T=window.LT,sh=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a},pick=(a,n)=>sh(a).slice(0,n);
+$('tt').textContent=T.title;$('bk').onclick=()=>{try{parent.go('accent')}catch(e){}};
+let cur=null,tok=0,Q=[],i=0,ok=0,miss=[];
+const stop=()=>{tok++;if(cur){cur.pause();cur=null}document.querySelectorAll('.on').forEach(e=>e.classList.remove('on'))};
+const raw=(u,el)=>new Promise(r=>{const a=new Audio(u);cur=a;if(el)el.classList.add('on');const e=()=>{if(el)el.classList.remove('on');r()};a.onended=e;a.onerror=e;a.play().catch(e)});
+const clip=(l,f)=>`../audio/accent/${l}/${f}.mp3?v=${T.v}`;
+/* bank: pairs {l,n,a:[word,ipa,file],b:[...]}, sounds {l,sym,name,yes,no:[2]}, uk {l,w,us,gb,i} */
+const make=()=>{const by={};T.pairs.forEach(p=>(by[p.l]=by[p.l]||[]).push(p));const q=[],used=new Set();
+ Object.values(by).forEach(ps=>{const p=pick(ps,1)[0];used.add(p);const o=[p.a,p.b],k=Math.random()<.5?0:1;q.push({t:'hear',l:p.l,o,k,f:o[k][2]})});
+ pick(T.pairs.filter(p=>!used.has(p)),5).forEach(p=>{const o=[p.a,p.b],k=Math.random()<.5?0:1;q.push({t:'read',l:p.l,o,k,f:o[k][2]})});
+ pick(T.sounds,3).forEach(s=>{const o=sh([s.yes,...s.no]);q.push({t:'sound',l:s.l,s,o,k:o.indexOf(s.yes),f:s.yes[2]})});
+ pick(T.uk,3).forEach(u=>{const k=Math.random()<.5?0:1;q.push({t:'uk',l:u.l,u,o:[['American',''],['British','']],k,f:'u'+u.i+'ab'[k]})});return sh(q)};
+const show=()=>{stop();const q=Q[i];$('pb').style.width=i/Q.length*100+'%';$('fb').hidden=$('nx').hidden=true;$('fb').className='';
+ $('qt').textContent={hear:'Which word do you hear?',read:'Read it. Which word is it?',sound:`Which word has the ${q.s?q.s.name:''} sound?`,uk:q.u?`“${q.u.w}”: British or American?`:''}[q.t];
+ $('qa').textContent={hear:'اسمع الكلمة، واختار اللي سمعته.',read:'اقرا الترانسكريبشن، واختار الكلمة.',sound:'اختار الكلمة اللي فيها الصوت ده.',uk:'اسمع الكلمة. اتنطقت بريتش ولا أمريكان؟'}[q.t];
+ $('qs').hidden=q.t!=='read'&&q.t!=='sound';$('qs').textContent=q.t==='read'?`/${q.o[q.k][1]}/`:q.s?q.s.sym:'';$('pl').hidden=q.t==='read'||q.t==='sound';
+ $('op').innerHTML='';q.o.forEach((o,k)=>{const b=document.createElement('button');b.innerHTML=`<span>${o[0]}</span>${q.t==='hear'?`<span class="ipa">/${o[1]}/</span>`:''}`;b.onclick=()=>ans(k);$('op').append(b)});scrollTo(0,0);if(!$('pl').hidden)raw(clip(q.l,q.f),$('pl'))};
+$('pl').onclick=()=>{stop();raw(clip(Q[i].l,Q[i].f),$('pl'))};
+const ans=async k=>{const q=Q[i];if(!$('nx').hidden)return;const g=k===q.k;stop();if(g)ok++;else miss.push(q);const B=$('op').children;B[k].className=g?'ok':'no';B[q.k].className='ok';[...B].forEach(b=>b.disabled=true);
+ const n=Math.floor(Math.random()*4);$('fb').hidden=false;$('fb').className=g?'ok':'no';$('fb').innerHTML=`<b>${g?['Great job!','Well done!','Excellent!','You got it!'][n]:['Oops!','Oops, not this one!','Oops, almost!','Oops, so close!'][n]}</b><span class="ar">${g?['برافو عليك!','شاطر جدًا!','ممتاز!','ودنك شغالة صح!'][n]:'ولا يهمك. الصح: '}${g?'':`<bdi>${q.o[q.k][0]}</bdi>`}</span>${q.t==='uk'?`<span class="ipa">US /${q.u.us}/ &nbsp; UK /${q.u.gb}/</span>`:`<span class="ipa">${q.o.map(o=>`${o[0]} /${o[1]}/`).join(' &nbsp; ')}</span>`}`;
+ $('nx').hidden=false;$('nx').textContent=i<Q.length-1?'Next':'See my result';const t=tok;await raw(`../audio/accent/ui/${g?'g':'o'}${n}.mp3?v=2`);if(t===tok&&!g)raw(clip(q.l,q.f),B[q.k])};
+$('nx').onclick=()=>{if(++i<Q.length)show();else end()};
+const mark=k=>{try{parent.ACCENT.mark(T.id,k)}catch(e){}};
+const end=()=>{stop();$('qq').hidden=true;$('end').hidden=false;const p=ok>=14;$('sc').textContent=ok+' / '+Q.length;$('ei').src=p?'../img/3d/trophy.webp':'../img/chatty.png';$('eh').textContent=ok>=18?'Excellent! You passed!':p?'Great job! You passed!':'Oops! Not yet. You can do it!';$('ea').textContent=p?'مبروك! خلصت المستوى الأول من كورس الأمريكان أكسنت.':'محتاج 14 صح. راجع الدروس اللي تحت وجرب تاني، إنت قريب.';
+ mark('story');if(p)['secret','twist','shadow','record','ear','done'].forEach(mark);raw(`../audio/accent/ui/${p?'g':'o'}${p?0:3}.mp3?v=2`);
+ const ls=[...new Set(miss.map(m=>m.l))].sort();$('ms').hidden=!ls.length;$('ms').innerHTML='<b style="font-size:20px;color:var(--g9)">Practice these again</b><span class="ar" style="text-align:center">الدروس اللي غلطت فيها</span>'+ls.map(l=>`<a href="../#accent/${l}" target="_top"><span>Lesson ${+l.slice(3)} · ${T.names[l]}</span><span aria-hidden="true">→</span></a>`).join('');scrollTo(0,0)};
+$('go').onclick=$('again').onclick=()=>{Q=make();i=ok=0;miss=[];$('st').hidden=$('end').hidden=true;$('qq').hidden=false;show()};}
+</script>
+</body>
+</html>
