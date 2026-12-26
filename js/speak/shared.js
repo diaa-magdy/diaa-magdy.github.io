@@ -25,7 +25,8 @@ const errStr=e=>String((e&&(e.code||''))+' '+(e&&e.message||e)+' '+(e&&e.customE
 function why(e){const s=errStr(e);
   if(/TIMEOUT|timed? ?out|deadline|aborted/i.test(s))return 'timeout';
   if(/app.?check|UNAUTHENTICATED|\b401\b/i.test(s))return 'appcheck';
-  if(/429|quota|RESOURCE_EXHAUSTED|rate.?limit/i.test(s))return 'quota';
+  if(/429|quota|RESOURCE_EXHAUSTED|rate.?limit/i.test(s))return /per.?day/i.test(s)?'quota':'busy';   /* daily limit finished · or only too many students this minute */
+  if(/\b50[023]\b|overloaded|UNAVAILABLE|high demand/i.test(s))return 'busy';
   if(/api.?not.?enabled|SERVICE_DISABLED|has not been used|PERMISSION_DENIED|403|API key|billing/i.test(s))return 'setup';
   if(/404|not.?found|not supported|is not available|unsupported/i.test(s))return 'model';
   if(/Failed to fetch|NetworkError|network|offline|ERR_/i.test(s))return 'net';return 'other';}
@@ -112,6 +113,13 @@ const thinkIdx=m=>{try{const v=localStorage.getItem(thinkKey(m));return v===null
 const setThink=(m,v)=>{try{localStorage.setItem(thinkKey(m),String(v));}catch(e){}};
 const badThink=e=>/thinking|INVALID_ARGUMENT|\b400\b|Bad Request/i.test(errStr(e));
 
+/* free limits are per model for the whole app: a model whose DAILY limit is finished is skipped on this phone until it resets (midnight Pacific) */
+const pday=()=>{try{return new Date().toLocaleDateString('en-CA',{timeZone:'America/Los_Angeles'});}catch(e){return new Date().toISOString().slice(0,10);}};
+const dayOut=m=>{try{return localStorage.getItem('lp_qday_'+m)===pday();}catch(e){return false;}};
+const setDayOut=m=>{try{localStorage.setItem('lp_qday_'+m,pday());}catch(e){}};
+/* how long to wait before asking again: what Google says, or 20 s, plus a little so students don't all come back together */
+const waitMs=e=>{const m=errStr(e).match(/retry(?:Delay"?:\s*"?| in )(\d+(?:\.\d+)?)s/i);return Math.min(65,Math.max(8,m?+m[1]:20))*1000+Math.random()*6000;};
+
 /* system: the marking instructions · head: the text before the audio (gets the answer times) · recs: the answers
    check(text) must return the cleaned report or throw (bad JSON counts as a failed try) */
 async function mark({system,head,recs,models,check,onStep}){
@@ -121,8 +129,13 @@ async function mark({system,head,recs,models,check,onStep}){
   const parts=[{text:head(J.marks.map(([a,b])=>[mmss(a),mmss(b)]))},{inlineData:{mimeType:J.mime,data:await b64(J.blob)}}];
   console.log('speaking: audio',J.mime,Math.round(J.blob.size/1024)+' KB, ready in',Math.round((Date.now()-T0)/1000)+'s');
   const END=T0+BUDGET;
-  return new Promise((ok,no)=>{let idx=0,live=0,over=false,lastErr=null,hedgeT=null;
+  const all=models;models=all.filter(m=>!dayOut(m));if(!models.length)models=all.slice();
+  return new Promise((ok,no)=>{let idx=0,live=0,over=false,lastErr=null,hedgeT=null,again=[],busyErr=null,wait=0,round=0;
     const allT=setTimeout(()=>finish(lastErr&&why(lastErr)!=='timeout'?lastErr:new Error('TIMEOUT marking')),Math.max(1000,END-Date.now()));
+    /* every model has been tried: if some were only busy, wait and ask them again; otherwise give up */
+    function done(e){if(over||live||idx<models.length)return;
+      if(again.length&&round<4&&Date.now()+wait+15000<END){round++;models=again;again=[];idx=0;const w=wait;wait=0;clearTimeout(hedgeT);onStep&&onStep('wait');console.log('speaking: busy, asking again in',Math.round(w/1000)+'s');hedgeT=setTimeout(next,w);return;}
+      finish(again.length?busyErr:e);}
     function finish(err,val){if(over)return;over=true;clearTimeout(hedgeT);clearTimeout(allT);err?no(err):ok(val);}
     async function attempt(name){live++;let v=thinkIdx(name);
       while(!over){const room=END-Date.now();if(room<8000)break;
@@ -137,8 +150,10 @@ async function mark({system,head,recs,models,check,onStep}){
           if(THINK[v]&&v<THINK.length-1&&badThink(e)){v++;continue;}   /* this model doesn't take that setting: same model, next setting */
           live--;const k=why(e);
           if(k==='setup'||k==='appcheck'||k==='net'){if(!live)finish(e);return;}
-          next();if(!live&&idx>=models.length)finish(e);return;}}
-      live--;if(!live&&idx>=models.length)finish(lastErr||new Error('TIMEOUT marking'));}
+          if(k==='quota')setDayOut(name);
+          if(k==='busy'){again.push(name);busyErr=e;const w=waitMs(e);wait=wait?Math.min(wait,w):w;}
+          next();done(e);return;}}
+      live--;done(lastErr||new Error('TIMEOUT marking'));}
     function next(){if(over||idx>=models.length)return;const name=models[idx++];clearTimeout(hedgeT);hedgeT=setTimeout(next,HEDGE());attempt(name);}
     next();});}
 

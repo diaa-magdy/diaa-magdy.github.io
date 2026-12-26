@@ -79,7 +79,7 @@ function view(){stopRec(true);ST=null;const N=DAYS().length,c=doneCount(),nx=nex
    <section class="tk-board"><div class="tk-bh"><div><b dir="auto">${esc(PROFILE&&PROFILE.name||'')}</b><small>${LV(LVL).code} · Let's Talk challenge</small></div><span class="tk-cnt"><b id="tkDone">${c}</b> / ${N}</span></div>
    <div class="tk-days">${DAYS().map((D,i)=>{const d=i+1,dn=!!doneAt(d),op=isOpen(d),cur=!dn&&op;
      return `<button class="tk-day ${dn?'done':cur?'cur':'lock'}" ${op?`data-day="${d}"`:''} title="${esc(D.t)}"><b>${op?'Day':'🔒'}</b><span>${d}</span><small>${esc(D.t)}</small>${dn?TICK:''}</button>`;}).join('')}</div></section>
-   <div class="ar tk-note">🔓 كل الأيام مفتوحة: اختار أي يوم، واعمل أكتر من يوم في اليوم الواحد لو حابب، وكل تقرير بيتحفظ لك.</div>
+   <div class="ar tk-note">🔓 كل الأيام مفتوحة: اختار أي يوم، وليك ${PERDAY()===2?'تقريرين':PERDAY()+' تقارير'} في اليوم، وكل تقرير بيتحفظ لك.</div>
    <div id="tkArea"></div><div class="foot">Lingo Planet · Diaa Magdy — Speak more · Learn better · Grow further</div></main>`;
   $$('[data-day]').forEach(b=>b.onclick=()=>start(+b.dataset.day));
   if(!nx.all&&nx.open)start(nx.d,true);}
@@ -95,7 +95,7 @@ function start(d,quiet,fresh){const el=$('#tkArea');if(!el)return;if(!isOpen(d))
      ${q.hint?`<details class="spq-hint"><summary class="ar">💡 محتاج مساعدة؟</summary><div dir="ltr">${esc(q.hint)}</div></details>`:''}
      <div class="spq-r"><button class="btn b-red" data-tkrec="${i}">⏺ Record <span class="ar">· سجّل</span></button><span class="spq-t" id="tkt-${i}"></span></div><div class="spq-a" id="tka-${i}"></div></div>`).join('')}
    <div class="row" style="justify-content:center;margin:18px 0"><button class="btn b-or" id="tkGo" style="font-size:18px;padding:14px 26px" onclick="TALK.grade()" disabled>✔ Finish & get my report <span class="ar">· صحّح</span></button></div>
-   <div class="ar tk-note" style="text-align:center">${canAll()?'':`عندك ${left()} تقرير النهارده`}</div><div id="tkRes"></div>`;
+   <div class="ar tk-note" style="text-align:center">${canAll()?'':left()?`باقيلك ${left()===1?'تقرير واحد':left()===2?'تقريرين':left()+' تقارير'} النهارده`:'⏳ خلصت تقارير النهارده. ارجع كمّل بكرة'}</div><div id="tkRes"></div>`;
   $$('[data-tkrec]').forEach(b=>b.onclick=()=>toggleRec(+b.dataset.tkrec));
   if(window.LPMARK)LPMARK.warm();   /* load the marker while the student records */
   if(fresh){setState(d,null);clearRecs(d);}else restore(ST);
@@ -156,17 +156,17 @@ function clean(J,D){const answers=D.qs.map((q,i)=>{const a=arr(J.answers).find(x
 
 async function grade(){if(!ST||ST.busy||ST.rec)return;const d=ST.d,D=ST.D;
   if(ST.recs.some(r=>!r)){toast('🎙️ سجّل إجابة كل الأسئلة الأول');return;}
-  if(!left()){toast('⏳ خلصت تقارير النهارده — جرّب بكرة');return;}
+  if(!left()){toast('⏳ خلصت تقارير النهارده — إجاباتك محفوظة، صحّحها بكرة');return;}
   ST.busy=true;paint();setState(d,{pending:true});const res=$('#tkRes');
   res.innerHTML=`<div class="spk-wait"><img src="${PK().ch}" alt=""><div><b>${LV(LVL).chn} is listening to you… 🎧</b><div class="ar">بنسمع إجاباتك ونطلّعلك أخطاءك وتصحيحها، استنى نص دقيقة تقريبًا.</div><div class="dots"><i></i><i></i><i></i></div></div></div>`;
   res.scrollIntoView({behavior:'smooth',block:'center'});
   let out=null,last='other',lastErr=null;const own=ST,lv=LVL;
-  try{out=await LPMARK.mark({system:brief(D,d),recs:own.recs,models:MODELS(),check:t=>clean(parse(t),D),
+  try{out=await LPMARK.mark({system:brief(D,d),recs:own.recs,models:MODELS(),onStep:s=>{const w=$('#tkRes .spk-wait .ar');if(s==='wait'&&w)w.textContent='في ضغط على التصحيح دلوقتي، هنجرّب تاني لوحدنا كمان شوية. متقفلش الصفحة.';},check:t=>clean(parse(t),D),
       head:m=>`Here are the student's ${D.qs.length} answers, all in the one recording below.\n`+D.qs.map((q,i)=>`Answer ${i+1}: from ${m[i][0]} to ${m[i][1]}. Question: "${q.q}".`).join('\n')});}
   catch(e){lastErr=e;last=LPMARK.why(e);console.warn(e);}
   if(ST!==own){if(out&&LVL===lv){addTry();keep(d,D,out);setState(d,null);clearRecs(d);save(d);toast('✅ تقرير Let\'s Talk بتاع يوم '+d+' جاهز ومتحفظ');}return;} /* the student left the page while marking */
   ST.busy=false;paint();
-  if(!out){setState(d,null);const msg={quota:'التصحيح وصل لحده النهارده. إجاباتك لسه هنا، جرّب تاني بعد شوية أو بكرة.',net:'النت فصل. اتأكد من النت ودوس جرّب تاني — إجاباتك لسه محفوظة.',timeout:'التصحيح أخد وقت أطول من العادي ومخلصش. إجاباتك لسه محفوظة، دوس جرّب تاني.',
+  if(!out){setState(d,null);const msg={quota:'التصحيح وصل لحده النهارده. إجاباتك محفوظة على موبايلك، افتح الصفحة دي بكرة بعد الضهر ودوس صحّح من غير ما تسجّل تاني.',busy:'في ضغط على التصحيح دلوقتي. إجاباتك محفوظة، استنى دقيقتين ودوس جرّب تاني.',net:'النت فصل. اتأكد من النت ودوس جرّب تاني — إجاباتك لسه محفوظة.',timeout:'التصحيح أخد وقت أطول من العادي ومخلصش. إجاباتك لسه محفوظة، دوس جرّب تاني.',
       setup:isAdmin()?'Gemini لسه مش متفعّل: Firebase Console ← AI Logic ← Get started ← Gemini Developer API.':'التصحيح مش شغال دلوقتي، جرّب بعد شوية.',model:'التصحيح مش شغال دلوقتي، جرّب بعد شوية.',
       appcheck:isAdmin()?'App Check قافل Gemini: راجع App Check لـ Firebase AI Logic ومفتاح reCAPTCHA في js/config.js.':'التصحيح مش شغال دلوقتي، جرّب بعد شوية.',other:'حصلت مشكلة في التصحيح. دوس جرّب تاني — إجاباتك لسه محفوظة.'}[last];
     res.innerHTML=`<div class="spk-err"><b>⚠️ ${msg}</b>${isAdmin()&&lastErr?`<div class="adm" dir="ltr">${esc(String(lastErr.message||lastErr).slice(0,300))}</div>`:''}<div class="row" style="justify-content:center;margin-top:10px"><button class="btn b-g" onclick="TALK.grade()">↻ Try again · جرّب تاني</button></div></div>`;

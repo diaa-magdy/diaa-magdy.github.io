@@ -152,12 +152,12 @@ async function grade(){if(!ST||ST.busy||ST.rec)return;const n=ST.n,D=ST.D;
  const T0=Date.now();const clock=setInterval(()=>{const c=$('#spkClock');if(!c)return clearInterval(clock);const s=Math.round((Date.now()-T0)/1000);c.textContent='⏳ '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+(s>60?' — لسه بنصحّح، متقفلش الصفحة':'');},1000);
   res.scrollIntoView({behavior:'smooth',block:'center'});
   let out=null,last='other',lastErr=null;const own=ST;
-  try{out=await LPMARK.mark({system:brief(D,n),recs:own.recs,models:MODELS(),check:t=>clean(parse(t),D),
+  try{out=await LPMARK.mark({system:brief(D,n),recs:own.recs,models:MODELS(),onStep:s=>{const w=$('#spkRes .spk-wait .ar');if(s==='wait'&&w)w.textContent='في ضغط على التصحيح دلوقتي، هنجرّب تاني لوحدنا كمان شوية. متقفلش الصفحة.';},check:t=>clean(parse(t),D),
       head:m=>`Here are the student's ${D.qs.length} answers, all in the one recording below.\n`+D.qs.map((q,i)=>`Answer ${i+1}: from ${m[i][0]} to ${m[i][1]}. Question: "${q.q}"${q.aim?` (the teacher wants: ${q.aim})`:''}.`).join('\n')});}
   catch(e){lastErr=e;last=LPMARK.why(e);console.warn(e);}
   if(ST!==own){clearInterval(clock);if(out&&LVL===own.lv){addTry(n);keep(n,D,out);setState(n,null);clearRecs(n);save(n,out);toast('✅ تقرير السبيكنج بتاع Unit '+n+' جاهز ومتحفظ');}return;} /* the student left the page while marking */
   clearInterval(clock);ST.busy=false;paint();
-  if(!out){setState(n,null);const msg={quota:'التصحيح وصل لحده النهارده. إجاباتك لسه هنا، جرّب تاني بعد شوية أو بكرة.',net:'النت فصل. اتأكد من النت ودوس جرّب تاني — إجاباتك لسه محفوظة.', timeout:'التصحيح أخد وقت أطول من العادي ومخلصش. إجاباتك لسه محفوظة، دوس جرّب تاني.',
+  if(!out){setState(n,null);const msg={quota:'التصحيح وصل لحده النهارده. إجاباتك محفوظة على موبايلك، افتح الصفحة دي بكرة بعد الضهر ودوس صحّح من غير ما تسجّل تاني.',busy:'في ضغط على التصحيح دلوقتي. إجاباتك محفوظة، استنى دقيقتين ودوس جرّب تاني.',net:'النت فصل. اتأكد من النت ودوس جرّب تاني — إجاباتك لسه محفوظة.', timeout:'التصحيح أخد وقت أطول من العادي ومخلصش. إجاباتك لسه محفوظة، دوس جرّب تاني.',
       setup:isAdmin()?'Gemini لسه مش متفعّل: Firebase Console ← AI Logic ← Get started ← Gemini Developer API.':'التصحيح مش شغال دلوقتي، جرّب بعد شوية.',model:'التصحيح مش شغال دلوقتي، جرّب بعد شوية.',
       appcheck:isAdmin()?'App Check قافل Gemini: Firebase Console ← App Check ← APIs ← Firebase AI Logic ← Unenforce، أو حط مفتاح reCAPTCHA في appCheck في js/config.js.':'التصحيح مش شغال دلوقتي، جرّب بعد شوية.',other:'حصلت مشكلة في التصحيح. دوس جرّب تاني — إجاباتك لسه محفوظة.'}[last];
     res.innerHTML=`<div class="spk-err"><b>⚠️ ${msg}</b>${isAdmin()&&lastErr?`<div class="adm" dir="ltr">${esc(String(lastErr.message||lastErr).slice(0,300))}</div>`:''}<div class="row" style="justify-content:center;margin-top:10px"><button class="btn b-g" onclick="SPK.grade()">↻ Try again · جرّب تاني</button></div></div>`;
