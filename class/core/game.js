@@ -4,7 +4,7 @@ const BASE='units/'+window.UNIT_ID+'/';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ic=n=>ICONS[n]?`<img class="i" src="${ICONS[n]}" alt="">`:`<img class="i ph" src="${PHOTOS[n]}" alt="">`; // a 3D icon, or a real photo
-if(C.IC)for(const n of C.IC)if(!ICONS[n])ICONS[n]=window.ICB?ICB[n]:'core/ic/'+n+'.webp'; // icons that only this unit needs
+if(C.IC)for(const n of C.IC)if(!ICONS[n])ICONS[n]=window.ICB?ICB[n]:'../img/3d/'+n+'.webp'; // icons that only this unit needs
 const mk=s=>esc(s).replace(/\*(.+?)\*/g,'<mark>$1</mark>');
 const main=$('#main');
 const A2=C.UNIT.system==='a2'; // A2 classes: say why, make the questions, discuss in groups
@@ -111,7 +111,7 @@ function order(box,words,good){
     if(!bank.children.length){const said=[...slot.children].map(x=>x.textContent).join(' ');if(said===words.join(' ')){slot.classList.add('good');good(slot)}else{play('_bad');slot.style.animation='shake .35s';toast('Almost! Try again.');setTimeout(()=>{slot.style.animation='';bank.append(...slot.children)},650)}}};bank.append(b)})}
 
 /* ---- 1 warm up ---- */
-function warm(){tabbed('warm-up',MODE?['Questions','What is it?','Describe the picture']:A2?['Before','Find the word','Look closely']:['Before','What is it?','Describe the picture'],[MODE?warmQs:(b,next)=>oneQuestion(b,'before',next),A2?findWord:
+function warm(){if(C.WARMUP)return tabbed('warm-up',['Questions',...C.WARMUP.map(t=>t[0])],[warmQs,...C.WARMUP.map((t,i)=>(b,next)=>ACT[t[1]](b,next,t[2],'wu'+i+'-'))]);tabbed('warm-up',MODE?['Questions','What is it?','Describe the picture']:A2?['Before','Find the word','Look closely']:['Before','What is it?','Describe the picture'],[MODE?warmQs:(b,next)=>oneQuestion(b,'before',next),A2?findWord:
  (b,next)=>{b.innerHTML=`<h2 class="ask">What is it?</h2><p class="hint">Say the word first. Then tap the picture to check.</p><div class="words">${C.WORDS.map((w,i)=>`<button class="word pic" data-w="${i}" aria-label="Picture ${i+1}, tap to check">${ic(w[1])}<b>?</b><span></span></button>`).join('')}</div><div class="row"><button class="btn or" id="nx">Now describe the pictures</button></div>`;
   $$('.pic',b).forEach(q=>q.onclick=()=>{const w=C.WORDS[q.dataset.w];$('b',q).textContent=w[0];$('span',q).textContent=w[2];q.classList.add('open');play('w'+q.dataset.w)});$('#nx').onclick=next},
  (b,next)=>deck(b,'warm',8,(x,i,id,done)=>{const w=C.WARM[i];
@@ -363,7 +363,8 @@ const ACT={
 // They use the words, photos and topics of the unit, so every unit has them.
 const EXTRA=[['flash','Quick look','eyes','See a photo for 3 seconds. What did you see?'],['secret','Secret word','locked','Open the letters and find the word.'],['wheel','Lucky wheel','bullseye','Spin, then do what it says.'],['missing','What is missing?','detective','One picture goes away. Which one?'],
  ['race','20 seconds','stopwatch','Say as many words as you can.'],['lie','Find the lie','lying_face','Three sentences. One is not true!'],['chain','Memory chain','link','Remember it all and add one more.'],['story','Story time','open_book','Three photos, one funny story.']];
-if(MODE)EXTRA.push(['rather','Would you rather','balance_scale','Choose one and tell us why.'],['guess','Guess it','puzzle_piece','Open the photo part by part.']);
+if(C.PLUS)EXTRA.unshift(...C.PLUS.map(g=>g.slice(0,4))); // the games made for this level come first
+if(MODE&&C.WYR)EXTRA.push(['rather','Would you rather','balance_scale','Choose one and tell us why.'],['guess','Guess it','puzzle_piece','Open the photo part by part.']);
 let timers=[],xid='';
 const later=(f,t)=>{timers.push(setTimeout(f,t))},stopTimers=()=>{timers.forEach(t=>{clearTimeout(t);clearInterval(t)});timers=[]};
 const any=a=>a[Math.floor(Math.random()*a.length)],some=(a,n)=>mix(a).slice(0,n);
@@ -412,7 +413,7 @@ const XG={
   const add=()=>{hush();if(L.length>=8||L.length>=order.length){L=[];order=mix(order);toast('New chain!')}L.push(order.find(i=>!L.includes(i)));seen=false;S.pos.x=(S.pos.x||0)+1;save();xid='x'+S.pos.x;draw()};
   onTurn=()=>{if(S.turn!==at){at=S.turn;add()}};order=mix(order);add()}};
 
-if(MODE){const one=f=>()=>{main.innerHTML=frame();f($('.body'),()=>go('extra'))};XG.rather=one(GAMES[0]);XG.guess=one(GAMES[1])}
+if(MODE){const one=f=>()=>{main.innerHTML=frame();f($('.body'),()=>go('extra'))};XG.rather=one(GAMES[0]);XG.guess=one(GAMES[1]);for(const g of C.PLUS||[])XG[g[0]]=one((b,next)=>ACT[g[4]](b,next,g[5],'pl'+g[0]+'-'))}
 
 /* ---- inside the app: names, stars, a new class ---- */
 function students(){main.innerHTML=frame();const b=$('.body');b.innerHTML=`<h2 class="ask">Students and stars</h2><p class="hint">Tap a name to change it.</p><div class="stu">${S.names.map((n,i)=>`<label><input maxlength="14" autocomplete="off" aria-label="Name of student ${i+1}" value="${esc(n)}"><span>${ic('star')} ${S.stars[i]}</span></label>`).join('')}</div><div class="row"><button class="btn" id="podium">See the winners</button><button class="btn or" id="bk">Back to the unit</button><button class="btn soft" id="reset">Start a new class</button></div>`;
@@ -443,7 +444,7 @@ function end(){const r=S.names.map((n,i)=>[n,S.stars[i]]).sort((a,b)=>b[1]-a[1])
 const VIEWS=FLOW?{finish:end,extra}:{'warm-up':warm,[C.UNIT.pick[0]]:A2?interview:myDay,'conversation':convo,'lets-talk':talk,'games':games,'after':afterStage,'grammar':grammar,'idioms':idioms,'listening':listening,'finish':end,'extra':extra};
 if(FLOW)for(const f of FLOW)VIEWS[f[0]]=()=>flow(f);
 for(const g of EXTRA)VIEWS['extra-'+g[0]]=XG[g[0]];
-if(MODE)VIEWS.students=students;
+if(MODE){VIEWS.students=students;delete VIEWS['']}
 if(MODE==='talk'&&!Object.keys(S.got).some(k=>k.startsWith('talk')))S.turn=0; // the first time, start with the first student
 let shown,from='map',held=null; // from: where the class was before the extra games; held: the time left there
 function go(v){if(location.hash.slice(1)===v)view();else location.hash=v}
@@ -460,5 +461,6 @@ function view(){if(MODE&&!VIEWS[location.hash.slice(1)]){location.replace('#'+HO
 $('#backBtn').onclick=()=>{const v=shown||'';if(v.startsWith('extra-'))go('extra');else if(MODE)v===HOME?leave():go(HOME);else if(v==='extra')go(from);else if(VIEWS[v])go('map');else $('.credit a').click()};
 $('#extraBtn').onclick=()=>go(MODE?'students':'extra');
 addEventListener('hashchange',view);
+addEventListener('pagehide',()=>{hush();try{ctx&&ctx.close()}catch(e){}}); // free the sound when the teacher goes back to the app
 drawPlayers();view();
 }

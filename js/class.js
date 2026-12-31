@@ -1,7 +1,7 @@
 /* Class activities for teachers (never shown to students): Warm up, Speaking time, Speaking games.
    The activities live in class/ and open full screen over the app. */
 window.CLASS=(()=>{
-  const UNITS_ON={a1p:[1,2,3,4,5,6,7]};
+  const ALL=[1,2,3,4,5,6,7],UNITS_ON={a1p:ALL,a2:ALL,a2p:ALL,b1:ALL,b1p:ALL,b2:ALL,b2p:ALL,c1:ALL};
   const MODES={twarm:'warm',ttalk:'talk',tgames:'games'};
   let back='';
   const el=()=>document.getElementById('classFrame');
