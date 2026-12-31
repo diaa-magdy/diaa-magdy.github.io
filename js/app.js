@@ -246,7 +246,7 @@ addEventListener('hashchange',render);
 let CUR=0;
 function render(){
   loadSprite(0);
-  stopAll();hidePop();closeModal();CUR=0;
+  stopAll();hidePop();closeModal();CUR=0;if(window.CLASS)CLASS.off();
   const v=(location.hash||'').slice(1);
   arCtx(!!USER&&!!PROFILE&&!(v==='admin'||/^tracking(\/|$)/.test(v)));
   if(!USER) return vLogin();
@@ -275,6 +275,7 @@ function render(){
   if(pm&&PACKS[pm[1]]){useLevel(pm[1]);rest=pm[2];}else if(/^(unit-|final|certificate|talk$)/.test(v))useLevel('preA1');
   const m=rest.match(/^unit-(\d)(?:\/(\w+))?$/);UNIT_SEC=m&&m[2]||null;
   if((m||rest==='final'||rest==='certificate'||rest==='talk')&&!hasLevel(LVL)){vLevels();return subscribe(LVL);}
+  if(m&&window.CLASS&&CLASS.is(m[2])&&UNITS[+m[1]]&&canAll()&&CLASS.has(LVL,+m[1])) return CLASS.view(LVL+'-'+m[1],m[2],v.replace(/\/\w+$/,''));
   if(m&&UNITS[+m[1]]){ if(!unlocked(+m[1])){toast('🔒 لازم تنجح في اختبار الوحدة اللي قبلها');return vHome();} if(CURU===LVL+m[1]&&$('#umenu')){CUR=+m[1];loadSprite(SPR(CUR));return showSec(UNIT_SEC||'all');} CURU=LVL+m[1]; return vUnit(+m[1]); }
   if(rest==='final') return vFinal();
   if(rest==='certificate') return vCert();
@@ -677,10 +678,12 @@ let vocabSeenSet=new Set();
 function vocabSeen(w){vocabSeenSet.add(w);if(vocabSeenSet.size>=6)done(CUR,'voc');}
 function vUnit(n){
   CUR=n;loadSprite(SPR(n));const u=UNITS[n];Object.keys(S).forEach(k=>delete S[k]);vocabSeenSet=new Set();
-  const NAV=[u.videos.length&&['videos','Videos','فيديوهات','movie_camera'],['vocab','Words','الكلمات','books'],['talk','Speaking','المحادثة','speech_balloon'],['grammar','Grammar','القواعد','blue_book'],['practice','Practice','تمارين','writing_hand'],u.numbers&&['numbers','Numbers','الأرقام','input_numbers'],['reading','Reading','القراءة','open_book'],u.sounds&&['sounds','Sounds','الأصوات','input_latin_letters'],u.idioms&&['idioms','Idioms','تعبيرات','light_bulb'],u.phrasal&&['phrasal','Phrasal Verbs','أفعال مركبة','puzzle_piece'],u.slang&&['slang','Slang','سلانج','smiling_face_with_sunglasses'],u.story&&['story','Story','قصة','scroll'],u.challenge&&['challenge','Challenge','تحدي الكلام','studio_microphone'],['games','Games','ألعاب','video_game'],['test','Unit Test','اختبار الوحدة','memo'],window.SPK&&SPK.has(LVL,n)&&['speaktest','Speaking Test','اختبار السبيكنج','microphone']].filter(Boolean);UNAV=NAV;
+  const NAV=[u.videos.length&&['videos','Videos','فيديوهات','movie_camera'],['vocab','Words','الكلمات','books'],['talk','Speaking','المحادثة','speech_balloon'],['grammar','Grammar','القواعد','blue_book'],['practice','Practice','تمارين','writing_hand'],u.numbers&&['numbers','Numbers','الأرقام','input_numbers'],['reading','Reading','القراءة','open_book'],u.sounds&&['sounds','Sounds','الأصوات','input_latin_letters'],u.idioms&&['idioms','Idioms','تعبيرات','light_bulb'],u.phrasal&&['phrasal','Phrasal Verbs','أفعال مركبة','puzzle_piece'],u.slang&&['slang','Slang','سلانج','smiling_face_with_sunglasses'],u.story&&['story','Story','قصة','scroll'],u.challenge&&['challenge','Challenge','تحدي الكلام','studio_microphone'],['games','Games','ألعاب','video_game'],['test','Unit Test','اختبار الوحدة','memo'],window.SPK&&SPK.has(LVL,n)&&['speaktest','Speaking Test','اختبار السبيكنج','microphone']].filter(Boolean);
+  const TCH=window.CLASS&&canAll()&&CLASS.has(LVL,n);if(TCH)CLASS.nav(NAV); /* teachers and admins only: Warm up, Speaking time, Speaking games in place of Speaking */
+  UNAV=NAV;
   let H=topBar(true)+`<main class="wrapc">
    <div id="umenu"><section class="uhead"><img class="ucv" src="${u.cover}" alt=""><div class="tx"><span class="k">UNIT ${n} · ${LV(LVL).code}</span><h1>${u.title}</h1><div class="ar">${u.intro}</div><div class="uprog"><div class="bar"><i data-prog="${n}"></i></div><b data-progt="${n}">0%</b></div></div></section>
-   <div class="ugrid">${NAV.map((x,i)=>`<button class="utile ut${i%6}" data-jump="${x[0]}"><span class="ui">${I3(x[3])}</span><b>${x[1]}</b><small class="ar">${x[2]}</small><i class="uck"></i></button>`).join('')}</div>
+   <div class="ugrid">${NAV.map((x,i)=>`<button class="utile ut${i%6}" data-jump="${x[0]}"><span class="ui">${I3(x[3])}</span><b>${x[1]}</b><small class="ar">${x[2]}</small>${x[4]?'<em class="utch">Teacher</em>':''}<i class="uck"></i></button>`).join('')}</div>
    <div class="utip ar"><img src="${PK().ch}" alt="">اختار أي قسم، واضغط على أي كلمة إنجليزي عشان تسمعها وتشوف معناها.</div></div>
    <div class="secbar hide" id="secbar"><button class="sbk" data-jump="all" aria-label="Back">‹</button><span class="sbi" id="sbi"></span><b id="sbt"></b><span class="sbn ar" id="sbn"></span></div>`;
   /* videos */

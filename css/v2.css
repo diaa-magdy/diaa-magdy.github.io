@@ -123,3 +123,4 @@ button .e3d,a .e3d{pointer-events:none}
 .sec-h.same h2,.sec .sec-h .ic{display:none}
 .sec-h.same{margin-top:0}
 .secbar+.sec,.sec{padding-top:4px}
+.utch{position:absolute;top:6px;left:6px;background:var(--g7);color:#fff;border-radius:99px;padding:1px 8px;font:800 10.5px/1.6 Nunito,sans-serif}
