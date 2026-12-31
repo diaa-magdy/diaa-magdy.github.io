@@ -201,16 +201,7 @@ const API={
     if(ONLINE){await fdb.collection('students').doc(uid).update({['levels.'+id]:val,status:'approved'});}
     else{const st=L.students[uid];st.levels=st.levels||{};st.levels[id]=val;st.status='approved';lsave();}
   },
-  async remove(uid){ if(ONLINE) await fdb.collection('students').doc(uid).delete(); else {delete L.students[uid];lsave();} },
-  async addScore(key,score){ if(isTeacher())return; /* a teacher's games stay off the students' leaderboard */
-    const id=USER.uid.replace(/[^\w@.-]/g,'_')+'_'+key; const row={uid:USER.uid,name:PROFILE.name,key,score,ts:Date.now()};
-    if(ONLINE){const ref=fdb.collection('scores').doc(id);const d=await ref.get().catch(()=>null);if(!d||!d.exists||d.data().score<score)await ref.set(row);}
-    else{const o=L.scores[id];if(!o||o.score<score){L.scores[id]=row;lsave();}}
-  },
-  async scores(key){
-    if(ONLINE){const q=key?await fdb.collection('scores').where('key','==',key).get():await fdb.collection('scores').get();return q.docs.map(d=>d.data());}
-    return Object.values(L.scores).filter(x=>!key||x.key===key);
-  }
+  async remove(uid){ if(ONLINE) await fdb.collection('students').doc(uid).delete(); else {delete L.students[uid];lsave();} }
 };
 const isOwner=()=>!!(USER&&((ADMIN&&(USER.email||'').toLowerCase()===ADMIN)||OWNERX));
 const isAdmin=()=>isOwner()||STAFF;
@@ -282,7 +273,7 @@ function render(){
   if(rest==='talk'&&window.TALK&&TALK.has(LVL)) return TALK.view();
   if(v==='reels'&&window.REELS) return REELS.view();
   if(v==='road'&&window.ROAD) return ROAD.view();
-  if(v==='champions'&&((PROFILE.status==='approved'&&!isTeacher())||isAdmin())) return vChampions();
+  if(v==='champions'){location.replace('#home');return;}
   return vLevels();
 }
 /* ===== Arabic translation: hidden by default on study pages; one ع button at the top shows / hides it everywhere ===== */
@@ -429,7 +420,6 @@ function vLevels(){
    ${(()=>{const st=canAll()?{on:true}:lvState(PROFILE,'grammar');return `<a class="gr-course" href="#grammar"><img src="img/chatty.png" alt=""><div><h3>Grammar Made Fun!</h3><p class="ar">كورس الجرامر المكثف — من التأسيس للاحتراف · ٨ وحدات و٣٩ درس</p><span class="gr-cbadge ${st.on?'on':''}">${st.on?'Open · Start the course':(st.expired?'Expired · Renew':'Subscribe to open')}</span></div></a>`;})()}
    ${window.ACCENT?ACCENT.card():''}
    <div class="bigcards">
-    ${(PROFILE.status==='approved'&&!isTeacher())||isAdmin()?`<div class="bc bc-game"><h3>🏆 Champions</h3><p class="ar">أبطال التحديات — مين جايب أعلى سكور.</p><a class="btn b-lime" href="#champions">See the champions</a><div class="em">🎮</div></div>`:''}
     <div class="bc bc-me"><h3>💬 Subscribe <span class="ar">· اشترك</span></h3><p class="ar">عايز تفتح ليفل جديد؟ كلّم الأدمن على الواتساب وابعت سكرين الدفع.</p><button class="btn b-lime" onclick="subscribe('${(SELL().find(l=>!hasLevel(l.id))||LEVELS[0]).id}')">Contact the admin</button><div class="em">📲</div></div>
    </div><div class="foot">Lingo Planet · Diaa Magdy — Speak more · Learn better · Grow further</div></main>`;
   updateProg();
@@ -513,7 +503,7 @@ async function vAdmin(fresh){
      <div class="sub" style="margin-top:22px">👩‍🏫 التيتشرز <small>بيتفتح لهم كل الليفلز واليونتس والاختبارات، ومش بيشوفوا الطلاب ولا عددهم، ولا بيقبلوا ولا بيضيفوا طلاب</small></div>
      <div>${(SET.teachers||[]).map(e=>`<div class="setrow"><b dir="ltr">${esc(e)}</b><button class="mini" data-delte="${esc(e)}">✖</button></div>`).join('')||'<div class="ar" style="color:var(--mut)">مفيش تيتشرز لسه.</div>'}</div>
      <div class="row" style="margin-top:8px"><input class="inp" id="tee" dir="ltr" type="email" placeholder="teacher@gmail.com" style="flex:1;min-width:200px"><button class="btn b-g" id="teadd">➕ إضافة تيتشر</button></div></div>${ONLINE?ownersCard():''}`:''}
-   <div class="row" style="justify-content:center;margin:16px 0"><a class="btn b-soft" href="#champions">🏆 لوحة الأبطال</a><a class="btn b-soft" href="#home">📚 الليفلات</a></div>`;
+   <div class="row" style="justify-content:center;margin:16px 0"><a class="btn b-soft" href="#home">📚 الليفلات</a></div>`;
   admList();
   const qi=$('#admq'),qx=$('#admx');
   qi.oninput=()=>{admQ=qi.value;admN=30;qx.style.display=admQ?'':'none';admList();};
@@ -560,7 +550,6 @@ function vHome(){
       <div class="num">UNIT ${n}</div><h3>${u.title}</h3><div class="ar">${u.ar}</div>
       <div class="bar"><i data-prog="${n}" style="width:${p}%"></i></div><div class="pc">${p}% done${t!==null?` · 📝 ${t}%`:''}</div></${op?'a':'div'}>`;}).join('')}${window.TALK&&TALK.has(LVL)?TALK.card():''}</div>
    <div class="bigcards">
-    <div class="bc bc-game"><h3>🏆 Champions</h3><p class="ar">أبطال التحديات — مين جايب أعلى سكور في كل لعبة.</p><a class="btn b-lime" href="#champions">See the champions</a><div class="em">🎮</div></div>
     <div class="bc bc-me"><h3>📈 My progress</h3><p class="ar">مستواك دلوقتي وهدفك، وأخطاؤك ووقت كلامك وتحسنك.</p><a class="btn b-lime" href="#road">My road map</a><div class="em">🦜</div></div>
     <div class="bc bc-exam"><h3>📝 Final Level Exam</h3><p class="ar">اختبار شامل: Listening · Vocabulary · Grammar · Reading · Writing — بيفتح بعد ما تنجح في الـ ${UNIT_LIST.length} وحدات.</p>${finalOpen?`<a class="btn b-lime" href="${H('final')}">▶ Start the exam</a>`:`<button class="btn b-w" onclick="toast('🔒 انجح في اختبارات كل الوحدات الأول')">🔒 ${done7}/${UNIT_LIST.length}</button>`}<div class="em">🎯</div></div>
     <div class="bc bc-cert"><h3>🎓 Level Certificate</h3><p class="ar">شهادة اجتياز المستوى PDF باسمك وتوقيع Mr. Diaa Magdy.</p>${(fin&&fin.best>=FINAL.pass)||canAll()?`<a class="btn b-w" href="${H('certificate')}">📄 ${canAll()&&!(fin&&fin.best>=FINAL.pass)?'Preview certificate':'My certificate'}</a>`:`<button class="btn b-w" onclick="toast('🎓 الشهادة بتطلع بعد النجاح في الاختبار النهائي')">🔒 Locked</button>`}<div class="em">📜</div></div>
@@ -759,19 +748,18 @@ function vUnit(n){
       <ol class="chq">${C.qs.map(q=>`<li><button class="mini" data-say="${esc(q)}">🔊</button> ${T(q)}</li>`).join('')}</ol></div>
      ${tip('Speak for one minute. Use full sentences!','اتكلم دقيقة كاملة وجاوب بجمل كاملة — كل ما تتكلم أكتر هتتحسن أسرع 💪')}</section>`;}
   /* games */
-  H+=`<section class="sec" id="s-games">${secH('🎮','Games & Challenges','العب وتحدّى زمايلك — أعلى سكور بيتكتب اسمه للكل','game')}
-   <div class="ggrid"><div class="gcard gc1"><div class="em">🧠</div><h3>Memory Challenge</h3><p class="ar">وصّل كل كلمة بصورتها بأقل محاولات.</p><div class="best" id="best-memory">…</div><button class="btn b-lime" onclick="gMemory()">▶ Play</button></div>
-    <div class="gcard gc2"><div class="em">🔤</div><h3>Spelling Bee</h3><p class="ar">اسمع الكلمة ورتّب حروفها.</p><div class="best" id="best-spell">…</div><button class="btn b-w" onclick="gSpell()">▶ Play</button></div>
-    <div class="gcard gc3"><div class="em">⚡</div><h3>Speed Challenge</h3><p class="ar">٤٥ ثانية: الجملة صح ولا غلط؟</p><div class="best" id="best-speed">…</div><button class="btn b-w" onclick="gSpeed()">▶ Play</button></div></div>
-   <div class="card board"><div class="pad" style="padding-bottom:6px"><div class="row"><h3 class="fred" style="margin:0;color:var(--g7)">🏆 Leaderboard <span class="ar">· لوحة الأبطال</span></h3><span style="flex:1"></span><div class="tabsx" id="lbtabs" style="margin:0">${[['memory','🧠'],['spell','🔤'],['speed','⚡']].map((t,i)=>`<button class="${i?'':'on'}" data-lb="${t[0]}">${t[1]}</button>`).join('')}</div></div></div><div id="lbody"><div class="pad">⏳</div></div></div></section>`;
+  H+=`<section class="sec" id="s-games">${secH('🎮','Games & Challenges','العب واتمرّن على كلمات الوحدة','game')}
+   <div class="ggrid"><div class="gcard gc1"><div class="em">🧠</div><h3>Memory Challenge</h3><p class="ar">وصّل كل كلمة بصورتها بأقل محاولات.</p><button class="btn b-lime" onclick="gMemory()">▶ Play</button></div>
+    <div class="gcard gc2"><div class="em">🔤</div><h3>Spelling Bee</h3><p class="ar">اسمع الكلمة ورتّب حروفها.</p><button class="btn b-w" onclick="gSpell()">▶ Play</button></div>
+    <div class="gcard gc3"><div class="em">⚡</div><h3>Speed Challenge</h3><p class="ar">٤٥ ثانية: الجملة صح ولا غلط؟</p><button class="btn b-w" onclick="gSpeed()">▶ Play</button></div></div></section>`;
   /* test */
   H+=`<section class="sec" id="s-test">${secH('📝','Unit '+n+' Test','اختبار الوحدة — Vocabulary · Grammar · Conversation · Reading · Writing','test')}<div id="testArea"></div></section>${window.SPK&&SPK.has(LVL,n)?`<section class="sec" id="s-speaktest">${secH('🎙️','Unit '+n+' Speaking Test','اختبار السبيكنج — سجّل إجاباتك وخد تقرير ودرجة من 10','')}<div id="spkArea"></div></section>`:''}<div class="foot">Lingo Planet · Diaa Magdy</div></main>`;
   app.innerHTML=H;scrollTo(0,0);
-  renderVocab(0);renderBoard('memory');renderBests();testStart(n);updateProg(n);if(window.SPK&&SPK.has(LVL,n))SPK.start(n);
+  renderVocab(0);testStart(n);updateProg(n);if(window.SPK&&SPK.has(LVL,n))SPK.start(n);
   $$('.utile').forEach(t=>{const h=$(`#s-${t.dataset.jump} .sec-h .done`);if(h)t.dataset.tact=h.dataset.act;});updateProg(n);
   $$('[data-jump]').forEach(a=>a.onclick=()=>jump(a.dataset.jump));showSec(UNIT_SEC||'all');
   $$('#vtabs button').forEach(b=>b.onclick=()=>{$$('#vtabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');renderVocab(+b.dataset.vt);});
-  $$('#lbtabs button').forEach(b=>b.onclick=()=>{$$('#lbtabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');renderBoard(b.dataset.lb);});
+
   $$('[data-myans]').forEach(b=>b.onclick=()=>{const v=$(`[data-talk="${b.dataset.myans}"]`).value.trim();v?tts(v,{}):toast('اكتب إجابتك الأول ✍️');});
   $$('[data-talk]').forEach(i=>i.addEventListener('change',()=>{if($$('[data-talk]').filter(x=>x.value.trim()).length>=3)done(n,'talk');}));
   $$('video[data-vact]').forEach(v=>{v.addEventListener('play',()=>stopAll());v.addEventListener('timeupdate',()=>{if(v.duration&&v.currentTime/v.duration>.85)done(n,v.dataset.vact);});});
@@ -800,17 +788,10 @@ function readStory(n){const R=UNITS[n].story;stopAll();const tok=playTok;let i=0
 function readAll(n){const R=UNITS[n].reading;stopAll();const tok=playTok;let i=0;const next=()=>{$$('.read p.now').forEach(p=>p.classList.remove('now'));if(tok!==playTok||i>=R.lines.length)return;const p=$('#rl-'+i);p.classList.add('now');say(R.lines[i][0],{g:R.g,onend:()=>{i++;setTimeout(next,300);}});};next();}
 
 /* ================= GAMES ================= */
-const gkey=g=>KP()+g+'-u'+CUR;
-async function addScoreLB(game,score){done(CUR,'game');try{await API.addScore(gkey(game),score);}catch(e){console.warn(e);}delete SC_CACHE[gkey(game)];delete SC_CACHE['*'];renderBoard(game);renderBests();$$('#lbtabs button').forEach(b=>b.classList.toggle('on',b.dataset.lb===game));}
-const SC_CACHE={};
-async function topOf(key,fresh){const c=SC_CACHE[key||'*'];if(!fresh&&c&&Date.now()-c.t<180000)return c.v;let L2=[];try{L2=await API.scores(key);}catch(e){}L2.sort((a,b)=>b.score-a.score);SC_CACHE[key||'*']={t:Date.now(),v:L2};return L2;}
-async function renderBoard(game){const el=$('#lbody');if(!el)return;const L2=(await topOf(gkey(game))).slice(0,10);
-  el.innerHTML=L2.length?L2.map((x,i)=>`<div class="lb ${x.uid===USER.uid?'me':''}"><span class="r">${i<3?['🥇','🥈','🥉'][i]:i+1}</span><b>${esc(x.name)}</b><span class="s">${x.score}</span></div>`).join(''):`<div class="pad ar" style="text-align:center;color:var(--mut)">لسه محدش لعب — كن أول بطل! 🏆</div>`;}
-async function renderBests(){for(const g of ['memory','spell','speed']){const el=$('#best-'+g);if(!el)continue;const t=(await topOf(gkey(g)))[0];el.innerHTML=t?`👑 ${esc(t.name)} · ${t.score}`:'👑 No champion yet';}}
 async function endGame(game,score,msg){
-  await addScoreLB(game,score);const rank=(await topOf(gkey(game))).findIndex(x=>x.uid===USER.uid)+1;
-  $('#mbody').innerHTML=`<div style="text-align:center"><img src="${PK().ch}" style="width:120px;margin:0 auto" alt=""><h2 class="fred" style="color:var(--g7);margin:6px 0">${msg}</h2><div class="fred" style="font-size:56px;color:var(--g5);line-height:1">${score}</div><div style="font-weight:800;color:var(--mut)">points · ترتيبك #${rank||'—'}</div>
-   <div class="row" style="justify-content:center;margin-top:14px"><button class="btn b-g" onclick="closeModal();${game==='memory'?'gMemory':game==='spell'?'gSpell':'gSpeed'}()">↻ Play again</button><button class="btn b-soft" onclick="closeModal();jump('games')">🏆 Leaderboard</button></div></div>`;
+  done(CUR,'game');
+  $('#mbody').innerHTML=`<div style="text-align:center"><img src="${PK().ch}" style="width:120px;margin:0 auto" alt=""><h2 class="fred" style="color:var(--g7);margin:6px 0">${msg}</h2><div class="fred" style="font-size:56px;color:var(--g5);line-height:1">${score}</div><div style="font-weight:800;color:var(--mut)">points</div>
+   <div class="row" style="justify-content:center;margin-top:14px"><button class="btn b-g" onclick="closeModal();${game==='memory'?'gMemory':game==='spell'?'gSpell':'gSpeed'}()">↻ Play again</button><button class="btn b-soft" onclick="closeModal();jump('games')">🎮 Games</button></div></div>`;
   speakNow(score>0?'Great job!':'Try again!');
 }
 function gMemory(){const P=UNITS[CUR].games.pairs;
@@ -838,15 +819,6 @@ function gSpeed(){const Q=seeded(UNITS[CUR].games.speed,Date.now()%6007);let qi=
   const ans=v=>{const ok=Q[qi%Q.length][1]===v;score=Math.max(0,score+(ok?10:-5));$('#ps').textContent=score;burstAt($(v?'#pT':'#pF'),ok?'✅':'❌');sfx(ok);qi++;show();};
   $('#pT').onclick=()=>ans(true);$('#pF').onclick=()=>ans(false);show();
   const tm=setInterval(()=>{left--;const t=$('#pt');if(!t){clearInterval(tm);return;}t.textContent=left;$('#pbar').style.width=(left/45*100)+'%';if(left<=0){clearInterval(tm);endGame('speed',score,score>=100?'⚡ Super fast!':'👏 Nice!');}},1000);}
-
-/* ================= CHAMPIONS ================= */
-async function vChampions(){
-  app.innerHTML=topBar(true)+`<main class="wrapc"><div class="sec"><div class="sec-h"><div class="ic">🏆</div><div><h2>Champions · الأبطال</h2><div class="ar">مجموع أعلى سكور لكل طالب في كل الألعاب والوحدات</div></div></div><div id="champ" class="card"><div class="pad">⏳</div></div><div id="champ2"></div></div></main>`;
-  const all=await topOf(null);const tot={};all.forEach(x=>{tot[x.uid]=tot[x.uid]||{name:x.name,uid:x.uid,s:0,n:0};tot[x.uid].s+=x.score;tot[x.uid].n++;});
-  const R=Object.values(tot).sort((a,b)=>b.s-a.s).slice(0,20);
-  $('#champ').innerHTML=R.length?R.map((x,i)=>`<div class="lb ${x.uid===USER.uid?'me':''}"><span class="r">${i<3?['🥇','🥈','🥉'][i]:i+1}</span><b>${esc(x.name)} <small style="color:var(--mut)">· ${x.n} games</small></b><span class="s">${x.s}</span></div>`).join(''):`<div class="pad ar" style="text-align:center">لسه محدش لعب!</div>`;
-  $('#champ2').innerHTML=UNIT_LIST.map(n=>{const g=['memory','spell','speed'].map(k=>{const b=all.filter(x=>x.key===KP()+k+'-u'+n).sort((a,c)=>c.score-a.score)[0];return `<span class="chip">${{memory:'🧠',spell:'🔤',speed:'⚡'}[k]} ${b?esc(b.name)+' · '+b.score:'—'}</span>`;}).join('');return `<div class="sub">${UNITS[n].icon} Unit ${n} · ${UNITS[n].title}</div><div class="chips">${g}</div>`;}).join('');
-}
 
 /* ================= TESTS (unit + final) ================= */
 let TA={},TST=null,LAST=null;

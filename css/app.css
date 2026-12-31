@@ -303,8 +303,7 @@ a{color:inherit}
 .gcard h3{margin:0;font-size:21px}
 .gcard p{margin:4px 0 10px;font-weight:700;font-size:14px;opacity:.92}
 .gcard .em{font-size:44px;line-height:1}
-.gcard .best{margin-top:auto;font-weight:900;font-size:13px;background:rgba(0,0,0,.18);border-radius:12px;padding:6px 10px}
-.gcard .btn{margin-top:10px}
+.gcard .btn{margin-top:auto}
 .gc1{background:linear-gradient(150deg,#0C6115,#1D940D)}
 .gc2{background:linear-gradient(150deg,#c07b00,#FBA204)}
 .gc3{background:linear-gradient(150deg,#4f8a00,#8cc800)}

@@ -393,7 +393,7 @@ function vTest(n){const u=GU[n];if(!u||!unitOpen(n))return vCourse();const s=uSt
   b.innerHTML=`<div class="gr-start">${ic('chequered_flag','xl')}<h3>${qs.length} Questions</h3><p class="ar">أسئلة من كل دروس الوحدة. النجاح من ${u.test.pass}٪ — ولما تنجح الوحدة اللي بعدها تتفتحلك.</p>${s.test!=null?`<p class="ar">أحسن نتيجة: <b>${s.test}%</b></p>${starRow(stars(s.test))}`:''}<button class="btn b-g gr-go" id="tgo">Start the test ${ic('rocket','sm')}</button></div>`;
   $('#tgo').onclick=()=>runQuiz(b,qs,(sc,tot,log)=>{const p=Math.round(sc/tot*100);if(s.test==null||p>s.test)s.test=p;
     const R={n,p,sc,tot,pass:p>=u.test.pass,date:new Date(),log,title:u.title};LASTG=R;s.last={p,sc,tot,ts:Date.now()};s.tries=(s.tries||0)+1;save();
-    try{API.addScore('gram-u'+n,p);}catch(e){}if(p>=u.test.pass)confetti();
+    if(p>=u.test.pass)confetti();
     b.innerHTML=resultBox(p,tot,sc,u.test.pass)+(p>=u.test.pass?`<p class="ar gr-unl">${ic('unlocked','sm')} ${GU[n+1]?'الوحدة '+(n+1)+' اتفتحتلك!':'الوحدة '+(n+1)+' هتتفتحلك أول ما تنزل.'}</p>`:'')+
      sendBox(R)+`<div class="gr-next"><button class="btn b-soft" onclick="GRAMMAR.view('u${n}/test')">${ic('counterclockwise_arrows_button','sm')} اختبار جديد</button>${p>=u.test.pass&&GU[n+1]?`<button class="btn b-g" onclick="go('grammar/u${n+1}')">الوحدة ${n+1}</button>`:`<button class="btn b-g" onclick="go('grammar/u${n}')">رجوع للوحدة</button>`}</div>`;});}
 
