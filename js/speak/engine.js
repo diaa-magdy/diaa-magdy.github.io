@@ -115,7 +115,7 @@ Test level: ${code}. Unit ${n}: ${D.title||''}.
 You will receive ONE audio recording with the student's ${D.qs.length} answers in order, separated by short silences. Before it you get each question, what the teacher wants to hear, and the exact time (minutes:seconds) where its answer starts and ends in the recording. Mark each answer only from its own part of the recording.
 Listen carefully and mark each answer like a real teacher:
 - transcript: exactly what the student said in English, word for word, keeping their mistakes. Write [Arabic] for Arabic speech, [unclear] for words you cannot understand, and "" if the recording is silent.
-- grammar: each grammar or word-choice mistake as {wrong: the student's words, right: the corrected words, ar: a very short reason in simple Egyptian Arabic}.
+- grammar: each grammar or word-choice mistake as {wrong: the student's words, right: the corrected words, ar: a very short reason in simple Egyptian Arabic, type: one of "tense", "agreement", "article", "preposition", "plural", "word order", "word choice", "missing word", "other"}.
 - pron: ONLY pronunciation mistakes that change the meaning or make the word hard to understand, for example eat/eight, ship/sheep, live/leave, p→b (park/bark), v→f (very/fery), th→s or z (think/sink), dropped -s or -ed endings, a missing or extra vowel that changes the word. Each as {word: the word they meant, heard: what it sounded like, tip_ar: how to fix it in simple Egyptian Arabic}. Do not list small accent differences.
 - relevant: false if the answer is silent, in Arabic, or does not answer the question.
 - better: a corrected, natural answer at the student's level, built on what they tried to say (1 to 3 short sentences).
@@ -132,7 +132,7 @@ strengths_ar: 2 or 3 short things the student did well, in simple Egyptian Arabi
 tips: 3 to 5 practical tips to improve their speaking, each {en, ar}, the ar part in simple Egyptian Arabic.
 summary_ar: 2 short encouraging sentences to the student in simple Egyptian Arabic.
 Never invent words the student did not say. Answer with JSON only, exactly in this shape:
-{"answers":[{"n":1,"transcript":"","relevant":true,"grammar":[{"wrong":"","right":"","ar":""}],"pron":[{"word":"","heard":"","tip_ar":""}],"better":""}],"ratings":{"grammar":0,"pronunciation":0,"fluency":0,"accuracy":0,"accent":0},"level":"","level_note_ar":"","strengths_ar":[""],"tips":[{"en":"","ar":""}],"summary_ar":""}`;}
+{"answers":[{"n":1,"transcript":"","relevant":true,"grammar":[{"wrong":"","right":"","ar":"","type":""}],"pron":[{"word":"","heard":"","tip_ar":""}],"better":""}],"ratings":{"grammar":0,"pronunciation":0,"fluency":0,"accuracy":0,"accent":0},"level":"","level_note_ar":"","strengths_ar":[""],"tips":[{"en":"","ar":""}],"summary_ar":""}`;}
 
 function parse(txt){let t=String(txt||'').trim().replace(/^```(?:json)?/i,'').replace(/```$/,'').trim();try{return JSON.parse(t);}catch(e){const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a>=0&&b>a)return JSON.parse(t.slice(a,b+1));throw e;}}
 const num=x=>{x=+x;return isFinite(x)?Math.max(0,Math.min(10,Math.round(x*2)/2)):0;};
@@ -155,16 +155,16 @@ async function grade(){if(!ST||ST.busy||ST.rec)return;const n=ST.n,D=ST.D;
   try{out=await LPMARK.mark({system:brief(D,n),recs:own.recs,models:MODELS(),onStep:s=>{const w=$('#spkRes .spk-wait .ar');if(s==='wait'&&w)w.textContent='في ضغط على التصحيح دلوقتي، هنجرّب تاني لوحدنا كمان شوية. متقفلش الصفحة.';},check:t=>clean(parse(t),D),
       head:m=>`Here are the student's ${D.qs.length} answers, all in the one recording below.\n`+D.qs.map((q,i)=>`Answer ${i+1}: from ${m[i][0]} to ${m[i][1]}. Question: "${q.q}"${q.aim?` (the teacher wants: ${q.aim})`:''}.`).join('\n')});}
   catch(e){lastErr=e;last=LPMARK.why(e);console.warn(e);}
-  if(ST!==own){clearInterval(clock);if(out&&LVL===own.lv){addTry(n);keep(n,D,out);setState(n,null);clearRecs(n);save(n,out);toast('✅ تقرير السبيكنج بتاع Unit '+n+' جاهز ومتحفظ');}return;} /* the student left the page while marking */
+  if(ST!==own){clearInterval(clock);if(out&&LVL===own.lv){addTry(n);keep(n,D,out,own.recs);setState(n,null);clearRecs(n);save(n,out);toast('✅ تقرير السبيكنج بتاع Unit '+n+' جاهز ومتحفظ');}return;} /* the student left the page while marking */
   clearInterval(clock);ST.busy=false;paint();
   if(!out){setState(n,null);const msg={quota:'التصحيح وصل لحده النهارده. إجاباتك محفوظة على موبايلك، افتح الصفحة دي بكرة بعد الضهر ودوس صحّح من غير ما تسجّل تاني.',busy:'في ضغط على التصحيح دلوقتي. إجاباتك محفوظة، استنى دقيقتين ودوس جرّب تاني.',net:'النت فصل. اتأكد من النت ودوس جرّب تاني — إجاباتك لسه محفوظة.', timeout:'التصحيح أخد وقت أطول من العادي ومخلصش. إجاباتك لسه محفوظة، دوس جرّب تاني.',
       setup:isAdmin()?'Gemini لسه مش متفعّل: Firebase Console ← AI Logic ← Get started ← Gemini Developer API.':'التصحيح مش شغال دلوقتي، جرّب بعد شوية.',model:'التصحيح مش شغال دلوقتي، جرّب بعد شوية.',
       appcheck:isAdmin()?'App Check قافل Gemini: Firebase Console ← App Check ← APIs ← Firebase AI Logic ← Unenforce، أو حط مفتاح reCAPTCHA في appCheck في js/config.js.':'التصحيح مش شغال دلوقتي، جرّب بعد شوية.',other:'حصلت مشكلة في التصحيح. دوس جرّب تاني — إجاباتك لسه محفوظة.'}[last];
     res.innerHTML=`<div class="spk-err"><b>⚠️ ${msg}</b>${isAdmin()&&lastErr?`<div class="adm" dir="ltr">${esc(String(lastErr.message||lastErr).slice(0,300))}</div>`:''}<div class="row" style="justify-content:center;margin-top:10px"><button class="btn b-g" onclick="SPK.grade()">↻ Try again · جرّب تاني</button></div></div>`;
     sfx(false);return;}
-  addTry(n);const item=keep(n,D,out);out._id=item.id;ST.R=out;setState(n,null);clearRecs(n);save(n,out);report(out);}
+  addTry(n);const item=keep(n,D,out,own.recs);out._id=item.id;ST.R=out;setState(n,null);clearRecs(n);save(n,out);report(out);}
 /* keep the full report (phone + student's account) */
-function keep(n,D,R){return REPS.add({kind:'speak',k:RK(n),lv:LVL,n,t:D.title||''},R);}
+function keep(n,D,R,recs){return REPS.add({kind:'speak',k:RK(n),lv:LVL,n,t:D.title||'',secs:REPS.secs(recs)},R);}
 
 function save(n,R){if(!PROFILE)return;PROFILE.speak=PROFILE.speak||{};const k=key(n),prev=PROFILE.speak[k];
   PROFILE.speak[k]={best:Math.max(R.score,prev&&prev.best||0),last:R.score,ratings:R.ratings,level:R.level,date:Date.now(),tries:(prev&&prev.tries||0)+1};
@@ -189,7 +189,7 @@ function report(R,quiet){const n=ST.n;const res=$('#spkRes');if(!res)return;
       ${a.better?`<div class="better">✨ <b>Better:</b> ${esc(a.better)} <button class="mini" data-say="${esc(a.better)}">🔊</button></div>`:''}</div>`).join('')}</div>
     <div class="ar" style="font-size:12.5px;color:var(--mut);margin-top:6px">🤖 التصحيح تلقائي — ابعت التقرير للمستر ضياء عشان يراجعه.</div>
     <div class="row" style="justify-content:center;margin-top:14px"><button class="btn b-g" id="spkPdf" onclick="SPK.pdf()">📄 Download PDF</button><button class="btn b-lime" id="spkSend" onclick="SPK.send()">💬 Send to Mr. Diaa · ابعته</button>
-     ${left(n)?`<button class="btn b-soft" onclick="SPK.retake(${n})">↻ Try again</button>`:''}</div><div id="spkHist"></div></div></div>`;
+     ${left(n)?`<button class="btn b-soft" onclick="SPK.retake(${n})">↻ Try again</button>`:''}<a class="btn b-soft" href="#road">🗺️ My road map <span class="ar">· تقدمي</span></a></div><div id="spkHist"></div></div></div>`;
   REPS.hist($('#spkHist'),RK(n),R._id,x=>{ST.R=x;report(x,true);$('#spkRes').scrollIntoView({behavior:'smooth'});},x=>x.score!=null?(Math.round(x.score*10)/10)+' / 10':'');
   if(quiet)return;
   res.scrollIntoView({behavior:'smooth'});speakNow(R.score>=7?'Great speaking! Well done!':'Good try! Keep practicing.');R.score>=7?ui('win',.8):ui('ok',.6);}

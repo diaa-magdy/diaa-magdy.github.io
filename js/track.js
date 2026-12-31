@@ -10,7 +10,10 @@ const GAP=30*60e3, FLUSH=4*60e3, TICK=15e3, IDLE=2*60e3, KEEP=90;
 let acc=0, tick=0, lastIn=Date.now(), lastFlush=0, sid=null, busy=false;
 const dk=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
 const me=()=>{try{return USER&&PROFILE&&PROFILE.uid===USER.uid&&!isAdmin()&&!isTeacher()?PROFILE:null;}catch(e){return null;}};
-const playing=()=>[...document.querySelectorAll('video,audio')].some(m=>!m.paused&&!m.ended);
+/* a YouTube player lives in a frame we can't look into: after the student taps it, count up to 10 minutes while it keeps the focus */
+let frameAt=0;addEventListener('blur',()=>setTimeout(()=>{const a=document.activeElement;if(a&&a.tagName==='IFRAME')frameAt=Date.now();},0));
+const inFrame=()=>{const a=document.activeElement;return !!a&&a.tagName==='IFRAME'&&Date.now()-frameAt<10*60e3;};
+const playing=()=>inFrame()||[...document.querySelectorAll('video,audio')].some(m=>!m.paused&&!m.ended);
 ['pointerdown','keydown','scroll','touchstart','wheel'].forEach(ev=>addEventListener(ev,()=>{lastIn=Date.now();},{passive:true,capture:true}));
 function write(a){
   if(ONLINE&&fdb&&USER) return fdb.collection('students').doc(USER.uid).update({act:a}).catch(e=>console.warn('track',e));

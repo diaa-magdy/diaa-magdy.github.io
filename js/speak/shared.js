@@ -10,7 +10,7 @@
 
    REPS — every report is kept:
      · on the phone (localStorage, newest 120) and, for students, on their account in Firestore:
-       students/{uid}/reports/{id} = {uid, kind:'speak'|'talk', k, lv, n, t, at, score, fixes, model, R}
+       students/{uid}/reports/{id} = {uid, kind:'speak'|'talk', k, lv, n, t, at, score, fixes, model, secs (recording time, since 31 Dec 2026), R}
      · k = 'speak|<level>|u<n>'  or  'talk|<level>|d<day>' */
 (function(){
 const FBV='13.5.1';
@@ -190,5 +190,5 @@ async function hist(el,k,cur,open,label){if(!el)return;const L=await list(k);if(
   el.querySelectorAll('[data-rep]').forEach(b=>b.onclick=()=>open(revive(L[+b.dataset.rep])));}
 
 window.LPMARK={ready,warm,prep,build,mark,why,limit};
-window.REPS={add,list,revive,hist,when};
+window.REPS={add,list,revive,hist,when,local,online,col,secs:recs=>Math.round((recs||[]).reduce((s,r)=>s+(r&&r.secs||0),0))};
 })();

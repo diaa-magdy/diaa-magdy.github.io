@@ -281,6 +281,7 @@ function render(){
   if(rest==='certificate') return vCert();
   if(rest==='talk'&&window.TALK&&TALK.has(LVL)) return TALK.view();
   if(v==='reels'&&window.REELS) return REELS.view();
+  if(v==='road'&&window.ROAD) return ROAD.view();
   if(v==='champions'&&((PROFILE.status==='approved'&&!isTeacher())||isAdmin())) return vChampions();
   return vLevels();
 }
@@ -418,6 +419,7 @@ function vLevels(){
      <div class="stats3"><div class="stat"><b>${open}</b><small>Open levels</small></div><div class="stat"><b>${LVLS().length}</b><small>All levels</small></div><div class="stat"><b data-progt="all">0%</b><small>Pre A1</small></div></div></div>
     <div class="bubble">From <b>zero</b> to <b>C1</b> 🦜<br>Step by step!</div>
     <img class="ch" src="img/chatty.png" alt="Chatty"></section>
+   ${window.ROAD&&open?ROAD.card():''}
    ${window.REELS?REELS.card():''}
    <h2 class="fred" style="color:var(--g7);margin:26px 0 4px">🗺️ Levels <span class="ar" style="font-size:15px;color:var(--mut)">· المستويات</span></h2>
    <div class="lgrid">${LVLS().map((l,i)=>{const st=canAll()?{on:true}:lvState(PROFILE,l.id);const on=st.on;
@@ -559,7 +561,7 @@ function vHome(){
       <div class="bar"><i data-prog="${n}" style="width:${p}%"></i></div><div class="pc">${p}% done${t!==null?` · 📝 ${t}%`:''}</div></${op?'a':'div'}>`;}).join('')}${window.TALK&&TALK.has(LVL)?TALK.card():''}</div>
    <div class="bigcards">
     <div class="bc bc-game"><h3>🏆 Champions</h3><p class="ar">أبطال التحديات — مين جايب أعلى سكور في كل لعبة.</p><a class="btn b-lime" href="#champions">See the champions</a><div class="em">🎮</div></div>
-    <div class="bc bc-me"><h3>📈 My progress</h3><p class="ar">نسبة مذاكرتك في كل وحدة ونتايج اختباراتك.</p><button class="btn b-lime" onclick="openProfile()">My account</button><div class="em">🦜</div></div>
+    <div class="bc bc-me"><h3>📈 My progress</h3><p class="ar">مستواك دلوقتي وهدفك، وأخطاؤك ووقت كلامك وتحسنك.</p><a class="btn b-lime" href="#road">My road map</a><div class="em">🦜</div></div>
     <div class="bc bc-exam"><h3>📝 Final Level Exam</h3><p class="ar">اختبار شامل: Listening · Vocabulary · Grammar · Reading · Writing — بيفتح بعد ما تنجح في الـ ${UNIT_LIST.length} وحدات.</p>${finalOpen?`<a class="btn b-lime" href="${H('final')}">▶ Start the exam</a>`:`<button class="btn b-w" onclick="toast('🔒 انجح في اختبارات كل الوحدات الأول')">🔒 ${done7}/${UNIT_LIST.length}</button>`}<div class="em">🎯</div></div>
     <div class="bc bc-cert"><h3>🎓 Level Certificate</h3><p class="ar">شهادة اجتياز المستوى PDF باسمك وتوقيع Mr. Diaa Magdy.</p>${(fin&&fin.best>=FINAL.pass)||canAll()?`<a class="btn b-w" href="${H('certificate')}">📄 ${canAll()&&!(fin&&fin.best>=FINAL.pass)?'Preview certificate':'My certificate'}</a>`:`<button class="btn b-w" onclick="toast('🎓 الشهادة بتطلع بعد النجاح في الاختبار النهائي')">🔒 Locked</button>`}<div class="em">📜</div></div>
    </div><div class="foot">Lingo Planet · Diaa Magdy — Speak more · Learn better · Grow further</div></main>`;

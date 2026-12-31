@@ -137,7 +137,7 @@ You will receive ONE audio recording with the student's ${D.qs.length} answers i
 The student wants a clear, medium-length report: enough to know exactly what they got wrong and how to say it right, but not a long exam report.
 For each answer:
 - transcript: exactly what the student said in English, word for word, keeping their mistakes. Write [Arabic] for Arabic speech, [unclear] for words you cannot understand, and "" if silent.
-- grammar: the real grammar or word-choice mistakes (at most 4, the most important first), each {wrong: the student's words, right: the corrected words, ar: a very short reason in simple Egyptian Arabic}.
+- grammar: the real grammar or word-choice mistakes (at most 4, the most important first), each {wrong: the student's words, right: the corrected words, ar: a very short reason in simple Egyptian Arabic, type: one of "tense", "agreement", "article", "preposition", "plural", "word order", "word choice", "missing word", "other"}.
 - pron: only pronunciation mistakes that change the meaning or make the word hard to understand (at most 3), each {word: the word they meant, heard: what it sounded like, tip_ar: a short tip in simple Egyptian Arabic}. Ignore small accent differences.
 - relevant: false if the answer is silent, in Arabic, or does not answer the question.
 - better: a corrected, natural answer at ${code} level built on what they tried to say (1 or 2 short sentences).
@@ -145,7 +145,7 @@ Then:
 - summary_ar: 2 short sentences in simple Egyptian Arabic: how they did today overall, kind and honest.
 - tips: exactly 2 practical tips for tomorrow, each {en, ar}, the ar part in simple Egyptian Arabic.
 Judge against the ${code} level. Never invent words the student did not say. Answer with JSON only, exactly in this shape:
-{"answers":[{"n":1,"transcript":"","relevant":true,"grammar":[{"wrong":"","right":"","ar":""}],"pron":[{"word":"","heard":"","tip_ar":""}],"better":""}],"summary_ar":"","tips":[{"en":"","ar":""}]}`;}
+{"answers":[{"n":1,"transcript":"","relevant":true,"grammar":[{"wrong":"","right":"","ar":"","type":""}],"pron":[{"word":"","heard":"","tip_ar":""}],"better":""}],"summary_ar":"","tips":[{"en":"","ar":""}]}`;}
 
 function parse(txt){let t=String(txt||'').trim().replace(/^```(?:json)?/i,'').replace(/```$/,'').trim();try{return JSON.parse(t);}catch(e){const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a>=0&&b>a)return JSON.parse(t.slice(a,b+1));throw e;}}
 const arr=x=>Array.isArray(x)?x:[];
@@ -164,16 +164,16 @@ async function grade(){if(!ST||ST.busy||ST.rec)return;const d=ST.d,D=ST.D;
   try{out=await LPMARK.mark({system:brief(D,d),recs:own.recs,models:MODELS(),onStep:s=>{const w=$('#tkRes .spk-wait .ar');if(s==='wait'&&w)w.textContent='في ضغط على التصحيح دلوقتي، هنجرّب تاني لوحدنا كمان شوية. متقفلش الصفحة.';},check:t=>clean(parse(t),D),
       head:m=>`Here are the student's ${D.qs.length} answers, all in the one recording below.\n`+D.qs.map((q,i)=>`Answer ${i+1}: from ${m[i][0]} to ${m[i][1]}. Question: "${q.q}".`).join('\n')});}
   catch(e){lastErr=e;last=LPMARK.why(e);console.warn(e);}
-  if(ST!==own){if(out&&LVL===lv){addTry();keep(d,D,out);setState(d,null);clearRecs(d);save(d);toast('✅ تقرير Let\'s Talk بتاع يوم '+d+' جاهز ومتحفظ');}return;} /* the student left the page while marking */
+  if(ST!==own){if(out&&LVL===lv){addTry();keep(d,D,out,own.recs);setState(d,null);clearRecs(d);save(d);toast('✅ تقرير Let\'s Talk بتاع يوم '+d+' جاهز ومتحفظ');}return;} /* the student left the page while marking */
   ST.busy=false;paint();
   if(!out){setState(d,null);const msg={quota:'التصحيح وصل لحده النهارده. إجاباتك محفوظة على موبايلك، افتح الصفحة دي بكرة بعد الضهر ودوس صحّح من غير ما تسجّل تاني.',busy:'في ضغط على التصحيح دلوقتي. إجاباتك محفوظة، استنى دقيقتين ودوس جرّب تاني.',net:'النت فصل. اتأكد من النت ودوس جرّب تاني — إجاباتك لسه محفوظة.',timeout:'التصحيح أخد وقت أطول من العادي ومخلصش. إجاباتك لسه محفوظة، دوس جرّب تاني.',
       setup:isAdmin()?'Gemini لسه مش متفعّل: Firebase Console ← AI Logic ← Get started ← Gemini Developer API.':'التصحيح مش شغال دلوقتي، جرّب بعد شوية.',model:'التصحيح مش شغال دلوقتي، جرّب بعد شوية.',
       appcheck:isAdmin()?'App Check قافل Gemini: راجع App Check لـ Firebase AI Logic ومفتاح reCAPTCHA في js/config.js.':'التصحيح مش شغال دلوقتي، جرّب بعد شوية.',other:'حصلت مشكلة في التصحيح. دوس جرّب تاني — إجاباتك لسه محفوظة.'}[last];
     res.innerHTML=`<div class="spk-err"><b>⚠️ ${msg}</b>${isAdmin()&&lastErr?`<div class="adm" dir="ltr">${esc(String(lastErr.message||lastErr).slice(0,300))}</div>`:''}<div class="row" style="justify-content:center;margin-top:10px"><button class="btn b-g" onclick="TALK.grade()">↻ Try again · جرّب تاني</button></div></div>`;
     sfx(false);return;}
-  addTry();const item=keep(d,D,out);out._id=item.id;ST.R=out;const first=!doneAt(d);setState(d,null);clearRecs(d);save(d);report(out,first);}
+  addTry();const item=keep(d,D,out,own.recs);out._id=item.id;ST.R=out;const first=!doneAt(d);setState(d,null);clearRecs(d);save(d);report(out,first);}
 /* keep the full report (phone + student's account) */
-function keep(d,D,R){return REPS.add({kind:'talk',k:RK(d),lv:LVL,n:d,t:D.t||''},R);}
+function keep(d,D,R,recs){return REPS.add({kind:'talk',k:RK(d),lv:LVL,n:d,t:D.t||'',secs:REPS.secs(recs)},R);}
 
 function save(d){if(!PROFILE)return;const now=Date.now();PROFILE.talk=PROFILE.talk||{};const t=PROFILE.talk;
   t[LVL]=t[LVL]||{};t[LVL].d=t[LVL].d||{};const isNew=!t[LVL].d[d];if(isNew)t[LVL].d[d]=now;t.last=now;t.lv=LVL;
@@ -196,7 +196,7 @@ function report(R,first,quiet){const d=ST.d,N=DAYS().length,res=$('#tkRes');cons
       ${a.better?`<div class="better">✨ <b>Better:</b> ${esc(a.better)} <button class="mini" data-say="${esc(a.better)}">🔊</button></div>`:''}</div>`).join('')}</div>
     ${R.tips.length?`<div class="fb"><h4>💡 For tomorrow · لبكرة</h4>${R.tips.map(t=>`<div class="spk-li"><b>${esc(t.en||'')}</b><div class="ar">${esc(t.ar||'')}</div></div>`).join('')}</div>`:''}
     <div class="ar tk-note" style="text-align:center">${nx.all?'🏆 خلّصت كل أيام Let\'s Talk في الليفل ده!':''}</div>
-    <div class="row" style="justify-content:center;margin-top:14px">${!nx.all&&nx.d!==d?`<button class="btn b-or" onclick="TALK.start(${nx.d})">▶ Day ${nx.d} <span class="ar">· اليوم اللي بعده</span></button>`:''}${left()?`<button class="btn b-soft" onclick="TALK.start(${d},false,true)">↻ Try again</button>`:''}<button class="btn b-g" onclick="TALK.view()">📅 All days · كل الأيام</button></div><div id="tkHist"></div></div></div>`;
+    <div class="row" style="justify-content:center;margin-top:14px">${!nx.all&&nx.d!==d?`<button class="btn b-or" onclick="TALK.start(${nx.d})">▶ Day ${nx.d} <span class="ar">· اليوم اللي بعده</span></button>`:''}${left()?`<button class="btn b-soft" onclick="TALK.start(${d},false,true)">↻ Try again</button>`:''}<button class="btn b-g" onclick="TALK.view()">📅 All days · كل الأيام</button><a class="btn b-soft" href="#road">🗺️ My road map <span class="ar">· تقدمي</span></a></div><div id="tkHist"></div></div></div>`;
   REPS.hist($('#tkHist'),RK(d),R._id,x=>{ST.R=x;report(x,false,true);$('#tkRes').scrollIntoView({behavior:'smooth'});},x=>x.fixes?x.fixes+' 🛠️':'🌟');
   if(quiet)return;$$('.tk-day').forEach(b=>{if(+b.dataset.day===d){b.classList.remove('cur','lock');b.classList.add('done');if(!b.querySelector('.tk-ok'))b.insertAdjacentHTML('beforeend',TICK);}});const cn=$('#tkDone');if(cn)cn.textContent=doneCount();
   res.scrollIntoView({behavior:'smooth'});speakNow(R.fixes<=2?'Great talking! See you tomorrow!':'Good job! Keep talking every day.');ui('win',.7);}
