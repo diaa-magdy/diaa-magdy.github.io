@@ -58,3 +58,7 @@
 .rd-all{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;margin-top:6px}@media(min-width:720px){.rd-all{grid-template-columns:repeat(4,1fr)}}
 .rd-all div{padding:10px 0;border-top:1px solid var(--line)}.rd-all b{font-family:Fredoka,sans-serif;font-size:20px;color:var(--ink)}.rd-all small{display:block;font-weight:700;color:var(--mut);font-size:13.5px;line-height:1.35}
 .rd .ar{display:block}.rd h2 .ar,.rd-mh .ar,.rd-entry .ar,.rd-goal .ar{display:inline-block;margin-inline-start:6px}
+.rd-pick{margin-top:14px}.rd-pick>b{font-size:15px;color:var(--g7)}.rd .rd-pick .ar{display:inline-block;margin-inline-start:6px}
+.rd-pick>div{display:flex;gap:8px;overflow-x:auto;padding:6px 2px 4px}.rd-pick button{flex:none;min-height:44px;min-width:52px;border:2px solid var(--line);background:#fff;color:var(--g7);font-weight:900;border-radius:14px;padding:6px 14px}
+.rd-pick [aria-pressed=true]{background:var(--g7);border-color:var(--g7);color:#fff}
+.rd-ex{background:var(--or2);border-radius:14px;padding:10px 14px;margin:10px 0 0;font-weight:800}

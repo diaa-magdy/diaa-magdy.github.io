@@ -130,7 +130,7 @@ function body(L,netOk){const cur=current(L),goal=goalOf(cur),pc=lvPct(cur),V=lvs
   const all=[[mins(act.sec||0),'Time in the app','وقتك في التطبيق'],[days+' / 30','Active days, last 30','أيام دخلت فيها آخر ٣٠ يوم'],[said.toLocaleString('en-US'),'English words you said','كلمة إنجليزي قلتها'],
     [units.filter(u=>u.ok).length+' / '+(units.length||7),'Unit tests passed','اختبارات يونت نجحت فيها'],[ut.length?Math.round(mean(ut))+'%':'—','Unit test average','متوسط اختبارات اليونت'],[us.length?f1(mean(us))+' / 10':'—','Speaking test average','متوسط اختبارات السبيكنج'],
     [td+' / '+(tn||30),"Let's Talk days","أيام Let's Talk"],[fin?fin.best+'%':'—','Final exam','الامتحان النهائي']];
-  return `<section class="rd-hero"><div class="rd-hd"><img src="${l.ch}" alt=""><div><small>${esc((PROFILE.name||'').split(' ')[0])}'s road map</small><h1>${l.code} <span>→</span> ${V[ix(goal)].code}</h1>
+  return `<section class="rd-hero"><div class="rd-hd"><img src="${l.ch}" alt=""><div><small>${esc((PROFILE.name||'').split(' ')[0])}'s road map</small><h1>${l.code}${goal!==cur?` <span>→</span> ${V[ix(goal)].code}`:''}</h1>
      <p>${pc}% of ${l.code} done${nxt&&goal!==cur?`. Next stop: ${nxt.code}`:''}<span class="ar">خلّصت ${pc}% من ${l.code}</span></p></div></div>${map(cur,goal,pc)}
      <label class="rd-goal"><span>My goal <span class="ar">هدفي</span></span><select id="rdGoal">${V.slice(c).map(x=>`<option value="${x.id}" ${x.id===goal?'selected':''}>${x.code} · ${x.en}</option>`).join('')}</select></label></section>
    <div class="rd-nums"><div><b>${est&&total?'≈ ':''}${mins(total)}</b><small>Speaking time <span class="ar">وقت كلامك</span></small></div><div><b>${L.length}</b><small>Reports <span class="ar">تقارير</span></small></div>
@@ -150,10 +150,33 @@ function body(L,netOk){const cur=current(L),goal=goalOf(cur),pc=lvPct(cur),V=lvs
    <p class="rd-note">Automatic marking. It is a guide, not a certificate.<span class="ar">التصحيح تلقائي، وده مؤشر لتقدمك مش شهادة.</span></p>`;}
 
 async function view(){const tok=view.t=(view.t||0)+1;const o=takeLocal(load());store(o);
-  const show=ok=>{const el=$('#rdBody');if(!el||view.t!==tok)return;const L=listOf(o);useLevel(current(L));el.innerHTML=body(L,ok);const g=$('#rdGoal');if(g)g.onchange=()=>{setGoal(g.value);show(ok);};updateProg();};
+  const show=ok=>{const el=$('#rdBody');if(!el||view.t!==tok)return;const L=listOf(o);useLevel(current(L));el.innerHTML=canAll()?staffBody(L,ok):body(L,ok);
+    $$('[data-rdlv]').forEach(b=>b.onclick=()=>{useLevel(b.dataset.rdlv);show(ok);const on=$('[data-rdlv][aria-pressed=true]');if(on){on.scrollIntoView({block:'nearest',inline:'center'});on.focus({preventScroll:true});}});const g=$('#rdGoal');if(g)g.onchange=()=>{setGoal(g.value);show(ok);};updateProg();};
   app.innerHTML=topBar('home')+`<main class="wrapc rd" id="rdBody"></main>`;scrollTo(0,0);
   const first=!o.sync&&REPS.online();if(first&&!Object.keys(o.it).length)$('#rdBody').innerHTML=`<div class="rd-c rd-empty"><p>Getting your reports…<span class="ar">بنجيب تقاريرك…</span></p></div>`;else show(true);
   const n0=Object.keys(o.it).length,ok=await sync(o);if(first||!ok||Object.keys(o.it).length!==n0)show(ok);}
+
+/* ---------- owner, admins and teachers: every level is open, so they pick a level and get that level's own report ----------
+   If they never recorded in that level, a clearly marked example shows what a student sees. Nothing of the example is saved. */
+const ofLevel=(L,id)=>L.filter(x=>x.lv===id);
+function onlyLevel(P0,id){const own=k=>id==='preA1'?/^u\d/.test(k):k.indexOf(id+'-u')===0;
+  return Object.assign({},P0,{speak:Object.fromEntries(Object.entries(P0.speak||{}).filter(([k])=>own(k)))});}
+function withProfile(P1,fn){const old=PROFILE;PROFILE=P1;try{return fn();}finally{PROFILE=old;}}
+function sample(id){const now=Date.now(),kp=id==='preA1'?'':id+'-';
+  const EX=[['tense','I go there yesterday','I went there yesterday'],['tense','I have went','I have gone'],['agreement','She work in a bank','She works in a bank'],['article','I saw movie','I saw a movie'],['tense','He come last week','He came last week'],['preposition','good in English','good at English'],['agreement','My friends is here','My friends are here'],['plural','two brother','two brothers'],['tense','I am go now','I am going now'],['word','I did a mistake','I made a mistake']];
+  const L=Array.from({length:12},(_,i)=>{const s=i%4===0,w=s?190:110,g=Math.max(2,Math.round(w/100*(11-i*.55))),b=5+i*.17;
+    const m=Array.from({length:g},(_,j)=>EX[(i*3+j)%EX.length]);
+    return {at:now-(33-i*3)*DAY,k:s?'s':'t',lv:id,n:s?i/4+1:i+1,w,g,p:2,sec:Math.round(w/WPM*60),sc:b,sl:s?LV(id).code.replace('+',''):'',m,pr:[['think','world'],['very','clothes'],['park','think']][i%3],
+      r:s?{grammar:Math.round(b*2)/2,pronunciation:6.5,fluency:Math.round((b+.5)*2)/2,accuracy:Math.round(b*2)/2,accent:7}:null};});
+  const P1={name:'Student',goal:PROFILE.goal,prog:{},tests:{},speak:{},finals:{},talk:{[id]:{d:{}}},act:{sec:31400,days:{}}};
+  withLevel(id,()=>[1,2,3].forEach(n=>{const A=unitActs(n);P1.prog[kp+'u'+n]=Object.fromEntries(A.slice(0,n===3?Math.ceil(A.length/2):A.length).map(a=>[a,1]));if(n<3)P1.tests[kp+'u'+n]={best:92-n*6};}));
+  [6.1,6.6,7.2].forEach((b,i)=>P1.speak[kp+'u'+(i+1)]={best:b,last:b});for(let d=1;d<=9;d++)P1.talk[id].d[d]=now;
+  for(let i=0;i<28;i+=2)P1.act.days[new Date(now-i*DAY).toISOString().slice(0,10)]=900;
+  return {L,P1};}
+function staffBody(all,ok){const id=LVL,mine=ofLevel(all,id),code=LV(id).code,has=mine.length||tests([]).some(t=>Object.keys(onlyLevel(PROFILE,id).speak).includes(t.k));
+  const chips=`<div class="rd-pick"><b>Choose a level <span class="ar">اختار الليفل</span></b><div>${lvs().filter(l=>PACKS[l.id]).map(l=>`<button data-rdlv="${l.id}" aria-pressed="${l.id===id}">${l.code}</button>`).join('')}</div></div>`;
+  if(has)return chips+withProfile(onlyLevel(PROFILE,id),()=>body(mine,ok));
+  const S=sample(id);return chips+`<p class="rd-ex">Example: what a ${code} student sees. You have no recordings in ${code}.<span class="ar">ده مثال لشكل تقرير طالب في ${code}. إنت لسه ما سجّلتش في الليفل ده.</span></p>`+withProfile(S.P1,()=>body(S.L,true));}
 
 /* entry card (levels page and level home) */
 function card(){if(!PROFILE)return '';return `<a class="rd-entry" href="#road"><svg viewBox="0 0 64 48" aria-hidden="true"><path d="M6 40C30 40 14 22 34 22S50 8 58 8" class="rd-r"/><path d="M6 40C30 40 14 22 34 22" class="rd-g"/><circle cx="34" cy="22" r="6"/></svg><div><b>My Road Map</b> <span class="ar">خريطة تقدمي</span><small>Where you are, your goal and your mistakes</small></div><span class="rd-go">▶</span></a>`;}
