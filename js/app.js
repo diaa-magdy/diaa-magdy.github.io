@@ -329,6 +329,7 @@ function render(){
   if(pm&&PACKS[pm[1]]){useLevel(pm[1]);rest=pm[2];}else if(/^(unit-|final|certificate|talk$)/.test(v))useLevel('preA1');
   const m=rest.match(/^unit-(\d)(?:\/(\w+))?$/);UNIT_SEC=m&&m[2]||null;
   if((m||rest==='final'||rest==='certificate'||rest==='talk')&&!hasLevel(LVL)){vLevels();return subscribe(LVL);}
+  if(rest==='conversation'&&window.CLASS&&canAll()&&CLASS.conv(LVL)) return CLASS.view(LVL+'-conv','','level-'+LVL); /* teachers and admins only */
   if(m&&window.CLASS&&CLASS.is(m[2])&&UNITS[+m[1]]&&canAll()&&CLASS.has(LVL,+m[1])) return CLASS.view(LVL+'-'+m[1],m[2],v.replace(/\/\w+$/,''));
   if(m&&UNITS[+m[1]]){ if(!unlocked(+m[1])){toast('🔒 لازم تنجح في اختبار الوحدة اللي قبلها');return vHome();} if(CURU===LVL+m[1]&&$('#umenu')){CUR=+m[1];loadSprite(SPR(CUR));return showSec(UNIT_SEC||'all');} CURU=LVL+m[1]; return vUnit(+m[1]); }
   if(rest==='final') return vFinal();
@@ -612,7 +613,7 @@ function vHome(){
      return `<${op?'a':'div'} class="ucard ${op?'open':'lock'}" ${op?`href="${H('unit-'+n)}"`:`onclick="toast('🔒 انجح في اختبار الوحدة ${n-1} الأول')"`}>
       <div class="ucov" style="background-image:url(${u.cover})"><span>${u.icon}</span></div>
       <div class="num">UNIT ${n}</div><h3>${u.title}</h3><div class="ar">${u.ar}</div>
-      <div class="bar"><i data-prog="${n}" style="width:${p}%"></i></div><div class="pc">${p}% done${t!==null?` · 📝 ${t}%`:''}</div></${op?'a':'div'}>`;}).join('')}${window.TALK&&TALK.has(LVL)?TALK.card():''}</div>
+      <div class="bar"><i data-prog="${n}" style="width:${p}%"></i></div><div class="pc">${p}% done${t!==null?` · 📝 ${t}%`:''}</div></${op?'a':'div'}>${window.CLASS&&canAll()&&CLASS.conv(LVL)===n?CLASS.card(LVL,H('conversation')):''}`;}).join('')}${window.TALK&&TALK.has(LVL)?TALK.card():''}</div>
    <div class="bigcards">
     <div class="bc bc-me"><h3>📈 My progress</h3><p class="ar">مستواك دلوقتي وهدفك، وأخطاؤك ووقت كلامك وتحسنك.</p><a class="btn b-lime" href="#road">My road map</a><div class="em">🦜</div></div>
     <div class="bc bc-exam"><h3>📝 Final Level Exam</h3><p class="ar">اختبار شامل: Listening · Vocabulary · Grammar · Reading · Writing — بيفتح بعد ما تنجح في الـ ${UNIT_LIST.length} وحدات.</p>${finalOpen?`<a class="btn b-lime" href="${H('final')}">▶ Start the exam</a>`:`<button class="btn b-w" onclick="toast('🔒 انجح في اختبارات كل الوحدات الأول')">🔒 ${done7}/${UNIT_LIST.length}</button>`}<div class="em">🎯</div></div>

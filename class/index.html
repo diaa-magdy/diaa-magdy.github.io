@@ -31,9 +31,10 @@
   let P=null;try{P=window.parent!==window&&window.parent.CLASS&&window.frameElement&&window.frameElement.id==='classFrame'?window.parent.CLASS:null}catch(e){}
   if(!P){location.replace('../');return}
   const q=new URLSearchParams(location.search),id=q.get('u')||'',m=q.get('m')||'';
-  if(!/^[a-z0-9]+-[1-7]$/i.test(id)||!/^(warm|talk|games)$/.test(m)){P.close();return}
-  window.UNIT_ID=id;window.MODE=m;window.CLASSROOM={close:()=>P.close()};
-  document.getElementById('unitName').textContent=id.split('-')[0].toUpperCase().replace('P','+')+' Unit '+id.split('-')[1];
+  const conv=/^[a-z0-9]+-conv$/i.test(id); // the conversation session: a whole class, no mode
+  if(!conv&&(!/^[a-z0-9]+-[1-7]$/i.test(id)||!/^(warm|talk|games)$/.test(m))){P.close();return}
+  window.UNIT_ID=id;if(!conv)window.MODE=m;window.CLASSROOM={close:()=>P.close()};
+  document.getElementById('unitName').textContent=id.split('-')[0].toUpperCase().replace('P','+')+(conv?' Conversation':' Unit '+id.split('-')[1]);
   const load=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.body.append(s)});
   try{await load('core/icons.js');await load('units/'+id+'/unit.js');await load('core/game.js')}
   catch(e){document.getElementById('stageName').textContent='This page did not load. Check the internet and try again.';

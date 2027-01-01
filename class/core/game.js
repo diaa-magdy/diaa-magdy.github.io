@@ -352,6 +352,46 @@ const ACT={
  match(b,next,d,key){const w=mix(d.list.map((_,i)=>i));let on=-1,ok=0;b.innerHTML=`<h2 class="ask">Match the pictures and the words</h2><p class="hint">${nameAt(S.turn)} starts. After every pair, say a sentence. Then the next student plays.</p><div class="mat"><div>${d.list.map((p,i)=>`<button data-a="${i}" aria-label="Picture ${i+1}">${ic(p[1])}</button>`).join('')}</div><div>${w.map(i=>`<button data-b="${i}">${esc(d.list[i][0])}</button>`).join('')}</div></div><div class="row"><button class="btn or" id="nx">Next</button></div>`;
   $$('[data-a]',b).forEach(q=>q.onclick=()=>{if(q.classList.contains('ok'))return;$$('[data-a]',b).forEach(z=>z.classList.toggle('on',z===q));on=+q.dataset.a});
   $$('[data-b]',b).forEach(q=>q.onclick=()=>{if(on<0){toast('Tap a picture first');return}if(+q.dataset.b===on){[q,$(`[data-a="${on}"]`,b)].forEach(z=>{z.classList.remove('on');z.classList.add('ok')});play(d.list[on][2]);award(key+on,true);on=-1;if(++ok===d.list.length)burst()}else{play('_bad');toast('Try again')}});$('#nx').onclick=next},
+ // a big wheel: spin it, a question comes out. Questions do not come back until all of them are used
+ wheel(b,next,d,key){const N=d.slices.length,step=360/N,bagK=key+'bag',cntK=key+'cnt',seenK=key+'seen';
+  S[bagK]=S[bagK]||{};S[cntK]=S[cntK]||Array(8).fill(0);S[seenK]=S[seenK]||Array.from({length:8},()=>[]);
+  const COL=['#1D940D','#FBA204','#0C6115','#A1DC03'],P=(a,r)=>[50+r*Math.sin(a*Math.PI/180),50-r*Math.cos(a*Math.PI/180)].map(x=>x.toFixed(2)).join(' ');
+  let rot=0,at=S.turn,busy=false;
+  const disc=`<svg class="bigw" viewBox="0 0 100 100" aria-hidden="true"><g class="rot">${d.slices.map((c,i)=>`<path d="M50 50L${P(i*step-step/2,48)}A48 48 0 0 1 ${P(i*step+step/2,48)}Z" fill="${COL[i%4]}" stroke="#fff" stroke-width=".8"/>`).join('')}${d.slices.map((c,i)=>`<g transform="rotate(${i*step} 50 50)"><image href="${ICONS[d.cats[c].i]}" x="42.5" y="6.5" width="15" height="15"/>${/^Unit/.test(d.cats[c].n)?`<text x="50" y="28.5" text-anchor="middle" font-size="5.4" font-weight="800" fill="${i%4%2?'#22330a':'#fff'}">${d.cats[c].n}</text>`:''}</g>`).join('')}</g><circle cx="50" cy="50" r="48" fill="none" stroke="#0A2116" stroke-width="1.6"/><path d="M45.5 0H54.5L50 9Z" fill="#e33b2e" stroke="#fff" stroke-width=".8"/></svg>`;
+  b.innerHTML=`<div class="wst"><div class="wleft"><div class="wbox">${disc}<button class="hub" id="sp">Spin</button></div></div><div class="wright"></div></div><div class="row"><button class="btn or" id="ns">Next student</button><button class="btn soft" id="nx">Finish</button></div>`;
+  const R=$('.wright',b),G=$('.rot',b),tk=()=>{try{const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=900;g.gain.setValueAtTime(.06,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.04);o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+.05)}catch(e){}};
+  const intro=()=>{const n=S[cntK][S.turn];R.innerHTML=`<h2 class="ask">${nameAt(S.turn)}, ${esc(d.t)}</h2><p class="hint">${esc(d.k)}</p><div class="turns" aria-label="Turns played">${Array.from({length:d.turns},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</div>`;$('#sp').disabled=false};
+  const take=c=>{const L=d.cats[c].list.length;let q=S[bagK][c];if(!q||!q.length)q=S[bagK][c]=mix([...Array(L).keys()]);const i=q.pop();save();return i};
+  const card=c=>{const K=d.cats[c],i=take(c),q=K.list[i],v=K.v?K.v+'_'+i:'',t=S.turn,id=key+'r'+(S.pos[key+'n']=(S.pos[key+'n']||0)+1);
+   S[cntK][t]++;S[seenK][t].push(c);save();const num=S[cntK][t];
+   const chip=`<div class="wchip">${ic(K.i)}<b>${esc(K.n)}</b><span>${esc(K.t)}</span></div>`,say=v?spk(v):'';
+   const body=c==='rather'?`<div class="row"><h2 class="ask">Would you rather&hellip;</h2>${say}</div><div class="vs"><button>${ic(q[1])}${esc(q[0])}</button><b>or</b><button>${ic(q[3])}${esc(q[2])}</button></div><div class="speak">Choose, then tell us why.</div>`
+    :c==='quick'?`<div class="five">${q[0].split(' / ').map(x=>`<b>${esc(x)}</b>`).join('')}</div>`
+    :c==='act'?`<div class="row">${ic(q[2])}<h2 class="ask">${esc(q[0])}</h2></div><p class="how">${esc(q[1])}</p>`
+    :`<div class="row">${q[2]?ic(q[2]):''}<h2 class="ask">${esc(q[0])}</h2>${say}</div>`;
+   const h=q[1]&&!['rather','act'].includes(c)?q[1]:K.h,tw=d.twist&&num>1?d.twist[(num+t+i)%d.twist.length]:'';
+   R.innerHTML=`${chip}${body}${tw?`<p class="twist">${ic('glowing_star')}<b>Bonus:</b> ${esc(tw)}</p>`:''}<div class="row">${h?`<button class="help" data-help="${esc(h)}">Help</button>`:''}${c==='act'?'':secBtn(30)}<button class="btn" id="rt">Rate ${nameAt(t)}</button></div><div class="turns" aria-label="Turns played">${Array.from({length:Math.max(d.turns,num)},(_,j)=>`<i class="${j<num?'on':''}"></i>`).join('')}</div>`;
+   $('#rt').onclick=()=>award(id,true);counter(R,30);if(v)play(v);
+   $$('.vs button',R).forEach((k,j,a)=>k.onclick=()=>{a.forEach(z=>z.className=z===k?'pick':'un');$('.speak',R).innerHTML=`I'd rather <em>${esc(q[j*2])}</em>, because ______.`});
+   if(innerWidth<900)R.scrollIntoView({behavior:'smooth',block:'start'})};
+  $('#sp').onclick=()=>{if(busy)return;busy=true;wake();closeRate();$('#sp').disabled=true;stopTimers();
+   const seen=S[seenK][S.turn],cats=[...new Set(d.slices)],fresh_=cats.filter(c=>!seen.includes(c)),pool=d.slices.map((c,i)=>i).filter(i=>!fresh_.length||fresh_.includes(d.slices[i])),k=any(pool);
+   R.innerHTML=`<h2 class="ask">Where will it stop?</h2>`;
+   const from=rot,to=from+1440+((360-k*step-from%360)%360+360)%360+(Math.random()-.5)*step*.6,T=3400,t0=performance.now();let last=Math.floor(from/step);
+   const slow=matchMedia('(prefers-reduced-motion: reduce)').matches;
+   const fr=now=>{if(!G.isConnected){busy=false;return}const p=slow?1:Math.min(1,(now-t0)/T),e=1-Math.pow(1-p,3.2);rot=from+(to-from)*e;G.setAttribute('transform',`rotate(${rot} 50 50)`);const z=Math.floor(rot/step+.5);if(z!==last){last=z;tk()}
+    if(p<1)requestAnimationFrame(fr);else{busy=false;$('#sp').disabled=false;$('#sp').textContent='Again';play('_ok');later(()=>card(d.slices[k]),450)}};requestAnimationFrame(fr)};
+  $('#ns').onclick=()=>{if(!busy)setTurn(S.turn+1)};$('#nx').onclick=next;
+  onTurn=()=>{if(S.turn!==at&&!busy){at=S.turn;stopTimers();hush();$('#sp').textContent='Spin';intro();if(innerWidth<900)b.scrollIntoView({block:'start'})}};intro()},
+ // role-play for two: one asks four questions, the other answers, then they change
+ duo(b,next,d,key){let k=S.pos[key]||0,side=0,open=[],base=S.turn;const draw=()=>{const c=d.list[k],A=nameAt(base),B=nameAt(base+1),me=side?B:A,fr=side?A:B;
+   b.innerHTML=`<div class="duo"><div class="row">${ic(c.p)}<h2 class="ask">${esc(c.t)}</h2></div><p class="hint">${esc(c.x)}</p><div class="roles"><div class="${side?'':'asks'}"><b>${A}</b><p>${esc(c.a)}</p>${side?'<small>Answers</small>':'<small>Asks</small>'}</div><div class="r2 ${side?'asks':''}"><b>${B}</b><p>${esc(c.b)}</p>${side?'<small>Asks</small>':'<small>Answers</small>'}</div></div>
+   <p class="hint">${me}, make a question from each picture. ${fr}, answer like your role!</p><div class="cue4">${c.q[side].map((q,i)=>`<div class="${open.includes(i)?'on':''}">${ic(q[1])}<b>${esc(q[0])}</b>${open.includes(i)?`<p>${esc(q[2])}</p>${spk(q[3])}`:`<button class="help" data-o="${i}">Show the question</button>`}</div>`).join('')}</div>
+   <div class="row"><button class="btn soft" id="sw">Change: ${fr} asks</button><button class="btn" id="two">Rate the two students</button><button class="btn or" id="np">Next two students</button><button class="btn soft" id="nx">Finish</button></div>${pad()}</div>`;
+   $$('[data-o]',b).forEach(q=>q.onclick=()=>{const i=+q.dataset.o;open.push(i);draw();play(c.q[side][i][3])});
+   $('#sw').onclick=()=>{side=1-side;open=[];closeRate();draw()};$('#two').onclick=()=>rateMany([base,base+1],key+k+'-');
+   $('#np').onclick=()=>{k=(k+1)%d.list.length;S.pos[key]=k;setTurn(base+2)};$('#nx').onclick=next;bindPad(b)};
+  onTurn=()=>{if(S.turn!==base&&!queue.length){base=S.turn;side=0;open=[];draw()}};draw()},
  // listen to the text and answer
  listen(b,next,d,key){rec.src=BASE+d.src;listen(b,next,d,key)},
  retell(b,next,d,key){let i=0,off=0;const N=d.list.length,draw=()=>{b.innerHTML=`<h2 class="ask">${esc(d.t||'Tell it again')}</h2><p class="hint">One student, one point. Use the words to remember.</p><div class="ret">${d.list.map((w,j)=>`<button data-r="${j}" class="${S.got[key+j]?'done':''} ${j===i?'on':''}">${w[0]?ic(w[0]):`<b>${j+1}</b>`}<span>${esc(w[1])}</span><small>${j===i?nameAt(S.turn):''}</small></button>`).join('')}</div><div class="row"><button class="btn" id="rt">Rate ${nameAt(S.turn)}</button><button class="btn or" id="ns">Next student</button><button class="btn soft" id="nx">Finish</button></div>`;
@@ -427,18 +467,19 @@ const HILLS={day:'<path d="M0 120C200 20 380 60 560 110S960 160 1200 40V400H0Z" 
  beach:'<path d="M0 90H1200V400H0Z" fill="#1fa3c9"/><path d="M0 190C260 150 520 230 800 180S1100 160 1200 190V400H0Z" fill="#f2d08a"/>',
  city:'<path d="M0 400V150H70V80H170V170H230V40H330V140H420V100H520V190H600V60H690V150H780V20H870V130H960V90H1060V170H1130V70H1200V400Z" fill="#7fb3cf"/><path d="M0 230C240 190 460 250 700 220S1040 190 1200 220V400H0Z" fill="#1D940D"/>'};
 function map(){const nx=STAGES.findIndex(s=>!S.done[s[0]]);
- main.innerHTML=`<section class="map ${C.UNIT.theme}"><img class="sky" src="${ICONS[C.UNIT.sky[0]]}" alt="" style="left:31%;top:2%"><img class="sky" src="${ICONS[C.UNIT.sky[1]]}" alt="" style="right:4%;top:6%">
+ main.innerHTML=`<section class="map ${C.UNIT.theme}${STAGES.length<5?' conv4':''}"><img class="sky" src="${ICONS[C.UNIT.sky[0]]}" alt="" style="left:31%;top:2%"><img class="sky" src="${ICONS[C.UNIT.sky[1]]}" alt="" style="right:4%;top:6%">
  <svg class="hill" viewBox="0 0 1200 400" preserveAspectRatio="none" aria-hidden="true">${HILLS[C.UNIT.theme]||HILLS.day}<path d="M0 300C260 250 520 330 800 290S1100 270 1200 300V400H0Z" fill="#0C6115"/></svg>
  <div class="hero"><img src="img/chatty.webp" alt="Chatty, the Lingo Planet bird"><div class="bubble"><h2>${C.UNIT.map}</h2><p>${nx<0?'You finished! Look at your stars.':nx?'Next stop: '+STAGES[nx][1]+'.':C.UNIT.start}</p></div></div>
  <div class="stops">${STAGES.map((s,i)=>`<button class="stop ${S.done[s[0]]?'done':''} ${i===nx?'next':''}" data-s="${s[0]}">${ic(s[2])}<b>${s[1]}</b><small>${S.done[s[0]]?'Done':s[3]+' min'}</small></button>`).join('')}</div>
  <div class="names"><b>Players</b>${S.names.map((n,i)=>`<input id="name${i}" maxlength="14" autocomplete="off" aria-label="Name of student ${i+1}" value="${esc(n)}">`).join('')}</div>
- <div class="credit"><span>Mr. Diaa Magdy, Lingo Planet Academy. Photos: Pexels</span><span><a href="./">All units</a> &nbsp; <button id="podium">See the winners</button> &nbsp; <button id="reset">Start a new class</button></span></div></section>`;
+ <div class="credit"><span>Mr. Diaa Magdy, Lingo Planet Academy.${window.PHOTOS&&Object.keys(PHOTOS).length?' Photos: Pexels':''}</span><span><a href="./">All units</a> &nbsp; <button id="podium">See the winners</button> &nbsp; <button id="reset">Start a new class</button></span></div></section>`;
  $$('.stop').forEach(b=>b.onclick=()=>go(b.dataset.s));
  $$('.names input').forEach((q,i)=>{q.onfocus=()=>q.select();q.oninput=()=>{S.names[i]=q.value.trim()||'Student '+(i+1);save();drawPlayers()}});
  $('#podium').onclick=()=>go('finish');
+ if(window.CLASSROOM)$('.credit a').onclick=e=>{e.preventDefault();leave()};
  let sure=false;$('#reset').onclick=e=>{if(!sure){sure=true;e.target.textContent='Tap again to clear names and stars';return}S=fresh();save();drawPlayers();map()}}
 function end(){const r=S.names.map((n,i)=>[n,S.stars[i]]).sort((a,b)=>b[1]-a[1]);const p=(x,m)=>`<div>${ic(m)}<span>${esc(x[0])}</span><span>${x[1]} ${x[1]===1?'star':'stars'}</span></div>`;
- main.innerHTML=`<section class="end ${C.UNIT.theme}"><h2>${C.UNIT.end}</h2><div class="pod">${p(r[1],'2nd_place_medal')}${p(r[0],'1st_place_medal')}${p(r[2],'3rd_place_medal')}</div><div class="home"><b>Now on the Lingo Planet app:</b> ${C.UNIT.test}</div>${(S.fix||[]).length?`<div class="home fixl"><b>Let's fix these together</b><ul>${S.fix.map(f=>`<li>${esc(f)}</li>`).join('')}</ul></div>`:''}<div class="row"><button class="btn or" id="back">${MODE?'Back to the unit':'Back to the map'}</button>${MODE&&MODE!=='games'?'':`<button class="btn soft" id="xm">${MODE?'Speaking games':'Extra games'}</button>`}</div></section>`;$('#back').onclick=()=>MODE?leave():go('map');if($('#xm'))$('#xm').onclick=()=>go('extra');burst()}
+ main.innerHTML=`<section class="end ${C.UNIT.theme}"><h2>${C.UNIT.end}</h2><div class="pod">${p(r[1],'2nd_place_medal')}${p(r[0],'1st_place_medal')}${p(r[2],'3rd_place_medal')}</div><div class="home"><b>${C.UNIT.homeTitle||'Now on the Lingo Planet app:'}</b> ${C.UNIT.test}</div>${(S.fix||[]).length?`<div class="home fixl"><b>Let's fix these together</b><ul>${S.fix.map(f=>`<li>${esc(f)}</li>`).join('')}</ul></div>`:''}<div class="row"><button class="btn or" id="back">${MODE?'Back to the unit':'Back to the map'}</button>${C.NOEXTRA||MODE&&MODE!=='games'?'':`<button class="btn soft" id="xm">${MODE?'Speaking games':'Extra games'}</button>`}</div></section>`;$('#back').onclick=()=>MODE?leave():go('map');if($('#xm'))$('#xm').onclick=()=>go('extra');burst()}
 
 /* ---- routing on #stage ---- */
 const VIEWS=FLOW?{finish:end,extra}:{'warm-up':warm,[C.UNIT.pick[0]]:A2?interview:myDay,'conversation':convo,'lets-talk':talk,'games':games,'after':afterStage,'grammar':grammar,'idioms':idioms,'listening':listening,'finish':end,'extra':extra};
@@ -455,7 +496,7 @@ function view(){if(MODE&&!VIEWS[location.hash.slice(1)]){location.replace('#'+HO
  $('#stageName').textContent=s?s[1]:g?g[1]:x?(MODE?'Speaking games':'Extra games'):MODE&&v==='students'?'Students':C.UNIT.title;
  if(s){clock(s[3]);if(held&&held.v===v){left=held.left;showClock()}}else{clearInterval(tick);run=false;$('#clock').hidden=true}
  if(!x)held=null;
- $('#backBtn').hidden=false;$('#backBtn span').textContent=s||x||v==='finish'?'Back':'All units';$('#extraBtn').hidden=MODE?v==='students':x;if(MODE)$('#backBtn span').textContent=v===HOME?'Unit':'Back';
+ $('#backBtn').hidden=false;$('#backBtn span').textContent=s||x||v==='finish'?'Back':C.NOEXTRA?'Units':'All units';$('#extraBtn').hidden=C.NOEXTRA?true:MODE?v==='students':x;if(MODE)$('#backBtn span').textContent=v===HOME?'Unit':'Back';
  (VIEWS[v]||map)();main.scrollTop=0}
 // one step back: a game to the list of games, the list to the place before it, a stage to the map, the map to the units
 $('#backBtn').onclick=()=>{const v=shown||'';if(v.startsWith('extra-'))go('extra');else if(MODE)v===HOME?leave():go(HOME);else if(v==='extra')go(from);else if(VIEWS[v])go('map');else $('.credit a').click()};
