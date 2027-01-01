@@ -32,8 +32,8 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="js/vendor/html2canvas.min.js?v=ar1"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script defer src="js/vendor/html2canvas.min.js?v=ar1"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="js/dict.js"></script>
 <script src="js/dict2.js"></script>
 <script src="js/dict3.js"></script>
@@ -48,37 +48,14 @@
 <script>const UNITS={};</script>
 <script src="js/units/u1.js"></script><script src="js/units/u2.js"></script><script src="js/units/u3.js"></script><script src="js/units/u4.js"></script><script src="js/units/u5.js"></script><script src="js/units/u6.js"></script><script src="js/units/u7.js"></script>
 <script src="js/final.js"></script>
-<script src="js/levels/a1p.js"></script>
-<script src="js/levels/a2.js"></script>
-<script src="js/levels/a2p.js"></script>
-<script src="js/levels/b1.js"></script>
-<script src="js/levels/b1p.js"></script>
-<script src="js/levels/b2.js"></script>
-<script src="js/levels/b2p.js"></script>
-<script src="js/levels/c1.js"></script>
-<script src="js/grammar/g1.js"></script>
-<script src="js/grammar/g2.js"></script>
-<script src="js/grammar/g3.js"></script>
-<script src="js/grammar/g4.js"></script>
-<script src="js/grammar/g5.js"></script>
-<script src="js/grammar/g6.js"></script>
-<script src="js/grammar/g7.js"></script>
-<script src="js/grammar/g8.js"></script>
+<!-- level content (js/levels, js/talk, js/speak, js/audiomap) and the grammar units load when they are opened: see "content on demand" in js/app.js -->
+<script>window.LEVEL_PACKS={};window.GRAMMAR_UNITS={};window.TALK_Q={};window.SPEAK_Q={};</script>
 <script src="js/grammar/engine.js"></script>
 <script src="js/accent/course.js"></script>
 <script src="js/speak/shared.js"></script>
-<script src="js/talk/preA1.js"></script><script src="js/talk/a1p.js"></script><script src="js/talk/a2.js"></script><script src="js/talk/a2p.js"></script><script src="js/talk/b1.js"></script><script src="js/talk/b1p.js"></script><script src="js/talk/b2.js"></script><script src="js/talk/b2p.js"></script><script src="js/talk/c1.js"></script><script src="js/talk/engine.js"></script>
-<script src="js/speak/preA1.js"></script>
-<script src="js/speak/a1p.js"></script>
-<script src="js/speak/a2.js"></script>
-<script src="js/speak/a2p.js"></script>
-<script src="js/speak/b1.js"></script>
-<script src="js/speak/b1p.js"></script>
-<script src="js/speak/b2.js"></script>
-<script src="js/speak/b2p.js"></script>
-<script src="js/speak/c1.js"></script>
+<script src="js/talk/engine.js"></script>
 <script src="js/speak/engine.js"></script>
-<script src="js/audiomap.js"></script>
+<script src="js/audiomap/base.js"></script>
 <script src="js/track.js"></script>
 <script src="js/dash.js"></script>
 <script src="js/road.js"></script>

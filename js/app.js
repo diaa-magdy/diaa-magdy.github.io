@@ -24,9 +24,10 @@ const LVLS=()=>LEVELS.filter(l=>!l.course);
 const LV=id=>LEVELS.find(l=>l.id===id);
 /* ---- level packs: Pre A1 is the built-in UNITS/FINAL; other levels register in window.LEVEL_PACKS ---- */
 const PACKS=Object.assign({preA1:{units:Object.assign({},UNITS),final:Object.assign({},FINAL),cert:'Pre A1 – Beginner Level',home:'مستوى التأسيس — بداية قوية للكلام الحقيقي بالإنجليزي.',sub:'Beginner Level',spr:0,ch:'img/chatty.png'}},window.LEVEL_PACKS||{});
-Object.keys(PACKS).forEach(id=>{const l=LV(id);if(l&&id!=='preA1')l.ready=true;});
+const LVFILES=['a1p','a2','a2p','b1','b1p','b2','b2p','c1']; /* levels that have a content file: js/levels/<id>.js */
+LVFILES.forEach(id=>{LV(id).ready=true;});
 /* mix the answer positions (same order every time) so the right answer isn't always in the same place */
-(function(){const seen=new Set();const hs=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;};
+const mixQ=(function(){const seen=new Set();const hs=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;};
   const mix=x=>{if(!x||typeof x!=='object'||seen.has(x))return;seen.add(x);
     if(Array.isArray(x)){x.forEach(mix);return;}
     if(Array.isArray(x.o)&&Number.isInteger(x.a)&&x.a<x.o.length&&x.o.length>1&&x.o.every(o=>typeof o==='string')){
@@ -34,7 +35,37 @@ Object.keys(PACKS).forEach(id=>{const l=LV(id);if(l&&id!=='preA1')l.ready=true;}
       const right=x.o[x.a];const o=x.o.slice();for(let i=o.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[o[i],o[j]]=[o[j],o[i]];}
       x.o=o;x.a=o.indexOf(right);}
     Object.keys(x).forEach(k=>mix(x[k]));};
-  mix(PACKS);})();
+  mix(PACKS);return mix;})();
+/* ================= content on demand =================
+   The app opens with Pre A1 only. A level's lessons, Let's Talk, speaking test and sound map (and the grammar course units)
+   are loaded the first time a page needs them, then stay. render() asks needFor() before it draws a page. */
+const HAVE={},COMING={};
+const filesOf=k=>k==='grammar'?[1,2,3,4,5,6,7,8].map(n=>'js/grammar/g'+n+'.js'):[...(LVFILES.includes(k)?['js/levels/'+k+'.js']:[]),'js/talk/'+k+'.js','js/speak/'+k+'.js','js/audiomap/'+k+'.js'];
+function addScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.async=false;s.onload=()=>ok();s.onerror=()=>{s.remove();no(new Error('could not load '+src));};document.head.appendChild(s);});}
+const GOTF={};
+function loadPart(k){if(HAVE[k])return Promise.resolve();if(COMING[k])return COMING[k];
+  return COMING[k]=Promise.all(filesOf(k).filter(f=>!GOTF[f]).map(f=>addScript(f).then(()=>{GOTF[f]=1;}))).then(()=>{
+    if(LVFILES.includes(k)&&!PACKS[k]){const P=(window.LEVEL_PACKS||{})[k];if(!P)throw new Error('no content for '+k);mixQ(P);PACKS[k]=P;}
+    HAVE[k]=1;}).finally(()=>{delete COMING[k];});}
+const ALLPARTS=()=>['preA1',...LVFILES];
+/* which parts does this address need? */
+function needFor(v){
+  if(isAdmin()&&v==='admin')return ALLPARTS();
+  if(isAdmin()&&/^tracking(\/|$)/.test(v))return [...ALLPARTS(),'grammar'];
+  if(v==='road')return canAll()?ALLPARTS():ALLPARTS().filter(id=>hasLevel(id)||((PROFILE.levels||{})[id]));
+  if(/^grammar(\/|$)/.test(v))return hasLevel('grammar')?['grammar']:[];
+  const m=v.match(/^level-(\w+)$/)||v.match(/^(\w+)\//);let id=m&&m[1];
+  if(/^(unit-|final|certificate|talk$)/.test(v))id='preA1';
+  return id&&ALLPARTS().includes(id)&&hasLevel(id)?[id]:[];}
+let WAITN=0;
+function waitFor(parts){const me=++WAITN;
+  const t=setTimeout(()=>{if(me===WAITN)app.innerHTML=topBar(true)+`<main class="wrapc"><div class="pad" style="text-align:center;padding:70px 16px"><img src="img/chatty.png" style="width:110px;margin:0 auto 12px" alt=""><b class="fred" style="color:var(--g7);font-size:20px">Loading…</b></div></main>`;},180);
+  Promise.all(parts.map(loadPart)).then(()=>{clearTimeout(t);if(me===WAITN)render();},e=>{clearTimeout(t);console.warn(e);if(me!==WAITN)return;
+    app.innerHTML=topBar(true)+`<main class="wrapc"><div class="card pad" style="text-align:center;margin:40px auto;max-width:420px"><img src="img/chatty.png" style="width:110px;margin:0 auto 12px" alt=""><b class="fred" style="color:var(--g7);font-size:20px">No internet connection</b><p style="direction:rtl;font-family:Cairo;font-weight:700">اتأكد من النت ودوس «جرّب تاني».</p><button class="btn b-g" onclick="render()">🔄 جرّب تاني</button></div></main>`;});}
+/* a student's own open levels are fetched quietly after the home page, so they open at once (and offline) */
+let QUIET=0;
+function quietLoad(){if(QUIET||canAll()||!PROFILE)return;QUIET=1;const c=navigator.connection;if(c&&c.saveData)return;
+  const L=[...ALLPARTS(),'grammar'].filter(hasLevel);setTimeout(async()=>{for(const k of L){try{await loadPart(k);}catch(e){return;}}},2500);}
 let LVL='preA1';
 function useLevel(id){if(!PACKS[id]||id===LVL)return;LVL=id;const P=PACKS[id];
   Object.keys(UNITS).forEach(k=>delete UNITS[k]);Object.assign(UNITS,P.units);
@@ -82,10 +113,26 @@ const VOICE={f:'f',m:'m',m2:'m2',f2:'f2'};
 function fnv(s){let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0;}return h.toString(16).padStart(8,'0');}
 function speechText(t){return plain(t).replace(/_{2,}/g,' blank ').replace(/\s+/g,' ').trim();}
 function audioKey(t,v){return fnv(norm(speechText(t))+'|'+(v||'f'));}
-const AUDMAP=window.AUDMAP||{};const BUF={},LOADING={};let ACX=null;
+const AUDMAP=window.AUDMAP=window.AUDMAP||{};let ACX=null;
 function actx(){if(!ACX){try{ACX=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}return ACX;}
-function loadSprite(u){if(BUF[u]||LOADING[u]||!AUDMAP[u])return;LOADING[u]=1;const c=actx();if(!c)return;
-  fetch('audio/s'+u+'.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>c.decodeAudioData(b,ok,no))).then(buf=>{BUF[u]=buf;}).catch(e=>{console.warn('audio',u,e);LOADING[u]=0;});}
+/* Each audio/s<number>.mp3 holds all the sounds of one unit (20–30 minutes). It is kept compressed (5–9 MB) and only the
+   sentence that plays is decoded: decoding the whole file took 100–350 MB of memory per unit and froze weak phones.
+   The files are MPEG-2 Layer III, 24 kHz, mono, 40 kbps constant: 237 bytes of header, then frames of exactly 120 bytes = 24 ms.
+   (Any new sound file must be made the same way.) A sound asked for before its file has arrived is fetched alone (Range). */
+const MP3={head:237,frame:120,sec:.024,delay:.04604,lead:6};
+const PACKED={},FETCHING={},CLIPS=new Map();let PORDER=[];
+function keepPacked(u,b){PACKED[u]=b;PORDER=PORDER.filter(x=>x!==u);PORDER.push(u);
+  const old=PORDER.filter(x=>x!==0);while(old.length>3){const x=old.shift();delete PACKED[x];PORDER=PORDER.filter(y=>y!==x);}}
+function loadSprite(u){if(PACKED[u]||FETCHING[u]||(!AUDMAP[u]&&u))return;const c=navigator.connection;if(c&&c.saveData)return;FETCHING[u]=1;
+  fetch('audio/s'+u+'.mp3').then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.arrayBuffer();}).then(b=>keepPacked(u,b)).catch(e=>console.warn('audio',u,e)).finally(()=>{delete FETCHING[u];});}
+async function clipOf(u,at,len){const key=u+'|'+at;let h=CLIPS.get(key);if(h){CLIPS.delete(key);CLIPS.set(key,h);return h;}
+  const f0=Math.max(0,Math.floor((at+MP3.delay)/MP3.sec)-MP3.lead),f1=Math.ceil((at+len+MP3.delay)/MP3.sec)+3;
+  const a=MP3.head+f0*MP3.frame,b=MP3.head+f1*MP3.frame;let bytes;
+  if(PACKED[u])bytes=PACKED[u].slice(a,b);
+  else{const r=await fetch('audio/s'+u+'.mp3',{headers:{Range:'bytes='+a+'-'+(b-1)}});if(!r.ok)throw new Error('HTTP '+r.status);
+    bytes=await r.arrayBuffer();if(r.status!==206){keepPacked(u,bytes);bytes=bytes.slice(a,b);}}
+  const c=actx();const buf=await new Promise((ok,no)=>{const p=c.decodeAudioData(bytes,ok,no);if(p&&p.catch)p.catch(no);});
+  h={buf,from:Math.max(0,at+MP3.delay-f0*MP3.sec-.03),len:len+.06};CLIPS.set(key,h);if(CLIPS.size>40)CLIPS.delete(CLIPS.keys().next().value);return h;}
 let voices=[];
 function loadV(){try{voices=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));}catch(e){}}
 if('speechSynthesis' in window){loadV();speechSynthesis.onvoiceschanged=loadV;}
@@ -93,14 +140,18 @@ function pickVoice(g){if(!voices.length)loadV();let P=voices.filter(v=>/en[-_]US
   if(g&&g[0]==='m')return P.find(v=>/guy|andrew|brian|christopher|eric|davis|david|male/i.test(v.name)&&!/female/i.test(v.name))||P[0];
   return P.find(v=>/aria|jenny|ava|emma|samantha|zira|google us english|female/i.test(v.name))||P[0];}
 let curSrc=null, playTok=0;
-function findClip(k){for(const u of [SPR(CUR),0,SPR(8),...UNIT_LIST.map(SPR)]){const m=AUDMAP[u];if(m&&m[k]&&BUF[u])return [u,m[k]];}return null;}
+function findClip(k){const L=[SPR(CUR),0,SPR(8),...UNIT_LIST.map(SPR)];let far=null;
+  for(const u of L){const m=AUDMAP[u];if(m&&m[k]){if(PACKED[u])return [u,m[k]];far=far||[u,m[k]];}}return far;}
 function say(text,o={}){
   const st=speechText(text); if(!st){o.onend&&o.onend();return;}
   const v=VOICE[o.g]||'f'; const hit=findClip(audioKey(st,v))||findClip(audioKey(st,'f'));
   const c=actx();
-  if(hit&&c){try{if(c.state==='suspended')c.resume();const src=c.createBufferSource();src.buffer=BUF[hit[0]];src.playbackRate.value=o.slow?0.75:1;src.connect(c.destination);
-      src.onended=()=>{if(curSrc===src)curSrc=null;o.onend&&o.onend();};src.start(0,hit[1][0],hit[1][1]);curSrc=src;return;}catch(e){console.warn(e);}}
-  tts(st,o);
+  if(!hit||!c)return tts(st,o);
+  try{if(c.state==='suspended')c.resume();}catch(e){}
+  const tok=playTok;let gone=false;const back=()=>{if(gone)return;gone=true;clearTimeout(tm);if(tok===playTok)tts(st,o);};const tm=setTimeout(back,5000);
+  clipOf(hit[0],hit[1][0],hit[1][1]).then(h=>{if(gone)return;gone=true;clearTimeout(tm);if(tok!==playTok)return;
+    const src=c.createBufferSource();src.buffer=h.buf;src.playbackRate.value=o.slow?0.75:1;src.connect(c.destination);
+    src.onended=()=>{if(curSrc===src)curSrc=null;o.onend&&o.onend();};src.start(0,h.from,h.len);curSrc=src;}).catch(e=>{console.warn('audio',e);back();});
 }
 function tts(st,o){
   if(!('speechSynthesis' in window)){o.onend&&o.onend();return;}
@@ -146,8 +197,7 @@ const API={
       firebase.initializeApp(CFG.firebase); fauth=firebase.auth(); fdb=firebase.firestore();
       try{await fauth.getRedirectResult();}catch(e){console.warn(e);}
       fauth.onAuthStateChanged(async u=>{USER=u;PROFILE=null;
-        if(u){try{const d=await fdb.collection('students').doc(u.uid).get();PROFILE=d.exists?Object.assign({uid:u.uid},d.data()):null;}catch(e){console.warn(e);}
-          await API.loadSettings();}
+        if(u)await Promise.all([fdb.collection('students').doc(u.uid).get().then(d=>{PROFILE=d.exists?Object.assign({uid:u.uid},d.data()):null;}).catch(e=>console.warn(e)),API.loadSettings()]);
         cb();});
     } else { USER=L.me?{uid:L.me,email:L.me}:null; PROFILE=USER?L.students[L.me]||null:null; await API.loadSettings(); cb(); }
   },
@@ -176,17 +226,28 @@ const API={
   async logout(){ if(ONLINE) await fauth.signOut(); else {L.me=null;lsave();USER=null;PROFILE=null;} },
   async refresh(){ if(ONLINE&&USER){const d=await fdb.collection('students').doc(USER.uid).get();PROFILE=d.exists?Object.assign({uid:USER.uid},d.data()):null;} else if(USER){PROFILE=L.students[USER.uid]||null;} },
   saveProg(){ if(!PROFILE)return; if(PROFILE._local){try{localStorage.setItem('lp_teach_'+USER.uid,JSON.stringify({prog:PROFILE.prog,tests:PROFILE.tests,final:PROFILE.final||null,finals:PROFILE.finals||{},speak:PROFILE.speak||{},talk:PROFILE.talk||{}}));}catch(e){}return;} if(ONLINE){fdb.collection('students').doc(USER.uid).set({prog:PROFILE.prog,tests:PROFILE.tests,final:PROFILE.final||null,finals:PROFILE.finals||{}},{merge:true}).catch(e=>console.warn(e));} else {L.students[USER.uid]=PROFILE;lsave();} },
-  async students(){ if(ONLINE){const q=await fdb.collection('students').get();return q.docs.map(d=>Object.assign({uid:d.id},d.data()));} return Object.values(L.students); },
+  /* the whole student list = one database read per student, so the two dashboard pages share one copy for 10 minutes.
+     In between, only the students who registered since the last look are read. 🔄 always reads everything again. */
+  _all:null,_allT:0,_newT:0,
+  async students(fresh){ if(!ONLINE)return Object.values(L.students);
+    const row=d=>Object.assign({uid:d.id},d.data()),now=Date.now();
+    if(fresh||!API._all||now-API._allT>10*60e3){const q=await fdb.collection('students').get();API._all=q.docs.map(row);API._allT=API._newT=now;}
+    else if(now-API._newT>30e3){API._newT=now;const last=API._all.reduce((m,s)=>Math.max(m,s.created||0),0);
+      try{const q=await fdb.collection('students').where('created','>',last).get();q.docs.map(row).forEach(s=>{if(!API._all.some(x=>x.uid===s.uid))API._all.push(s);});}catch(e){console.warn(e);}}
+    return API._all.slice(); },
   async setStatus(uid,st){ if(ONLINE) await fdb.collection('students').doc(uid).set({status:st},{merge:true}); else {L.students[uid].status=st;lsave();} },
   async loadSettings(){
     SET={phones:[],admins:[],teachers:[]};STAFF=false;OWNERX=false;OWNERS=null;TEACH=false;
     if(!ONLINE){SET={reelsOn:!!L.cfg.reelsOn,phones:(L.cfg.phones||[]).slice(),admins:(L.cfg.admins||[]).slice(),teachers:(L.cfg.teachers||[]).slice()};const me=USER?(USER.email||'').toLowerCase():'';STAFF=!!USER&&SET.admins.includes(me);TEACH=!!USER&&SET.teachers.includes(me);return;}
     if(!USER)return;
-    try{const d=await fdb.collection('config').doc('owners').get();OWNERS=d.exists?d.data():{uids:[],meta:{}};OWNERX=(OWNERS.uids||[]).includes(USER.uid);}catch(e){/* not owner */}
-    try{const d=await fdb.collection('config').doc('public').get();if(d.exists){SET.phones=d.data().phones||[];SET.reelsOn=!!d.data().reelsOn;}}catch(e){console.warn(e);}
-    try{const d=await fdb.collection('config').doc('staff').get();if(d.exists){SET.admins=d.data().admins||[];STAFF=SET.admins.includes((USER.email||'').toLowerCase());}}catch(e){/* not staff */}
+    /* asked together, not one after the other: the app opens faster. A refused read just means "not an owner / not staff". */
+    const g=(c,d)=>fdb.collection(c).doc(d).get().catch(e=>{if(c==='config'&&d==='public')console.warn(e);return null;}),me=(USER.email||'').toLowerCase();
+    const [ow,pb,sf,te]=await Promise.all([g('config','owners'),g('config','public'),g('config','staff'),USER.email&&USER.emailVerified&&me!==ADMIN?g('teachers',me):null]);
+    if(ow){OWNERS=ow.exists?ow.data():{uids:[],meta:{}};OWNERX=(OWNERS.uids||[]).includes(USER.uid);}
+    if(pb&&pb.exists){SET.phones=pb.data().phones||[];SET.reelsOn=!!pb.data().reelsOn;}
+    if(sf&&sf.exists){SET.admins=sf.data().admins||[];STAFF=SET.admins.includes(me);}
     if(isOwner()){try{const q=await fdb.collection('teachers').get();SET.teachers=q.docs.map(d=>d.id);}catch(e){console.warn(e);}}
-    else if(!STAFF&&USER.email&&USER.emailVerified){try{const d=await fdb.collection('teachers').doc(USER.email.toLowerCase()).get();TEACH=d.exists;}catch(e){/* not a teacher */}}
+    else if(!STAFF&&te)TEACH=te.exists;
   },
   async saveSettings(){
     if(ONLINE){await fdb.collection('config').doc('public').set({phones:SET.phones,reelsOn:!!SET.reelsOn});await fdb.collection('config').doc('staff').set({admins:SET.admins});}
@@ -201,7 +262,7 @@ const API={
     if(ONLINE){await fdb.collection('students').doc(uid).update({['levels.'+id]:val,status:'approved'});}
     else{const st=L.students[uid];st.levels=st.levels||{};st.levels[id]=val;st.status='approved';lsave();}
   },
-  async remove(uid){ if(ONLINE) await fdb.collection('students').doc(uid).delete(); else {delete L.students[uid];lsave();} }
+  async remove(uid){ if(ONLINE){await fdb.collection('students').doc(uid).delete();if(API._all)API._all=API._all.filter(s=>s.uid!==uid);} else {delete L.students[uid];lsave();} }
 };
 const isOwner=()=>!!(USER&&((ADMIN&&(USER.email||'').toLowerCase()===ADMIN)||OWNERX));
 const isAdmin=()=>isOwner()||STAFF;
@@ -249,7 +310,8 @@ function render(){
   if(!canAll()&&PROFILE.status!=='rejected'){const anyOn=LEVELS.some(l=>lvState(PROFILE,l.id).on);
     if(!PROFILE.wantLevel&&!anyOn) return vProfileForm();
     if(!anyOn&&!sessionStorage.getItem('lp_regok')) return vRegDone();}
-  if(v==='admin'&&isAdmin()) return vAdmin(!ADMS||Date.now()-ADMT>60000);
+  const miss=needFor(v).filter(k=>!HAVE[k]);WAITN++;if(miss.length)return waitFor(miss);
+  if(v==='admin'&&isAdmin()) return vAdmin();
   if(/^tracking(\/|$)/.test(v)&&isAdmin()) return vDash(v.slice(9)||'');
   if(PROFILE.status==='rejected'&&!canAll()) return vPending();
   setTimeout(introMaybe,500);
@@ -263,6 +325,7 @@ function render(){
     if(!PACKS[L1.id]){toast('⏳ ليفل '+L1.code+' هيتضاف قريب جدًا');return vLevels();}
     useLevel(L1.id);return vHome();}
   const pm=v.match(/^(\w+)\/(.*)$/);let rest=v;
+  if(pm&&LVFILES.includes(pm[1])&&!hasLevel(pm[1])){vLevels();return subscribe(pm[1]);} /* a locked level is never loaded */
   if(pm&&PACKS[pm[1]]){useLevel(pm[1]);rest=pm[2];}else if(/^(unit-|final|certificate|talk$)/.test(v))useLevel('preA1');
   const m=rest.match(/^unit-(\d)(?:\/(\w+))?$/);UNIT_SEC=m&&m[2]||null;
   if((m||rest==='final'||rest==='certificate'||rest==='talk')&&!hasLevel(LVL)){vLevels();return subscribe(LVL);}
@@ -422,7 +485,7 @@ function vLevels(){
    <div class="bigcards">
     <div class="bc bc-me"><h3>💬 Subscribe <span class="ar">· اشترك</span></h3><p class="ar">عايز تفتح ليفل جديد؟ كلّم الأدمن على الواتساب وابعت سكرين الدفع.</p><button class="btn b-lime" onclick="subscribe('${(SELL().find(l=>!hasLevel(l.id))||LEVELS[0]).id}')">Contact the admin</button><div class="em">📲</div></div>
    </div><div class="foot">Lingo Planet · Diaa Magdy — Speak more · Learn better · Grow further</div></main>`;
-  updateProg();
+  updateProg();quietLoad();
 }
 
 /* ================= ADMIN ================= */
@@ -476,10 +539,11 @@ function admList(){
 function admPatch(uid,fn){const s=(ADMS||[]).find(x=>x.uid===uid);if(s)fn(s);admList();}
 async function vAdmin(fresh){
   const owner=isOwner();
-  if(fresh||!ADMS){app.innerHTML=topBar('home')+`<main class="adm"><div class="pad" style="text-align:center">⏳ Loading…</div></main>`;
-    try{ADMS=await API.students();ADMT=Date.now();}catch(e){ADMS=ADMS||[];toast('⚠️ '+e.message);}
-    ADMS.sort((a,b)=>(b.created||0)-(a.created||0));}
-  else app.innerHTML=topBar('home')+`<main class="adm"></main>`;
+  if(fresh||!ADMS)app.innerHTML=topBar('home')+`<main class="adm"><div class="pad" style="text-align:center">⏳ Loading…</div></main>`;
+  try{ADMS=await API.students(fresh);ADMT=Date.now();}catch(e){ADMS=ADMS||[];toast('⚠️ '+e.message);}
+  if(location.hash!=='#admin')return;
+  ADMS.sort((a,b)=>(b.created||0)-(a.created||0));
+  if(!$('.adm')||$('.dsh'))app.innerHTML=topBar('home')+`<main class="adm"></main>`;
   const S=ADMS;
   $('.adm').innerHTML=`<div class="hero" style="min-height:0;padding:22px"><div class="tx" style="max-width:70%"><span class="lv">${owner?'Teacher & CEO · Diaa Magdy':'Admin · '+esc(USER.email)}</span><h1 style="font-size:30px">Students</h1><p class="ar">دوّر بالجيميل أو الاسم، ودوس «افتح له» عشان تفتح أي ليفل أو كورس للطالب ✅ — أو تقفله.</p>
     <div class="stats3"><div class="stat"><b>${S.length}</b><small>All</small></div><div class="stat"><b>${S.filter(s=>admGrp(s)==='active').length}</b><small>Subscribed</small></div><div class="stat"><b>${S.filter(s=>admGrp(s)==='pending').length}</b><small>New</small></div></div></div><img class="ch" src="img/chatty.png" alt="" style="width:150px"></div>

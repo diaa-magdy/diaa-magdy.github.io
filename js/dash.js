@@ -3,7 +3,7 @@
    only the owner/backup owners/assistant admins can read other students' docs.
    Reads from students/{uid}: levels, prog, tests, final/finals, speak (speaking tests), talk (Let's Talk), act (usage, js/track.js), nx (reminders). */
 (function(){
-let DS=null, DT=0;                                        /* cached student list (refreshed after 2 minutes or on 🔄) */
+let DS=null, DT=0;                                        /* cached student list (shared with the admin page: API.students) */
 const D={lv:'preA1',q:'',sort:'last',f:'all'};
 const DAY=864e5;
 const dk=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
@@ -34,7 +34,7 @@ const unitCls=u=>u.ok?'ok':u.t?'bad':u.pct>0?'mid':'';
 const spkTxt=sp=>sp?(Math.round(sp.best*10)/10)+'/10':'—';
 function strip(s,n){const d=(s.act&&s.act.days)||{};let h='';for(let i=n-1;i>=0;i--){const k=dk(Date.now()-i*DAY),v=k in d?d[k]:-1;const c=v<0?'':v<300?'l1':v<1200?'l2':v<2700?'l3':'l4';
   h+=`<i class="${c}" title="${k}${v>=0?' · '+fmtMin(Math.round(v/60)):''}"></i>`;}return `<div class="dstrip">${h}</div>`;}
-async function load(fresh){if(!fresh&&DS&&Date.now()-DT<120000)return DS;DS=(await API.students()).filter(s=>(s.email||'').toLowerCase()!==ADMIN);DT=Date.now();return DS;}
+async function load(fresh){DS=(await API.students(fresh)).filter(s=>(s.email||'').toLowerCase()!==ADMIN);DT=Date.now();return DS;}
 
 async function vDash(sub){
   if(!isAdmin())return go('home');

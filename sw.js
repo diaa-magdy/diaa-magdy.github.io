@@ -4,10 +4,11 @@ self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.
 self.addEventListener('fetch',e=>{
   const u=new URL(e.request.url);
   if(e.request.method!=='GET'||u.origin!==location.origin||/\.mp4$/.test(u.pathname)||/\.apk$/.test(u.pathname))return;
+  if(e.request.headers.has('range')){e.respondWith(caches.match(u.href).then(r=>r||fetch(e.request)));return;} /* one sentence out of a sound file */
   const isAsset=/\/(audio|img)\//.test(u.pathname);
   e.respondWith(isAsset
-    ? caches.match(e.request).then(r=>r||fetch(e.request).then(res=>{if(res.ok){const cp=res.clone();caches.open(C).then(c=>c.put(e.request,cp));}return res;}))
-    : fetch(e.request).then(res=>{if(res.ok){const cp=res.clone();caches.open(C).then(c=>c.put(e.request,cp));}return res;}).catch(()=>caches.match(e.request)));
+    ? caches.match(e.request).then(r=>r||fetch(e.request).then(res=>{if(res.status===200){const cp=res.clone();caches.open(C).then(c=>c.put(e.request,cp));}return res;}))
+    : fetch(e.request).then(res=>{if(res.status===200){const cp=res.clone();caches.open(C).then(c=>c.put(e.request,cp));}return res;}).catch(()=>caches.match(e.request)));
 });
 /* ---- daily reminders (Firebase Cloud Messaging push) ---- */
 self.addEventListener('push',e=>{
