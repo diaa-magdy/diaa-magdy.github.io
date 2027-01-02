@@ -3,7 +3,7 @@
 window.CLASS=(()=>{
   const ALL=[1,2,3,4,5,6,7],UNITS_ON={a1p:ALL,a2:ALL,a2p:ALL,b1:ALL,b1p:ALL,b2:ALL,b2p:ALL,c1:ALL};
   const MODES={twarm:'warm',ttalk:'talk',tgames:'games'};
-  const CONV={a1p:4}; // conversation session: level -> the unit it comes after
+  const CONV={a1p:4,a2:4,a2p:4,b1:4,b1p:4,b2:4,b2p:4,c1:4}; // conversation session: level -> the unit it comes after
   let back='';
   const el=()=>document.getElementById('classFrame');
   return {
