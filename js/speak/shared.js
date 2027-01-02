@@ -189,6 +189,29 @@ async function hist(el,k,cur,open,label){if(!el)return;const L=await list(k);if(
     ${L.map((x,i)=>`<button class="spk-hrow${x.id===cur?' on':''}" data-rep="${i}"><span>📅 ${when(x.at)}</span><b>${label(x)}</b>${x.id===cur?'<em class="ar">مفتوح</em>':''}</button>`).join('')}</details>`;
   el.querySelectorAll('[data-rep]').forEach(b=>b.onclick=()=>open(revive(L[+b.dataset.rep])));}
 
+/* ================= video tasks (js/video/<level>.js) =================
+   Watch a YouTube video, tell it in your own words (up to 2 minutes), then answer the questions (1 minute each). One report for all. */
+const VIDEO={
+  on:lv=>{const s=(C().videoTasks||{})[lv];return s==='all'||(s==='admin'&&isAdmin());},
+  /* the summary is recorded and marked as answer 1 */
+  make:D=>D._v||(D._v=Object.assign({},D,{qs:[{q:'What is the video about? Tell it in your own words.',ar:'الفيديو بيتكلم عن إيه؟ احكيه بأسلوبك إنت، من غير ما تقرا.',hint:D.v.sum,sum:true}].concat(D.qs)})),
+  talk:lv=>{const Q=(window.TALK_Q||{})[lv]||[],S=(window.TALK_V||{})[lv];return S&&VIDEO.on(lv)?Q.map((d,i)=>S[i+1]?VIDEO.make(S[i+1]):d):Q;},
+  speak:(lv,n)=>{const S=(window.SPEAK_V||{})[lv];return S&&S[n]&&VIDEO.on(lv)?VIDEO.make(S[n]):((window.SPEAK_Q||{})[lv]||{})[n];},
+  max:(D,i,normal)=>D.v?(D.qs[i].sum?120:60):normal,
+  box:D=>D.v?`<div class="vt-step"><span>1</span><b>Watch the video</b><em class="ar">اسمع الفيديو مرتين. ولو محتاج، شغّل الترجمة الإنجليزي (CC).</em></div>
+    <div class="ytbox vt-box" data-yt="${D.v.yt}"><img src="https://i.ytimg.com/vi/${D.v.yt}/hqdefault.jpg" alt=""><button class="ytplay" aria-label="Play">▶</button><span class="ytsrc">YouTube · ${D.v.by} · ${D.v.len}</span></div>
+    <a class="vt-out ar" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=${D.v.yt}">الفيديو مش شغال؟ افتحه على يوتيوب</a>`:'',
+  /* headings between the cards */
+  head:(D,i)=>!D.v?'':i===0?`<div class="vt-step"><span>2</span><b>Summarize the video</b><em class="ar">لخّص اللي سمعته، لحد دقيقتين. اتدرّب مرة قبل ما تسجّل.</em></div>`:i===1?`<div class="vt-step"><span>3</span><b>Answer the questions</b><em class="ar">دقيقة بالكتير لكل سؤال.</em></div>`:'',
+  bind:el=>{const b=el.querySelector('.vt-box');if(b)b.onclick=()=>{if(b.querySelector('iframe'))return;stopAll();b.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${b.dataset.yt}?autoplay=1&rel=0&playsinline=1&enablejsapi=1" title="YouTube video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;};},
+  /* the video must not play into the recording */
+  pause:()=>{document.querySelectorAll('.vt-box iframe').forEach(f=>{try{f.contentWindow.postMessage('{"event":"command","func":"pauseVideo","args":""}','*');}catch(e){}});},
+  brief:D=>D.v?`
+Before recording, the student watched a short English video (title: "${D.t||D.title}"). Answer 1 is their summary of that video in their own words; the other answers are about the same topic.
+What the speaker in the video says (teacher's notes, may be incomplete): ${D.v.about}
+For answer 1: relevant is true if it is about this video. A short summary in simple words with 3 or more correct ideas is very good for this level; the student does not need every detail. Do not call an idea wrong only because it is not in the notes. In "better", give a clear model summary of 3 to 5 short sentences at the student's level, built on what they said. If something they said is clearly the opposite of the notes, mention it kindly in summary_ar.`:''};
+window.VIDEO=VIDEO;
+
 window.LPMARK={ready,warm,prep,build,mark,why,limit};
 window.REPS={add,list,revive,hist,when,local,online,col,secs:recs=>Math.round((recs||[]).reduce((s,r)=>s+(r&&r.secs||0),0))};
 })();

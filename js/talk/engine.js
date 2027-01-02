@@ -17,7 +17,8 @@ const MAXSEC=()=>LONG.includes(LVL)?90:60, MINSEC=2;
 let ST=null; /* {d, D, recs:[], rec:null, busy:false, R:null} */
 
 const has=lv=>!!(window.TALK_Q&&Array.isArray(TALK_Q[lv])&&TALK_Q[lv].length);
-const DAYS=()=>TALK_Q[LVL]||[];
+const DAYS=()=>VIDEO.talk(LVL);
+const HASV=()=>DAYS().some(D=>D.v);
 const mine=()=>{const t=(PROFILE&&PROFILE.talk)||{};return (t[LVL]&&t[LVL].d)||{};};
 const doneAt=d=>mine()[d]||0;
 const doneCount=()=>Object.keys(mine()).filter(k=>+k>=1&&+k<=DAYS().length).length;
@@ -64,7 +65,7 @@ function card(){const N=DAYS().length,c=doneCount(),nx=nextDay();
   const sub=nx.all?'🏆 خلّصت الـ'+N+' يوم!':(doneToday()?'✅ خلّصت النهارده · كمّل ':'▶ ')+'Day '+nx.d+' · '+esc(DAYS()[nx.d-1].t);
   return `<a class="ucard open tk-card" href="${H('talk')}">
     <div class="ucov tk-cov"><span>💬</span><em>${N} days</em></div>
-    <div class="num">DAILY CHALLENGE</div><h3>Let's Talk</h3><div class="ar">كل يوم ${DAYS()[0].qs.length} أسئلة سبيكنج</div>
+    <div class="num">DAILY CHALLENGE</div><h3>Let's Talk</h3><div class="ar">${HASV()?'يوم فيديو تحكيه، ويوم أسئلة سبيكنج':'كل يوم '+DAYS()[0].qs.length+' أسئلة سبيكنج'}</div>
     <div class="bar"><i style="width:${Math.round(c/N*100)}%"></i></div><div class="pc">${c} / ${N} days · ${sub}</div></a>`;}
 
 /* ---------- the 30-day page ----------
@@ -73,12 +74,12 @@ const TICK='<i class="tk-ok" role="img" aria-label="Done"><svg viewBox="0 0 24 2
 function view(){stopRec(true);ST=null;const N=DAYS().length,c=doneCount(),nx=nextDay();
   app.innerHTML=topBar(true)+`<main class="wrapc">
    <section class="hero tk-hero"><div class="tx"><span class="lv">${LV(LVL).code} · Let's Talk</span><h1>Let's <span>Talk!</span> 💬</h1>
-     <p class="ar">تحدّي ${N} يوم: كل يوم ${DAYS()[0].qs.length} أسئلة، تسجّل إجابتك بصوتك وتاخد تقرير بأخطاءك وتصحيحها.</p>
+     <p class="ar">تحدّي ${N} يوم: ${HASV()?'يوم تسمع فيديو وتحكيه وتجاوب 3 أسئلة، ويوم 5 أسئلة':'كل يوم '+DAYS()[0].qs.length+' أسئلة'}، تسجّل إجابتك بصوتك وتاخد تقرير بأخطاءك وتصحيحها.</p>
      <div class="stats3"><div class="stat"><b>${c} / ${N}</b><small>Days done</small></div><div class="stat"><b>${nx.all?'🏆':'Day '+nx.d}</b><small>${nx.all?'Finished':'Next'}</small></div><div class="stat"><b>${isAdmin()?'∞':left()}</b><small>Reports left today</small></div></div></div>
     <img class="ch" src="${PK().ch}" alt="" data-say="Let's talk! Speak English every day."></section>
    <section class="tk-board"><div class="tk-bh"><div><b dir="auto">${esc(PROFILE&&PROFILE.name||'')}</b><small>${LV(LVL).code} · Let's Talk challenge</small></div><span class="tk-cnt"><b id="tkDone">${c}</b> / ${N}</span></div>
    <div class="tk-days">${DAYS().map((D,i)=>{const d=i+1,dn=!!doneAt(d),op=isOpen(d),cur=!dn&&op;
-     return `<button class="tk-day ${dn?'done':cur?'cur':'lock'}" ${op?`data-day="${d}"`:''} title="${esc(D.t)}"><b>${op?'Day':'🔒'}</b><span>${d}</span><small>${esc(D.t)}</small>${dn?TICK:''}</button>`;}).join('')}</div></section>
+     return `<button class="tk-day ${dn?'done':cur?'cur':'lock'}" ${op?`data-day="${d}"`:''} title="${esc(D.t)}">${D.v?'<i class="tk-vid" role="img" aria-label="Video">▶</i>':''}<b>${op?'Day':'🔒'}</b><span>${d}</span><small>${esc(D.t)}</small>${dn?TICK:''}</button>`;}).join('')}</div></section>
    <div class="ar tk-note">🔓 كل الأيام مفتوحة: اختار أي يوم، وليك ${PERDAY()===2?'تقريرين':PERDAY()+' تقارير'} في اليوم، وكل تقرير بيتحفظ لك.</div>
    <div id="tkArea"></div><div class="foot">Lingo Planet · Diaa Magdy — Speak more · Learn better · Grow further</div></main>`;
   $$('[data-day]').forEach(b=>b.onclick=()=>start(+b.dataset.day));
@@ -90,13 +91,14 @@ function start(d,quiet,fresh){const el=$('#tkArea');if(!el)return;if(!isOpen(d))
   $$('.tk-day').forEach(b=>b.classList.toggle('on',+b.dataset.day===d));
   el.innerHTML=`<div class="tk-head"><div><div class="num">DAY ${d} OF ${DAYS().length}${doneAt(d)?' · ✅ done':''}</div><h2 class="fred">${esc(D.t)}</h2><div class="ar">${esc(D.ar)}</div></div></div>
    <div class="spk-top"><b>💬 Let's Talk · Day ${d}</b><span class="spk-c" id="tkCount">0 / ${D.qs.length}</span><div class="bar"><i id="tkBar" style="width:0"></i></div></div>
-   <div class="ar spk-help">اسمع السؤال 🔊، دوس <b>⏺ سجّل</b> وجاوب بالإنجليزي بجمل كاملة، ودوس <b>■ وقّف</b> لما تخلص (لحد ${MAXSEC()} ثانية). تقدر تسمع نفسك وتعيد التسجيل.</div>
-   ${D.qs.map((q,i)=>`<div class="spq" id="tkq-${i}"><div class="spq-h"><span class="qn">${i+1}</span><div class="qt"><b>${T(q.q)}</b><div class="ar">${esc(q.ar)}</div></div><button class="spk sm" data-say="${esc(q.q)}" aria-label="Listen">🔊</button></div>
+   <div class="ar spk-help">اسمع السؤال 🔊، دوس <b>⏺ سجّل</b> وجاوب بالإنجليزي بجمل كاملة، ودوس <b>■ وقّف</b> لما تخلص${D.v?'':` (لحد ${MAXSEC()} ثانية)`}. تقدر تسمع نفسك وتعيد التسجيل.</div>
+   ${VIDEO.box(D)}
+   ${D.qs.map((q,i)=>`${VIDEO.head(D,i)}<div class="spq" id="tkq-${i}"><div class="spq-h"><span class="qn">${D.v?(i||'🎬'):i+1}</span><div class="qt"><b>${T(q.q)}</b><div class="ar">${esc(q.ar)}</div></div><button class="spk sm" data-say="${esc(q.q)}" aria-label="Listen">🔊</button></div>
      ${q.hint?`<details class="spq-hint"><summary class="ar">💡 محتاج مساعدة؟</summary><div dir="ltr">${esc(q.hint)}</div></details>`:''}
      <div class="spq-r"><button class="btn b-red" data-tkrec="${i}">⏺ Record <span class="ar">· سجّل</span></button><span class="spq-t" id="tkt-${i}"></span></div><div class="spq-a" id="tka-${i}"></div></div>`).join('')}
    <div class="row" style="justify-content:center;margin:18px 0"><button class="btn b-or" id="tkGo" style="font-size:18px;padding:14px 26px" onclick="TALK.grade()" disabled>✔ Finish & get my report <span class="ar">· صحّح</span></button></div>
    <div class="ar tk-note" style="text-align:center">${canAll()?'':left()?`باقيلك ${left()===1?'تقرير واحد':left()===2?'تقريرين':left()+' تقارير'} النهارده`:'⏳ خلصت تقارير النهارده. ارجع كمّل بكرة'}</div><div id="tkRes"></div>`;
-  $$('[data-tkrec]').forEach(b=>b.onclick=()=>toggleRec(+b.dataset.tkrec));
+  VIDEO.bind(el);$$('[data-tkrec]').forEach(b=>b.onclick=()=>toggleRec(+b.dataset.tkrec));
   if(window.LPMARK)LPMARK.warm();   /* load the marker while the student records */
   if(fresh){setState(d,null);clearRecs(d);}else restore(ST);
   if(!quiet)el.scrollIntoView({behavior:'smooth',block:'start'});}
@@ -104,11 +106,11 @@ function start(d,quiet,fresh){const el=$('#tkArea');if(!el)return;if(!isOpen(d))
 /* ---------- recording (one answer per question) ---------- */
 async function toggleRec(i){if(!ST||ST.busy)return;
   if(ST.rec){if(ST.rec.i===i)stopRec();return;}
-  stopAll();const own=ST;
+  stopAll();VIDEO.pause();const own=ST;
   let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});}catch(e){toast('🎙️ اسمح للمايك عشان تسجّل');return;}
   if(ST!==own||ST.rec){stream.getTracks().forEach(t=>t.stop());return;}
   const ch=[];let mr;try{mr=new MediaRecorder(stream);}catch(e){stream.getTracks().forEach(t=>t.stop());toast('🎙️ التسجيل مش مدعوم هنا');return;}
-  const rec={i,mr,stream,t0:Date.now(),drop:false};ST.rec=rec;const MAX=MAXSEC();
+  const rec={i,mr,stream,t0:Date.now(),drop:false};ST.rec=rec;const MAX=VIDEO.max(own.D,i,MAXSEC());
   mr.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data);};
   mr.onstop=()=>{clearInterval(rec.iv);clearTimeout(rec.to);stream.getTracks().forEach(t=>t.stop());if(own.rec===rec)own.rec=null;
     if(ST!==own)return;
@@ -132,7 +134,7 @@ function paint(){if(!ST)return;const N=ST.recs.length;const got=ST.recs.filter(B
 /* ---------- marking with Gemini (js/speak/shared.js) ---------- */
 function brief(D,d){const code=LV(LVL).code;
   return `You are a kind, experienced English speaking teacher at Lingo Planet academy (teacher: Mr. Diaa Magdy). The students are Arabic speakers, mostly from Egypt.
-This is "Let's Talk", a DAILY speaking practice, not a test. Level: ${code}. Day ${d}: ${D.t}.
+This is "Let's Talk", a DAILY speaking practice, not a test. Level: ${code}. Day ${d}: ${D.t}.${VIDEO.brief(D)}
 You will receive ONE audio recording with the student's ${D.qs.length} answers in order, separated by short silences. Before it you get each question and the exact time (minutes:seconds) where its answer starts and ends. Mark each answer only from its own part of the recording.
 The student wants a clear, medium-length report: enough to know exactly what they got wrong and how to say it right, but not a long exam report.
 For each answer:
@@ -140,7 +142,7 @@ For each answer:
 - grammar: the real grammar or word-choice mistakes (at most 4, the most important first), each {wrong: the student's words, right: the corrected words, ar: a very short reason in simple Egyptian Arabic, type: one of "tense", "agreement", "article", "preposition", "plural", "word order", "word choice", "missing word", "other"}.
 - pron: only pronunciation mistakes that change the meaning or make the word hard to understand (at most 3), each {word: the word they meant, heard: what it sounded like, tip_ar: a short tip in simple Egyptian Arabic}. Ignore small accent differences.
 - relevant: false if the answer is silent, in Arabic, or does not answer the question.
-- better: a corrected, natural answer at ${code} level built on what they tried to say (1 or 2 short sentences).
+- better: a corrected, natural answer at ${code} level built on what they tried to say (1 or 2 short sentences${D.v?'; answer 1: 3 to 5':''}).
 Then:
 - summary_ar: 2 short sentences in simple Egyptian Arabic: how they did today overall, kind and honest.
 - tips: exactly 2 practical tips for tomorrow, each {en, ar}, the ar part in simple Egyptian Arabic.
@@ -150,7 +152,7 @@ Judge against the ${code} level. Never invent words the student did not say. Ans
 function parse(txt){let t=String(txt||'').trim().replace(/^```(?:json)?/i,'').replace(/```$/,'').trim();try{return JSON.parse(t);}catch(e){const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a>=0&&b>a)return JSON.parse(t.slice(a,b+1));throw e;}}
 const arr=x=>Array.isArray(x)?x:[];
 function clean(J,D){const answers=D.qs.map((q,i)=>{const a=arr(J.answers).find(x=>+x.n===i+1)||arr(J.answers)[i]||{};
-    return {q:q.q,transcript:String(a.transcript||''),relevant:a.relevant!==false,grammar:arr(a.grammar).filter(g=>g&&g.wrong&&g.right&&g.wrong!==g.right).slice(0,4),pron:arr(a.pron).filter(p=>p&&p.word).slice(0,3),better:String(a.better||'')};});
+    return {q:q.q,sum:!!q.sum,transcript:String(a.transcript||''),relevant:a.relevant!==false,grammar:arr(a.grammar).filter(g=>g&&g.wrong&&g.right&&g.wrong!==g.right).slice(0,4),pron:arr(a.pron).filter(p=>p&&p.word).slice(0,3),better:String(a.better||'')};});
   const fixes=answers.reduce((s,a)=>s+a.grammar.length+a.pron.length,0);
   return {answers,fixes,summary_ar:String(J.summary_ar||''),tips:arr(J.tips).filter(t=>t&&(t.en||t.ar)).slice(0,2),date:new Date()};}
 
@@ -188,7 +190,7 @@ function report(R,first,quiet){const d=ST.d,N=DAYS().length,res=$('#tkRes');cons
   res.innerHTML=`<div class="result"><div class="res-top"><img class="ch" src="${PK().ch}" alt=""><div class="pc" style="font-size:44px">Day ${d} ✅</div>
     <div class="pass y">${R.fixes?`🛠️ ${R.fixes} ${R.fixes===1?'thing':'things'} to fix · ${R.fixes} حاجة تصلّحها`:'🌟 No mistakes today! · مفيش أخطاء النهارده'}</div>
     ${R.summary_ar?`<div class="ar" style="margin-top:8px;color:#d6f0c6;font-weight:700">${esc(R.summary_ar)}</div>`:''}</div>
-   <div class="res-b"><div class="fb"><h4>🔁 Your answers · إجاباتك</h4>${R.answers.map((a,i)=>`<div class="spk-ans"><div class="q"><span class="qn">${i+1}</span> ${esc(a.q)}</div>
+   <div class="res-b"><div class="fb"><h4>🔁 Your answers · إجاباتك</h4>${R.answers.map((a,i)=>`<div class="spk-ans"><div class="q"><span class="qn">${R.answers[0].sum?(i||'🎬'):i+1}</span> ${a.sum?'Your summary of the video <span class="ar">· ملخصك للفيديو</span>':esc(a.q)}</div>
       <div class="said">🗣️ <i>${esc(a.transcript)||'—'}</i>${a.relevant?'':' <span class="neg ar">(الإجابة مش على السؤال أو مش مسموعة)</span>'}</div>
       ${a.grammar.map(g=>`<div class="fix"><span class="neg">✖ ${esc(g.wrong)}</span> → <span class="hl">✔ ${esc(g.right)}</span> <span class="ar">${esc(g.ar||'')}</span></div>`).join('')}
       ${a.pron.map(p=>`<div class="fix">🔈 <b>${esc(p.word)}</b>${p.heard?` <span class="neg">(${esc(p.heard)})</span>`:''} <button class="mini" data-say="${esc(p.word)}">🔊</button> <span class="ar">${esc(p.tip_ar||'')}</span></div>`).join('')}

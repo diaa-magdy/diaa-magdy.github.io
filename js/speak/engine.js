@@ -48,28 +48,29 @@ async function resume(n){const st=getState(n);const a=await loadRecs(n);
   if((st&&st.R)||(Array.isArray(a)&&a.some(Boolean)))return begin(n,{a,s:st});
   /* nothing half-done: show the last saved report (the student doesn't have to record again) */
   const L=await REPS.list(RK(n));if(!L.length||!$('#spkArea .test-start'))return;
-  ST={n,lv:LVL,D:SPEAK_Q[LVL][n],recs:[],rec:null,busy:false,R:REPS.revive(L[0])};report(ST.R,true);}
+  ST={n,lv:LVL,D:VIDEO.speak(LVL,n),recs:[],rec:null,busy:false,R:REPS.revive(L[0])};report(ST.R,true);}
 
 /* ---------- start screen ---------- */
-function start(n){const el=$('#spkArea');if(!el)return;stopRec(true);const D=SPEAK_Q[LVL][n];const b=best(n);
+function start(n){const el=$('#spkArea');if(!el)return;stopRec(true);const D=VIDEO.speak(LVL,n);const b=best(n);
   el.innerHTML=`<div class="test-start"><h2 class="fred" style="margin:0;font-size:26px">Speaking Test · Unit ${n} 🎙️</h2>
-   <div class="ar" style="color:#d6f0c6;font-weight:700;margin-top:4px;max-width:85%">هتسمع ${D.qs.length} أسئلة، وتسجّل إجابة كل سؤال بصوتك لوحده. بعدها هيطلعلك تقرير وتقييم من 10.</div>
-   <ul><li>🎙️ ${D.qs.length} recordings</li><li>📘 Grammar</li><li>🗣️ Pronunciation</li><li>🌊 Fluency</li><li>🎯 Accuracy</li><li>🎧 Accent</li><li>📄 PDF</li></ul>
+   <div class="ar" style="color:#d6f0c6;font-weight:700;margin-top:4px;max-width:85%">${D.v?`هتسمع فيديو قصير وتلخّصه بصوتك، وبعدها تجاوب ${D.qs.length-1} أسئلة.`:`هتسمع ${D.qs.length} أسئلة، وتسجّل إجابة كل سؤال بصوتك لوحده.`} بعدها هيطلعلك تقرير وتقييم من 10.</div>
+   <ul>${D.v?'<li>🎬 Video summary</li>':''}<li>🎙️ ${D.qs.length} recordings</li><li>📘 Grammar</li><li>🗣️ Pronunciation</li><li>🌊 Fluency</li><li>🎯 Accuracy</li><li>🎧 Accent</li><li>📄 PDF</li></ul>
    ${b?`<div style="font-weight:800;margin:6px 0">🏆 Best: ${f1(b.best)} / 10 · Level: ${esc(b.level||'—')}</div>`:''}
    <div class="ar" style="font-size:13px;color:#d6f0c6;margin:4px 0 12px;max-width:62%">🔇 اقعد في مكان هادي، وقرّب الموبايل منك، واتكلم بجمل كاملة. ${isAdmin()?'':`(عندك ${left(n)} محاولات تصحيح النهارده)`}</div>
    <button class="btn b-lime" style="font-size:17px" onclick="SPK.begin(${n})">▶ Start <span class="ar">· ابدأ</span></button><img class="ch" src="${PK().ch}" alt=""></div><div id="spkRes"></div>`;resume(n);}
 
 /* ---------- questions ---------- */
-function begin(n,opt){opt=opt||{};const el=$('#spkArea');if(!el)return;stopRec(true);const D=SPEAK_Q[LVL][n];
+function begin(n,opt){opt=opt||{};const el=$('#spkArea');if(!el)return;stopRec(true);const D=VIDEO.speak(LVL,n);
   if(!navigator.mediaDevices||!window.MediaRecorder){toast('🎙️ التسجيل مش مدعوم على الجهاز ده — افتح الأبليكيشن من Google Chrome');return;}
   ST={n,lv:LVL,D,recs:new Array(D.qs.length).fill(null),rec:null,busy:false,R:null};const own=ST;
   el.innerHTML=`<div class="spk-top"><b>🎙️ Unit ${n} · Speaking Test</b><span class="spk-c" id="spkCount">0 / ${D.qs.length}</span><div class="bar"><i id="spkBar" style="width:0"></i></div></div>
    <div class="ar spk-help">اسمع السؤال 🔊، دوس <b>⏺ سجّل</b> وجاوب بالإنجليزي، ودوس <b>■ وقّف</b> لما تخلص. تقدر تسمع نفسك وتعيد التسجيل.</div>
-   ${D.qs.map((q,i)=>`<div class="spq" id="spq-${i}"><div class="spq-h"><span class="qn">${i+1}</span><div class="qt"><b>${T(q.q)}</b><div class="ar">${esc(q.ar)}</div></div><button class="spk sm" data-say="${esc(q.q)}" aria-label="Listen">🔊</button></div>
+   ${VIDEO.box(D)}
+   ${D.qs.map((q,i)=>`${VIDEO.head(D,i)}<div class="spq" id="spq-${i}"><div class="spq-h"><span class="qn">${D.v?(i||'🎬'):i+1}</span><div class="qt"><b>${T(q.q)}</b><div class="ar">${esc(q.ar)}</div></div><button class="spk sm" data-say="${esc(q.q)}" aria-label="Listen">🔊</button></div>
      ${q.hint?`<details class="spq-hint"><summary class="ar">💡 محتاج مساعدة؟</summary><div dir="ltr">${esc(q.hint)}</div></details>`:''}
      <div class="spq-r"><button class="btn b-red" data-rec="${i}">⏺ Record <span class="ar">· سجّل</span></button><span class="spq-t" id="spt-${i}"></span></div><div class="spq-a" id="spa-${i}"></div></div>`).join('')}
    <div class="row" style="justify-content:center;margin:18px 0"><button class="btn b-or" id="spkGo" style="font-size:18px;padding:14px 26px" onclick="SPK.grade()" disabled>✔ Finish & get my report <span class="ar">· صحّح</span></button></div><div id="spkRes"></div>`;
-  $$('[data-rec]').forEach(b=>b.onclick=()=>toggleRec(+b.dataset.rec));
+  VIDEO.bind(el);$$('[data-rec]').forEach(b=>b.onclick=()=>toggleRec(+b.dataset.rec));
   if(window.LPMARK)LPMARK.warm();   /* load the marker while the student records */
   if(opt.fresh){setState(n,null);clearRecs(n);}else restore(own,opt);
   el.scrollIntoView({behavior:'smooth',block:'start'});}
@@ -82,7 +83,7 @@ async function restore(own,opt){const n=own.n;const a=opt.a!==undefined?opt.a:aw
   else if(st&&st.pending){if(own.recs.every(Boolean))grade();else setState(n,null);}}
 async function toggleRec(i){if(!ST||ST.busy)return;
   if(ST.rec){if(ST.rec.i===i)stopRec();return;}
-  stopAll();const own=ST;
+  stopAll();VIDEO.pause();const own=ST;const MAX=VIDEO.max(own.D,i,MAXSEC);
   let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});}catch(e){toast('🎙️ اسمح للمايك عشان تسجّل');return;}
   if(ST!==own||ST.rec){stream.getTracks().forEach(t=>t.stop());return;}
   const ch=[];let mr;try{mr=new MediaRecorder(stream);}catch(e){stream.getTracks().forEach(t=>t.stop());toast('🎙️ التسجيل مش مدعوم هنا');return;}
@@ -95,8 +96,8 @@ async function toggleRec(i){if(!ST||ST.busy)return;
       LPMARK.prep(r).then(u=>{if(u&&own.recs[i]===r)keepRecs(own.n,own.recs);});}}  /* make the small MP3 now, in the background */
     paint();};
   mr.start(250);
-  rec.iv=setInterval(()=>{const t=$('#spt-'+i);if(t)t.textContent='⏺ '+Math.round((Date.now()-rec.t0)/1000)+'s / '+MAXSEC+'s';},300);
-  rec.to=setTimeout(()=>{if(own.rec===rec){toast('⏱️ خلصت الدقيقة');stopRec();}},MAXSEC*1000);
+  rec.iv=setInterval(()=>{const t=$('#spt-'+i);if(t)t.textContent='⏺ '+Math.round((Date.now()-rec.t0)/1000)+'s / '+MAX+'s';},300);
+  rec.to=setTimeout(()=>{if(own.rec===rec){toast('⏱️ خلص الوقت');stopRec();}},MAX*1000);
   paint();}
 function stopRec(drop){if(!ST||!ST.rec)return;const r=ST.rec;r.drop=!!drop;try{if(r.mr.state!=='inactive')r.mr.stop();else{r.stream.getTracks().forEach(t=>t.stop());ST.rec=null;}}catch(e){ST.rec=null;}}
 
@@ -111,14 +112,15 @@ function paint(){if(!ST)return;const N=ST.recs.length;const got=ST.recs.filter(B
 /* ---------- marking with Gemini (Firebase AI Logic · js/speak/shared.js) ---------- */
 function brief(D,n){const code=LV(LVL).code;
   return `You are an experienced, kind English speaking examiner at Lingo Planet academy (teacher: Mr. Diaa Magdy). The students are Arabic speakers, mostly from Egypt.
-Test level: ${code}. Unit ${n}: ${D.title||''}.
+Test level: ${code}. Unit ${n}: ${D.title||''}.${VIDEO.brief(D)}
 You will receive ONE audio recording with the student's ${D.qs.length} answers in order, separated by short silences. Before it you get each question, what the teacher wants to hear, and the exact time (minutes:seconds) where its answer starts and ends in the recording. Mark each answer only from its own part of the recording.
 Listen carefully and mark each answer like a real teacher:
 - transcript: exactly what the student said in English, word for word, keeping their mistakes. Write [Arabic] for Arabic speech, [unclear] for words you cannot understand, and "" if the recording is silent.
 - grammar: each grammar or word-choice mistake as {wrong: the student's words, right: the corrected words, ar: a very short reason in simple Egyptian Arabic, type: one of "tense", "agreement", "article", "preposition", "plural", "word order", "word choice", "missing word", "other"}.
 - pron: ONLY pronunciation mistakes that change the meaning or make the word hard to understand, for example eat/eight, ship/sheep, live/leave, p→b (park/bark), v→f (very/fery), th→s or z (think/sink), dropped -s or -ed endings, a missing or extra vowel that changes the word. Each as {word: the word they meant, heard: what it sounded like, tip_ar: how to fix it in simple Egyptian Arabic}. Do not list small accent differences.
 - relevant: false if the answer is silent, in Arabic, or does not answer the question.
-- better: a corrected, natural answer at the student's level, built on what they tried to say (1 to 3 short sentences).
+- better: a corrected, natural answer at the student's level, built on what they tried to say (1 to 3 short sentences${D.v?'; answer 1: 3 to 5':''}).${D.v?`
+- points: answer 1 (the summary) gets 0 to 5: 0 to 3 for understanding (how many correct ideas from the video) and 0 to 2 for clear, correct language for this level. Every other answer gets 0, 0.5 or 1: 1 = answers the question and uses what the teacher wants in clear, mostly correct sentences; 0.5 = partly; 0 = silent, Arabic or off-topic.`:''}
 Then rate the whole test from 0 to 10 (steps of 0.5):
 - grammar: correct sentences and verb forms for this level.
 - pronunciation: clear, correct words; meaning-changing mistakes count most.
@@ -132,15 +134,16 @@ strengths_ar: 2 or 3 short things the student did well, in simple Egyptian Arabi
 tips: 3 to 5 practical tips to improve their speaking, each {en, ar}, the ar part in simple Egyptian Arabic.
 summary_ar: 2 short encouraging sentences to the student in simple Egyptian Arabic.
 Never invent words the student did not say. Answer with JSON only, exactly in this shape:
-{"answers":[{"n":1,"transcript":"","relevant":true,"grammar":[{"wrong":"","right":"","ar":"","type":""}],"pron":[{"word":"","heard":"","tip_ar":""}],"better":""}],"ratings":{"grammar":0,"pronunciation":0,"fluency":0,"accuracy":0,"accent":0},"level":"","level_note_ar":"","strengths_ar":[""],"tips":[{"en":"","ar":""}],"summary_ar":""}`;}
+{"answers":[{"n":1,"transcript":"","relevant":true,"grammar":[{"wrong":"","right":"","ar":"","type":""}],"pron":[{"word":"","heard":"","tip_ar":""}],"better":""${D.v?',"points":0':''}}],"ratings":{"grammar":0,"pronunciation":0,"fluency":0,"accuracy":0,"accent":0},"level":"","level_note_ar":"","strengths_ar":[""],"tips":[{"en":"","ar":""}],"summary_ar":""}`;}
 
 function parse(txt){let t=String(txt||'').trim().replace(/^```(?:json)?/i,'').replace(/```$/,'').trim();try{return JSON.parse(t);}catch(e){const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a>=0&&b>a)return JSON.parse(t.slice(a,b+1));throw e;}}
 const num=x=>{x=+x;return isFinite(x)?Math.max(0,Math.min(10,Math.round(x*2)/2)):0;};
 const arr=x=>Array.isArray(x)?x:[];
 function clean(J,D){const ratings={};RATE.forEach(([k])=>ratings[k]=num(J.ratings&&J.ratings[k]));
-  const score=Math.round(RATE.reduce((s,[k])=>s+ratings[k],0)/RATE.length*10)/10;
+  let score=Math.round(RATE.reduce((s,[k])=>s+ratings[k],0)/RATE.length*10)/10;
   const answers=D.qs.map((q,i)=>{const a=arr(J.answers).find(x=>+x.n===i+1)||arr(J.answers)[i]||{};
-    return {q:q.q,transcript:String(a.transcript||''),relevant:a.relevant!==false,grammar:arr(a.grammar).filter(g=>g&&g.wrong&&g.right&&g.wrong!==g.right).slice(0,6),pron:arr(a.pron).filter(p=>p&&p.word).slice(0,6),better:String(a.better||'')};});
+    const top=q.sum?5:1;return {q:q.q,sum:!!q.sum,pts:D.v?Math.max(0,Math.min(top,Math.round((+a.points||0)*2)/2)):null,top,transcript:String(a.transcript||''),relevant:a.relevant!==false,grammar:arr(a.grammar).filter(g=>g&&g.wrong&&g.right&&g.wrong!==g.right).slice(0,6),pron:arr(a.pron).filter(p=>p&&p.word).slice(0,6),better:String(a.better||'')};});
+  if(D.v){if(!arr(J.answers).some(a=>a&&a.points!=null))throw new Error('no points in the answer');score=answers.reduce((s,a)=>s+a.pts,0);}  /* summary /5 + 5 questions /1 */
   let level=String(J.level||'').trim();if(!LEVELS_OK.includes(level))level=LEVELS_OK.find(l=>level.toUpperCase().replace(/\s/g,'')===l.toUpperCase().replace(/\s/g,''))||LV(LVL).code.replace('+','');
   return {score,ratings,level,level_note_ar:String(J.level_note_ar||''),strengths_ar:arr(J.strengths_ar).map(String).filter(Boolean).slice(0,3),tips:arr(J.tips).filter(t=>t&&(t.en||t.ar)).slice(0,5),summary_ar:String(J.summary_ar||''),answers,date:new Date()};}
 
@@ -182,7 +185,7 @@ function report(R,quiet){const n=ST.n;const res=$('#spkRes');if(!res)return;
     ${R.summary_ar?`<div class="fb"><div class="ar" style="font-weight:700">${esc(R.summary_ar)}</div></div>`:''}
     ${R.strengths_ar.length?`<div class="fb"><h4>👏 What you did well · اللي عملته كويس</h4>${R.strengths_ar.map(s=>`<div class="ar spk-li">✔ ${esc(s)}</div>`).join('')}</div>`:''}
     ${R.tips.length?`<div class="fb"><h4>💡 How to improve · إزاي تتحسن</h4>${R.tips.map(t=>`<div class="spk-li"><b>${esc(t.en||'')}</b><div class="ar">${esc(t.ar||'')}</div></div>`).join('')}</div>`:''}
-    <div class="fb"><h4>🔁 Your answers · إجاباتك</h4>${R.answers.map((a,i)=>`<div class="spk-ans"><div class="q"><span class="qn">${i+1}</span> ${esc(a.q)}</div>
+    <div class="fb"><h4>🔁 Your answers · إجاباتك</h4>${R.answers.map((a,i)=>`<div class="spk-ans"><div class="q"><span class="qn">${R.answers[0].sum?(i||'🎬'):i+1}</span> ${a.sum?'Your summary of the video <span class="ar">· ملخصك للفيديو</span>':esc(a.q)}${a.pts!=null?` <em class="vt-pts">${f1(a.pts)} / ${a.top}</em>`:''}</div>
       <div class="said">🗣️ <i>${esc(a.transcript)||'—'}</i>${a.relevant?'':' <span class="neg ar">(الإجابة مش على السؤال أو مش مسموعة)</span>'}</div>
       ${a.grammar.map(g=>`<div class="fix"><span class="neg">✖ ${esc(g.wrong)}</span> → <span class="hl">✔ ${esc(g.right)}</span> <span class="ar">${esc(g.ar||'')}</span></div>`).join('')}
       ${a.pron.map(p=>`<div class="fix">🔈 <b>${esc(p.word)}</b>${p.heard?` <span class="neg">(${esc(p.heard)})</span>`:''} <button class="mini" data-say="${esc(p.word)}">🔊</button> <span class="ar">${esc(p.tip_ar||'')}</span></div>`).join('')}
@@ -200,7 +203,7 @@ function pdfHTML(R){const d=R.date;return `<div class="rep" id="spkRep"><div cla
    <tr><th>Speaking level</th><td colspan="3"><b>${esc(R.level)}</b> <span class="ar" style="font-size:12.5px">${esc(R.level_note_ar)}</span></td></tr></table>
   <table><tr><th>Skill</th><th style="width:16%">Score</th></tr>${RATE.map(([k,en,ar,ic])=>`<tr><td>${ic} ${en}<span class="ar"> · ${ar}</span></td><td><b>${f1(R.ratings[k])} / 10</b></td></tr>`).join('')}</table>
   ${R.tips.length?`<h3 style="font-family:Fredoka;color:#0C6115;margin:14px 0 4px">How to improve · إزاي تتحسن</h3><table>${R.tips.map(t=>`<tr><td style="width:46%">${esc(t.en||'')}</td><td class="ar" style="font-size:12.5px">${esc(t.ar||'')}</td></tr>`).join('')}</table>`:''}
-  <h3 style="font-family:Fredoka;color:#0C6115;margin:14px 0 4px">Answers</h3><table><tr><th style="width:4%">#</th><th style="width:40%">What you said</th><th>Corrections</th></tr>${R.answers.map((a,i)=>`<tr><td>${i+1}</td><td style="font-size:12.5px"><div style="color:#5d7366">${esc(a.q)}</div><i>${esc(a.transcript)||'—'}</i></td><td style="font-size:12.5px">${a.grammar.map(g=>`<div><span style="color:#e0384b">✖ ${esc(g.wrong)}</span> → <span style="color:#17a34a">✔ ${esc(g.right)}</span></div>`).join('')}${a.pron.map(p=>`<div>🔈 <b>${esc(p.word)}</b>${p.heard?` <span style="color:#e0384b">(${esc(p.heard)})</span>`:''}</div>`).join('')}${a.better?`<div style="color:#0C6115">✨ ${esc(a.better)}</div>`:''}</td></tr>`).join('')}</table>
+  <h3 style="font-family:Fredoka;color:#0C6115;margin:14px 0 4px">Answers</h3><table><tr><th style="width:4%">#</th><th style="width:40%">What you said</th><th>Corrections</th></tr>${R.answers.map((a,i)=>`<tr><td>${R.answers[0].sum?(i||'🎬'):i+1}</td><td style="font-size:12.5px"><div style="color:#5d7366">${a.sum?'Video summary':esc(a.q)}${a.pts!=null?` <b>(${f1(a.pts)} / ${a.top})</b>`:''}</div><i>${esc(a.transcript)||'—'}</i></td><td style="font-size:12.5px">${a.grammar.map(g=>`<div><span style="color:#e0384b">✖ ${esc(g.wrong)}</span> → <span style="color:#17a34a">✔ ${esc(g.right)}</span></div>`).join('')}${a.pron.map(p=>`<div>🔈 <b>${esc(p.word)}</b>${p.heard?` <span style="color:#e0384b">(${esc(p.heard)})</span>`:''}</div>`).join('')}${a.better?`<div style="color:#0C6115">✨ ${esc(a.better)}</div>`:''}</td></tr>`).join('')}</table>
   <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:22px"><div style="font-size:12px;color:#5d7366">Automatic marking · reviewed by the teacher</div><div style="text-align:center"><div class="sig">Diaa Magdy</div><div style="border-top:2px solid #0A2116;font-weight:800;font-size:13px;padding-top:3px">Teacher & CEO · Diaa Magdy</div></div></div></div>`;}
 async function makePdf(){if(!window.html2canvas||!window.jspdf){toast('⏳ لحظة… جرّب تاني');return null;}
   $('#report').innerHTML=pdfHTML(ST.R);const el=$('#spkRep');

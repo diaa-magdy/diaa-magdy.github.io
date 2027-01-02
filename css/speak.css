@@ -64,3 +64,9 @@
 .ann-row{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px;background:#fff}
 .ann-row .m{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:var(--mut);margin-top:6px}
 .ann-row .m b{color:var(--g7)}
+
+/* video tasks: watch, tell, answer */
+.vt-step{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:20px 2px 10px}.vt-step span{width:30px;height:30px;border-radius:50%;background:var(--lime);color:var(--g9);display:grid;place-items:center;font:700 16px Fredoka,sans-serif}.vt-step b{font:600 20px Fredoka,sans-serif;color:var(--g9)}.vt-step em{font-style:normal;color:var(--mut);font-weight:700;font-size:14px;flex-basis:100%}
+.vt-box{max-width:720px;margin:0 auto 6px}.vt-out{display:block;text-align:center;font-weight:700;font-size:13.5px;color:var(--g7)}
+.vt-pts{font-style:normal;font-weight:900;color:var(--g7);background:#eaf5ec;border-radius:10px;padding:1px 9px;white-space:nowrap}
+.tk-vid{position:absolute;left:-5px;top:-6px;width:24px;height:24px;border-radius:50%;background:var(--or,#ff9f1c);color:#3a2600;border:2px solid #fff;display:grid;place-items:center;font:700 10px/1 sans-serif;padding-left:1px}

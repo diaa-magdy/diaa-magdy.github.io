@@ -40,7 +40,7 @@ const mixQ=(function(){const seen=new Set();const hs=s=>{let h=2166136261;for(le
    The app opens with Pre A1 only. A level's lessons, Let's Talk, speaking test and sound map (and the grammar course units)
    are loaded the first time a page needs them, then stay. render() asks needFor() before it draws a page. */
 const HAVE={},COMING={};
-const filesOf=k=>k==='grammar'?[1,2,3,4,5,6,7,8].map(n=>'js/grammar/g'+n+'.js'):[...(LVFILES.includes(k)?['js/levels/'+k+'.js']:[]),'js/talk/'+k+'.js','js/speak/'+k+'.js','js/audiomap/'+k+'.js'];
+const filesOf=k=>k==='grammar'?[1,2,3,4,5,6,7,8].map(n=>'js/grammar/g'+n+'.js'):[...(LVFILES.includes(k)?['js/levels/'+k+'.js']:[]),'js/talk/'+k+'.js','js/speak/'+k+'.js','js/audiomap/'+k+'.js',...((CFG.videoTasks||{})[k]?['js/video/'+k+'.js?v=1']:[])];
 function addScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.async=false;s.onload=()=>ok();s.onerror=()=>{s.remove();no(new Error('could not load '+src));};document.head.appendChild(s);});}
 const GOTF={};
 function loadPart(k){if(HAVE[k])return Promise.resolve();if(COMING[k])return COMING[k];
